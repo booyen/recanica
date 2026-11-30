@@ -5,14 +5,14 @@ import { Surface } from "@recanica/ui/components/surface";
 
 export const metadata = { title: "Surfaces & Radius" };
 
-const radii = [["sm", "rounded-sm", "8px"], ["md", "rounded-md", "10px"], ["lg", "rounded-lg", "12px"], ["xl", "rounded-xl", "16px"], ["2xl", "rounded-2xl", "20px"], ["full", "rounded-full", "pill"]];
+const radii = [["sm", "rounded-sm", "8px"], ["md", "rounded-md", "10px"], ["lg", "rounded-lg", "12px"], ["xl", "rounded-xl", "16px"], ["2xl", "rounded-2xl", "20px"], ["full", "rounded-full", "full radius"]];
 
 export default function Page() {
   return (
     <>
-      <DocsPageHeader title="Surfaces & Radius" description="Depth comes from stacked surfaces and hairline borders, not shadows." />
+      <DocsPageHeader title="Surfaces & Radius" description="Reference surfaces and radius values from the optional kit. Set your project's own in tokens." />
       <H2 id="layers">Layers</H2>
-      <P>Each layer is one step lighter in dark mode (one step whiter in light). Never skip a layer.</P>
+      <P>The reference kit uses layered surfaces with hairline borders. In its dark theme each layer is one step lighter; in light, one step whiter.</P>
       <div /* recanica-ignore: demonstrates the layer order */ className="mt-6 rounded-2xl border bg-background p-3">
         <p className="px-2 pb-2 font-mono text-xs text-muted-foreground">background</p>
         <Surface tone="panel" inset="sm">
@@ -24,7 +24,7 @@ export default function Page() {
         </Surface>
       </div>
       <H2 id="radius">Radius</H2>
-      <P>Base radius is 12px. Controls are pills; containers get rounder as they get bigger.</P>
+      <P>The reference kit uses a 12px base radius and full-radius controls; containers get rounder as they grow. Your project can set different values in its tokens.</P>
       <div className="mt-6 grid grid-cols-3 gap-4 sm:grid-cols-6">
         {radii.map(([n, cls, v]) => (
           <div key={n} className="space-y-2 text-center">
@@ -36,7 +36,7 @@ export default function Page() {
       </div>
       <div className="mt-6">
         <TokenTable
-          head={["Element", "Radius"]}
+          head={["Element", "Reference radius"]}
           rows={[["Buttons, tabs, badges, avatars", "rounded-full"], ["Inputs, menu items, nav items", "rounded-lg / rounded-xl"], ["Cards, panels, dialogs, stat groups", "rounded-2xl"], ["CTA panels, hero frames", "rounded-3xl"]]}
         />
       </div>

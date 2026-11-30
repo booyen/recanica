@@ -10,7 +10,7 @@ export default function Page() {
     <>
       <DocsPageHeader
         title="Components"
-        description={`${components.length} accessible primitives on Radix, styled only with Recanica tokens. Import from @recanica/ui/components/<name>.`}
+        description="Optional accessible primitives on Radix, styled with tokens. Import what you use from @recanica/ui/components/<name>."
       />
       <CatalogGrid items={components} base="/docs/components" />
       <Pager href="/docs/components" />

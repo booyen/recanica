@@ -10,7 +10,7 @@ class RecanicaApp extends StatelessWidget {
         title: 'Recanica',
         theme: recanicaTheme(Brightness.light),
         darkTheme: recanicaTheme(Brightness.dark),
-        themeMode: ThemeMode.dark,
+        themeMode: ThemeMode.system,
         home: const OverviewScreen(),
       );
 }
@@ -37,7 +37,7 @@ class OverviewScreen extends StatelessWidget {
   }
 }
 
-/// Recanica's signature pattern: several stats in ONE bordered container split by hairlines.
+/// Sample grouped metrics; replace the grouping, density and hierarchy with project decisions.
 class _StatGroup extends StatelessWidget {
   const _StatGroup({required this.colors, required this.stats});
   final RecanicaColors colors;
@@ -46,7 +46,6 @@ class _StatGroup extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         decoration: BoxDecoration(
           color: colors.card,
-          borderRadius: BorderRadius.circular(RecanicaRadius.xxl),
           border: Border.all(color: colors.border),
         ),
         child: Column(

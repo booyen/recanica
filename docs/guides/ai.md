@@ -26,12 +26,12 @@ Typical requests that work well once the server is connected:
 ## 2. Rules file in the project
 
 `npx recanica init` writes `AGENTS.md` (read by Codex, Cursor, Claude Code via CLAUDE.md import, and others) containing the
-Recanica rules. Every AI session in that repo then follows them.
+project's rules and decisions. Every AI session in that repo then follows them.
 
 ## 3. Copy-paste prompts
 
-The docs page `/docs/ai` has prompts for: apply Recanica to a project · brand & style only (any stack) · build a screen ·
-audit UI · rules file. Each embeds the full rules and token values.
+The docs page `/docs/ai` has prompts for: apply Recanica to a project · rules only (any stack) · build a screen ·
+audit UI · rules file. Each embeds the current rules and token reference; replace the token values with your project's own.
 
 ## 4. llms.txt
 

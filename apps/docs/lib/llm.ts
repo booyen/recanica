@@ -27,7 +27,7 @@ export function colorTable(): ColorRow[] {
   return Object.keys(t.color.light).map((k) => ({ token: kebab(k), light: t.color.light[k], dark: t.color.dark[k] }));
 }
 
-/* ---------- The brand guide: the single block every prompt embeds ---------- */
+/* ---------- The working guide: the single block every prompt embeds ---------- */
 
 export function brandGuide() {
   const colors = colorTable()
@@ -69,32 +69,27 @@ export function prompts(): LlmPrompt[] {
     {
       id: "apply",
       title: "Apply Recanica to this project",
-      when: "Paste into Claude Code, Cursor, Codex or any coding agent at the root of an existing project. It restyles the app to Recanica.",
-      body: `You are restyling this project to the Recanica design system (UI framework by Aturanica Labs).
-Everything you need is in this message; do not invent extra brand rules.
+      when: "Paste into Claude Code, Cursor, Codex or any coding agent at the root of an existing project. It applies the working method without imposing a look.",
+      body: `Apply the Recanica working method to this project. Do not impose a Recanica look; the project owns its brand and design language.
 
 ## Your task
-1. Inspect the project first: framework, styling approach (Tailwind v3/v4, CSS modules, styled-components, plain CSS…), component library, where global styles and the root layout live. Summarize what you found in 3–5 bullets before changing anything.
-2. Install the tokens:
-   - Tailwind v4: create \`recanica.css\` with the token file below and import it after \`@import "tailwindcss";\` in the global stylesheet.
-   - Tailwind v3 / other: copy tier 1 and tier 2 (the :root and .dark CSS variables) into the global stylesheet and map them in the Tailwind config (colors → var(--token), borderRadius, fontFamily). Skip the @theme / @utility / @custom-variant blocks.
-   - No Tailwind: keep the CSS variables and write equivalent utility classes or component styles that reference them.
-3. Fonts: load Geist and Geist Mono (next/font/google in Next.js, otherwise Google Fonts) and expose them as --font-geist-sans / --font-geist-mono.
-4. Theme: default to dark (class="dark" on <html>, or the project's existing theme switcher). Set on <html>.
-5. Restyle existing components to the rules below, starting with the shared ones (button, input, card, table, nav/sidebar, dialog). Prefer changing shared components over individual pages. If the project uses shadcn/ui, keep its APIs and only change classes.
-6. Rework the main layout into the Recanica app shell or landing structure where it fits, without changing routes or behavior.
-7. Do not change business logic, data fetching, routes or copy. Visual changes only.
-8. When done, list every file you changed and anything you could not map.
+1. Inspect the project first: framework, styling approach, component library, global styles, root layout, existing tokens and decision log. Summarize in 3–5 bullets before changing anything.
+2. Capture or confirm a short project brief: purpose, readers, main action, brand direction, stack, scope, done condition. Ask only questions that change the next decision.
+3. Establish or map the project's semantic tokens. The reference token file below is optional: use it only if the project has chosen those defaults. Never redefine a semantic name with a different meaning and never define a variable from itself.
+4. Load the project's chosen fonts and theme. Do not add Geist, dark-first, a fixed radius, a weight policy or a pill shape just because they appear in Recanica reference material.
+5. Rework shared parts before pages: button, input, card, table, navigation, dialog. Keep the project's APIs. Do not change business logic, data fetching, routes or copy unless asked.
+6. Check the rendered result at small and large containers: readable text, visible focus, working links, no overflow, sensible empty/loading/error states.
+7. When done, list every file changed, decisions made, and anything you could not map.
 
 ## Acceptance checklist
-- No hard-coded colors left in components; everything uses semantic tokens.
-- No font-semibold / font-bold.
-- Buttons and tabs are pills; cards/panels rounded-2xl with 1px borders and no shadows.
-- Works at 375px wide with no horizontal scroll; sidebars collapse into a sheet below 768px.
-- Dark and light mode both look correct.
+- A short project brief exists and was followed.
+- Semantic tokens have one meaning each; no self-referential variables.
+- Text, focus and controls are readable and usable in every theme the project supports.
+- No horizontal overflow at small widths; navigation changes form when space runs out.
+- Findings are PASS/WARN/FAIL with evidence and a concrete fix; warnings overridden with a reason.
 
 ${guide}
-## Token file (recanica.css — Tailwind v4)
+## Optional reference token file (recanica.css — Tailwind v4)
 \`\`\`css
 ${css}
 \`\`\`
@@ -102,12 +97,12 @@ ${css}
     },
     {
       id: "brand",
-      title: "Brand & style only (any stack)",
-      when: "For non-web or non-Tailwind projects (Flutter, SwiftUI, React Native, Figma, slides, email). The LLM gets the visual language and hex values only.",
-      body: `Adopt the Recanica visual language (by Aturanica Labs) in this project.
-Translate the rules and tokens below into this project's native theming system (e.g. ThemeData in Flutter, Color assets in SwiftUI, a theme object in React Native, variables in Figma).
-Create a single theme/tokens file first, then apply it to existing screens. Do not change behavior or copy.
-Report the file you created and the screens you updated.
+      title: "Project-owned tokens (any stack)",
+      when: "For non-web or non-Tailwind projects (Flutter, SwiftUI, React Native, Figma, slides, email). The LLM gets the method and reference values only.",
+      body: `Set up this project's own theme and tokens using the Recanica working method. Do not copy a Recanica visual identity.
+Translate only the decisions the project has made into its native theming system (e.g. ThemeData in Flutter, Color assets in SwiftUI, a theme object in React Native, variables in Figma).
+The values below are a reference set, not a required palette. Create a single theme/tokens file first, then apply it to existing screens. Do not change behavior or copy.
+Report the file you created, the decisions recorded, and the screens you updated.
 
 ${guide}`,
     },
@@ -115,27 +110,27 @@ ${guide}`,
       id: "build",
       title: "Build a screen with Recanica",
       when: "For a project that already has Recanica installed. Replace the bracketed part with what you want built.",
-      body: `Build the following screen using Recanica (@recanica/ui + @recanica/tokens):
+      body: `Build the following screen using the project's own UI system. Use the optional Recanica kit only if the project already chose it:
 
 [DESCRIBE THE SCREEN — e.g. "A customers page with a search field, a status filter, a table of customers (name, email, plan, MRR), and a detail sheet when a row is clicked."]
 
 Requirements:
-- Use only components from @recanica/ui (import from "@recanica/ui/components/<name>") and Tailwind classes that reference Recanica tokens. No new colors, no inline hex.
-- Follow the closest existing pattern or block from the index below and adapt it instead of starting from scratch.
-- Mobile-first: correct at 375px, sidebars as sheets below md, secondary table columns hidden on small screens.
+- Reuse the project's parts and tokens. If a part is missing, add one part in the project's system instead of scattering overrides.
+- Check the project's patterns first. The optional Recanica references below are starting points, not required anatomy.
+- Verify at small, medium and large containers; navigation and tables change form when space runs out.
 - Include empty, loading and error states.
-- Use realistic placeholder data in a local array. No network calls unless asked.
+- Use realistic placeholder data labelled as sample. No network calls unless asked.
 
-## Available components
+## Optional Recanica component reference
 ${componentIndex()}
 
-## Patterns, blocks and web sections you can start from
+## Optional patterns, blocks and web sections
 ${patternIndex()}
 
-## Website page recipes (section order)
+## Optional website section orders
 ${recipesIndex()}
 
-## Dashboard / portal page types
+## Optional dashboard / portal page types
 ${appLibraryIndex()}
 
 ${guide}`,
@@ -144,10 +139,10 @@ ${guide}`,
       id: "audit",
       title: "Audit UI against Recanica",
       when: "Paste with a screenshot or a component file. The LLM returns a prioritized list of fixes.",
-      body: `Review the attached UI (screenshot or code) against the Recanica design rules below.
-Return a prioritized list (most visible first). For each issue: what's wrong, the rule it breaks, and the exact fix (class names or token names).
-Check specifically: hue usage, font weights, radius (pills vs rounded-2xl), borders vs shadows, surface layering, spacing rhythm, one-brand-moment, mobile behavior at 375px, empty/loading states.
-Finish with a 0–10 score for "feels like Recanica".
+      body: `Review the attached UI (screenshot or code) against the working rules below and the project's own brief and tokens.
+Return a prioritized list of fixes (most visible first). For each item: the evidence, the rule id, the user impact, and the exact fix.
+Check: readable text and contrast, visible focus, control names, working links, overflow at small and large containers, consistent use of project parts, empty/loading/error states, and generic copy.
+Mark each finding PASS, WARN or FAIL. Do not score whether it "feels like Recanica"; visual taste belongs to the project.
 
 ${guide}`,
     },
@@ -155,15 +150,17 @@ ${guide}`,
       id: "rules",
       title: "Rules file (CLAUDE.md / .cursorrules / AGENTS.md)",
       when: "Save this as CLAUDE.md, AGENTS.md or .cursor/rules/recanica.mdc in a project so every future AI session follows Recanica automatically.",
-      body: `# UI: Recanica
+      body: `# UI: Recanica working method
 
-This project uses Recanica, the UI framework by Aturanica Labs. Follow these rules for every UI change.
+This project uses Recanica as a way of working, not a fixed look. Follow these rules for every UI change.
 
-- Components: import from "@recanica/ui/components/<name>". Do not hand-roll a component that exists there.
-- Styling: Tailwind classes that reference Recanica tokens only (bg-background, bg-panel, bg-card, bg-accent, text-foreground, text-muted-foreground, border, p-panel, px-gutter, gap-stack, text-title, text-heading, text-metric…). Never hard-code colors.
-- Brand surfaces: bg-brand text-brand-foreground or text-brand. One brand moment per screen.
-- Docs for every component, pattern and block: ${SITE}/docs · machine-readable: ${SITE}/llms-full.txt
-- Before building a new screen, check the patterns and blocks index and start from the closest one.
+- User intent, the project brief, tokens and decision log win over Recanica defaults.
+- Reuse the project's parts. If a part is missing, add one part in the project's system.
+- Use the project's semantic tokens. Do not redefine a semantic name with a different meaning or define a variable from itself.
+- Verify with evidence: readable text, visible focus, links, overflow, responsive behaviour, and consistent naming.
+- Report PASS/WARN/FAIL with evidence and a concrete fix. Record reasons when intent overrides a warning.
+- Update TODO.md before long work and at session end.
+- Optional reference material: ${SITE}/docs · machine-readable: ${SITE}/llms-full.txt
 
 ${guide}`,
     },
@@ -178,8 +175,8 @@ export function pageContext(kind: "component" | "pattern" | "block", title: stri
       : `Recreate the Recanica **${title}** ${kind} in this project. ${description}`;
   return `${intro}
 
-Follow Recanica's rules: calm, semantic tokens only (the project's --brand is the one accent), regular/light type (no bold), pill buttons, rounded-2xl bordered surfaces without shadows, mobile-first.
-Full rules: ${SITE}/llms-full.txt
+Use the project's own tokens and parts; treat this as a reference implementation, not a required look. Verify readable text, visible focus, working links, responsive behaviour and consistency with the project's other screens.
+Working rules: ${SITE}/llms-full.txt
 
 Reference implementation:
 \`\`\`tsx

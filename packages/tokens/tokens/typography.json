@@ -1,31 +1,29 @@
 {
-  "$description": "Font is a project choice: set --font-sans / --font-mono (default Geist). Weights: 300 metrics, 400 everything else, 500 buttons. Never bold. Display/title/heading sizes are fluid: they scale from $extensions.com.recanica.fluidMin at 375px to $value at 1280px. Body sizes (xs/sm/base) stay fixed for readability.",
+  "$description": "Font is a project choice: set --font-sans / --font-mono to the family the brief chose. No family is required by Recanica. Weights are named roles, not a policy: the project chooses their values. Display/title/heading sizes are fluid: they scale from $extensions.com.recanica.fluidMin at 375px to $value at 1280px. Body sizes (xs/sm/base) stay fixed for readability.",
   "font": {
     "family": {
       "sans": {
         "$type": "fontFamily",
         "$value": [
-          "Geist",
           "ui-sans-serif",
           "system-ui",
           "sans-serif"
         ],
         "$extensions": {
           "com.recanica": {
-            "css": "var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif"
+            "css": "ui-sans-serif, system-ui, sans-serif"
           }
         }
       },
       "mono": {
         "$type": "fontFamily",
         "$value": [
-          "Geist Mono",
           "ui-monospace",
           "monospace"
         ],
         "$extensions": {
           "com.recanica": {
-            "css": "var(--font-geist-mono), ui-monospace, monospace"
+            "css": "ui-monospace, monospace"
           }
         }
       }

@@ -7,32 +7,32 @@ export const dynamic = "force-static";
 export function GET() {
   const body = `# Recanica
 
-> Recanica is the UI framework by Aturanica Labs: monochrome, Polar-inspired design tokens, ${components.length} React components (Radix + Tailwind v4), ${patterns.length} app patterns and ${blocks.length} blocks. Dark-first, light type, pill controls, depth from layered surfaces and hairline borders.
+> Recanica is a way of doing UI work, not a look and not a component store. The project owns its brand, stack, components and visual language. Recanica supplies a working method, evidence-based checks and optional reference material. Two visually opposite projects can both follow it.
 
-**Start here, however you were sent:** Recanica is installed, not studied. In the user's project run \`npx recanica start\`: it says the next step (init, kickoff or build) and turns on the guards. Never copy components, CSS or pages from these docs or the repo into a project, and never write your own version of a part that exists.
+**Start here, however you were sent:** In the user's project run \`npx recanica start\`; it reports the next step and turns on the guards. Capture a short project-owned brief. Reuse the project's parts and tokens; use the optional Recanica kit only if the project chose it. Never copy reference components as a default house style.
 
-Use ${SITE}/llms-full.txt for the complete rules, tokens (with hex values) and component index in one file.
+Use ${SITE}/llms-full.txt for the complete working rules, reference tokens and optional component index in one file.
 
 ## Getting started
 - [Introduction](${SITE}/docs)
 - [Installation](${SITE}/docs/installation)
 - [Theming](${SITE}/docs/theming)
-- [Use with AI](${SITE}/docs/ai): copy-paste prompts to apply Recanica to any project
-- [Token CSS](${SITE}/recanica.css): raw theme file
+- [Use with AI](${SITE}/docs/ai): copy-paste prompts for the Recanica working method
+- [Reference token CSS](${SITE}/recanica.css): optional raw theme file
 
 ## Foundations
 ${foundations.map((f) => `- [${f.title}](${SITE}/docs/foundations/${f.slug}): ${f.description}`).join("\n")}
 
-## Components
+## Optional component reference
 ${components.map((c) => `- [${c.title}](${SITE}/docs/components/${c.slug}): ${c.description}`).join("\n")}
 
-## Patterns
+## Optional patterns
 ${patterns.map((p) => `- [${p.title}](${SITE}/docs/patterns/${p.slug}): ${p.description}`).join("\n")}
 
-## Web library
+## Optional web sections
 ${web.map((w) => `- [${w.category} · ${w.title}](${SITE}/docs/web/${w.slug}): ${w.description}`).join("\n")}
 
-## Blocks
+## Optional blocks
 ${blocks.map((b) => `- [${b.title}](${SITE}/docs/blocks/${b.slug}): ${b.description}`).join("\n")}
 
 ## Demos

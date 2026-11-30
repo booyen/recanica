@@ -1,8 +1,8 @@
 # Adopting Recanica on an existing site
 
-Swapping colours is not adopting Recanica, but it is the first step. This guide is the order
+Recanica does not require a colour swap. This guide is the order
 that worked on a live product (a browser studio + marketing site + server-rendered library):
-a base layer across every page in one pass, then the checks, then page-by-page rework.
+a token layer across every page in one pass, then the checks, then page-by-page rework where the evidence shows a problem.
 
 ## 1. Bring Recanica in
 
@@ -34,7 +34,7 @@ Already on Recanica and a new version is out? `npx recanica upgrade`, then `npx 
 ## 2. Map the old variables (base layer)
 
 Most existing sites have their own names (`--bg`, `--fg`, `--line`, `--muted` …). Point them
-at Recanica's semantic tokens so the old rules keep working:
+at the project's semantic tokens so the old rules keep working. If you use the optional kit, its names are one example:
 
 ```css
 :root {
@@ -57,20 +57,18 @@ Three traps:
   one by one: dark fills to `--primary`, light fills to `--card`, text to `--foreground` /
   `--muted-foreground`, lines to `--border`. Text that sits on images or artwork stays white.
 
-Also in the base layer: the font (`--font-sans`), `font-weight` never above 500, pill buttons,
-`<html class="dark">` for dark-first, and link the stylesheets in the page `<head>` (not as an
-`@import` chain) so the page never paints unstyled.
+Also in the base layer: the project's font (`--font-sans`), type weights, shape and colour scheme in its own tokens, and the stylesheets linked in the page `<head>` (not as an `@import` chain) so the page never paints unstyled. Check contrast for text and controls after any palette change.
 
 ## 3. Record what is deliberate
 
-Some colour is content, not interface: gradient artwork, product imagery, a brand moment
-the owner chose. Record it once, with a reason, so the checks report only real problems:
+Some colour is content, not interface: artwork, product imagery, or an accent the project
+chose. Record it once, with a reason, so the checks report only real problems:
 
 ```json
 {
   "allow": [
     { "rule": "gradient", "file": "src/art/**", "reason": "Gradient artwork is the product" },
-    { "rule": "spec-color", "path": "/", "reason": "The hero's coloured words are the one brand moment" }
+    { "rule": "spec-color", "path": "/", "reason": "The hero's coloured words are artwork, not an interface token" }
   ],
   "ignore": ["**/*.test.ts", "src/data/palettes.ts"]
 }
@@ -82,10 +80,9 @@ the owner chose. Record it once, with a reason, so the checks report only real p
 ## 4. Measure, then rework page by page
 
 1. `recanica check src` for the code, `recanica review <url> --crawl` for every page at
-   375 / 900 / 1280 px. Target: 85+ per page, nothing under 70.
-2. **Quick wins first**, across all pages at once: focus rings, equal header padding, the
-   current page marked in the nav, banned words, text under 12px, tables that overflow on
-   phones, reading width (about 65ch).
-3. **Then rework** from the lowest score up: mockup, owner review (keep / change / remove),
-   rebuild from the matching pattern. Narrow blocks are centred as one unit or fill the
-   column; headings never end on a lone word.
+   375 / 900 / 1280 px. Work from findings that have a concrete fix.
+2. **Quick wins first**, across all pages at once: visible focus, the current page marked in
+   the nav, vague words, text that is too small, tables that overflow on phones, reading width.
+3. **Then rework** the weakest pages: mockup, owner review (keep / change / remove), rebuild
+   from the project's parts. Narrow blocks either fill the column or centre as one unit;
+   headings don't end on a lone word.

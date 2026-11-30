@@ -180,46 +180,20 @@ export const LAYOUT_RULES = ["page-overflow", "sideways-scroll", "truncated-labe
 export const UX_RULES = ["unnamed-control", "small-target", "dead-link", "unlabelled-field", "duplicate-id"];
 
 /**
- * Recanica spec + consistency audit. Runs inside the page; reads the design tokens from the page itself,
- * so it checks the rendered result against Recanica's spec, not generic "good practice".
- * Pass COPY_RULES_SOURCE (from copy-rules.js) to also check the text people actually see.
+ * Rendered copy and project-consistency audit. Runs inside the page. No palette, font, weight, radius or button
+ * shape is prescribed: the project's own tokens and parts define those. Pass COPY_RULES_SOURCE (from copy-rules.js)
+ * to check the text people actually see.
  *
- * Spec rules:
- *  - spec-color        an opaque text/background/border colour that isn't one of Recanica's semantic tokens
- *  - spec-weight       font weight above 500 (Recanica type is light/regular, medium at most)
- *  - spec-font         text not set in the --font-sans family
- *  - spec-button       a button that isn't a pill, or not one of the button heights (24/32/36/40/44)
- *  - spec-radius       a bordered surface with a radius outside the radius scale
- *  - spec-copy         AI jargon, filler or placeholder text in rendered copy
- * Consistency rules:
- *  - inconsistent      instances of the same component (data-slot + variant + size) rendered differently
- *                      on one page: radius, padding, height, font size or weight
+ * Rules:
+ *  - spec-copy         blocking placeholder or scaffold copy in rendered text
+ *  - inconsistent      instances of the same component (data-slot + variant + size + state) rendered differently
+ *                      on one page: radius, padding, height, font size or weight. Advisory, with the evidence.
  */
 export function auditSpec(copyRules = []) {
   const issues = [];
-  const root = getComputedStyle(document.documentElement);
   const skip = (el) => !!el.closest("svg, pre, code, img, video, canvas, iframe, [data-audit-ignore], nextjs-portal, .sr-only, [aria-hidden=true]");
   const visible = (el) => { const r = el.getBoundingClientRect(); const s = getComputedStyle(el); return r.width > 0 && r.height > 0 && s.visibility !== "hidden" && s.display !== "none" && parseFloat(s.opacity) > 0; };
   const describe = (el) => `<${el.tagName.toLowerCase()}${el.getAttribute("data-slot") ? "[" + el.getAttribute("data-slot") + "]" : ""}.${(el.getAttribute("class") ?? "").split(/\s+/).slice(0, 3).join(".")}> "${(el.textContent ?? "").trim().replace(/\s+/g, " ").slice(0, 30)}"`;
-
-  // Palette: resolve every semantic colour token to rgb via a canvas, so oklch/hex/named all compare equal.
-  const ctx = document.createElement("canvas").getContext("2d");
-  const toRgb = (c) => {
-    if (!c || c === "transparent") return null;
-    ctx.clearRect(0, 0, 1, 1); ctx.fillStyle = "#000"; ctx.fillStyle = c; ctx.fillRect(0, 0, 1, 1);
-    const d = ctx.getImageData(0, 0, 1, 1).data;
-    return d[3] < 250 ? null : [d[0], d[1], d[2]]; // only opaque colours are compared
-  };
-  const TOKENS = ["background", "foreground", "surface", "panel", "card", "card-foreground", "popover", "popover-foreground", "primary", "primary-foreground",
-    "secondary", "secondary-foreground", "muted", "muted-foreground", "accent", "accent-foreground", "brand", "brand-foreground", "destructive",
-    "destructive-foreground", "success", "warning", "border", "input", "ring", "sidebar", "sidebar-foreground", "sidebar-accent", "sidebar-border",
-    "sidebar-primary", "sidebar-primary-foreground", "sidebar-accent-foreground", "chart-1", "chart-2", "chart-3", "chart-4", "chart-5"];
-  const palette = TOKENS.map((t) => root.getPropertyValue(`--${t}`).trim()).filter(Boolean).map(toRgb).filter(Boolean);
-  const inPalette = (rgb) => palette.some((p) => Math.abs(p[0] - rgb[0]) <= 3 && Math.abs(p[1] - rgb[1]) <= 3 && Math.abs(p[2] - rgb[2]) <= 3);
-  const radiusBase = parseFloat(root.getPropertyValue("--radius")) * (root.getPropertyValue("--radius").includes("rem") ? 16 : 1) || 12;
-  const RADII = [0, radiusBase - 4, radiusBase - 2, radiusBase, radiusBase + 4, radiusBase + 8, radiusBase + 12];
-  const fontFamily = (root.getPropertyValue("--font-sans").split(",")[0] || "").trim().replace(/["']/g, "");
-  const BUTTON_HEIGHTS = [24, 32, 36, 40, 44];
 
   const once = new Set();
   const report = (rule, detail) => { const k = rule + detail; if (!once.has(k)) { once.add(k); issues.push({ rule, detail }); } };
@@ -228,34 +202,10 @@ export function auditSpec(copyRules = []) {
   for (const el of document.querySelectorAll("body *")) {
     if (skip(el) || !visible(el)) continue;
     const cs = getComputedStyle(el);
-    if (el.getAnimations?.().length) continue; // mid-transition colours aren't the real ones
-    const hasText = Array.from(el.childNodes).some((n) => n.nodeType === 3 && n.textContent.trim());
-
-    if (hasText) {
-      const c = toRgb(cs.color);
-      if (c && palette.length && !inPalette(c)) report("spec-color", `${describe(el)} text ${cs.color}`);
-      if (parseInt(cs.fontWeight, 10) > 500) report("spec-weight", `${describe(el)} weight ${cs.fontWeight}`);
-      if (fontFamily && !/mono/i.test(cs.fontFamily) && !cs.fontFamily.includes(fontFamily) && !cs.fontFamily.includes(root.getPropertyValue("--font-geist-sans").split(",")[0].trim().replace(/["']/g, ""))) report("spec-font", `${describe(el)} font ${cs.fontFamily.slice(0, 40)}`);
-    }
-    const bg = toRgb(cs.backgroundColor);
-    if (bg && palette.length && !inPalette(bg) && !cs.backgroundImage.includes("url(")) report("spec-color", `${describe(el)} background ${cs.backgroundColor}`);
-    if (parseFloat(cs.borderTopWidth) > 0) {
-      const b = toRgb(cs.borderTopColor);
-      if (b && palette.length && !inPalette(b)) report("spec-color", `${describe(el)} border ${cs.borderTopColor}`);
-    }
-    if (cs.backgroundImage.includes("gradient")) report("spec-color", `${describe(el)} gradient (brand is flat)`);
+    if (el.getAnimations?.().length) continue; // mid-transition styles aren't the real ones
 
     const slot = el.getAttribute("data-slot");
     const r = el.getBoundingClientRect();
-    if (slot === "button" && el.getAttribute("data-variant") !== "link" && !el.closest("[data-slot=button-group], [data-slot=input-group]")) {
-      const radius = parseFloat(cs.borderTopLeftRadius);
-      if (radius < r.height / 2 - 1) report("spec-button", `${describe(el)} radius ${radius}px on ${Math.round(r.height)}px: buttons are pills`);
-      if (!BUTTON_HEIGHTS.some((h) => Math.abs(h - r.height) <= 1)) report("spec-button", `${describe(el)} height ${Math.round(r.height)}px (allowed ${BUTTON_HEIGHTS.join("/")})`);
-    }
-    if (parseFloat(cs.borderTopWidth) > 0 && r.width >= 160 && r.height >= 48) {
-      const radius = parseFloat(cs.borderTopLeftRadius);
-      if (radius < r.height / 2 - 1 && !RADII.some((x) => Math.abs(x - radius) <= 0.5)) report("spec-radius", `${describe(el)} radius ${radius}px (scale ${RADII.join("/")})`);
-    }
 
     // Consistency: same component, same look. Compared like with like: same variant, size, state and icon use.
     // Limited to parts where sameness is the point (controls, surfaces, messages); content cells vary by design.
@@ -293,7 +243,7 @@ export function auditSpec(copyRules = []) {
   return issues;
 }
 
-export const SPEC_RULES = ["spec-color", "spec-weight", "spec-font", "spec-button", "spec-radius", "spec-copy", "inconsistent"];
+export const SPEC_RULES = ["spec-copy", "inconsistent"];
 
 /**
  * Busyness audit: what makes a page feel crowded, measured, with the Recanica way to fix each one.
@@ -596,15 +546,15 @@ export function auditQuality() {
 
 /**
  * How strict each rule is.
- *  must    — never broken: accessibility, broken layout, token use, honest copy. Fails `recanica audit`.
- *  should  — the strong default. A project may deviate when the content needs it, with a written reason
+ *  must    — objective defects: accessibility, broken layout, placeholder copy. Fails `recanica audit`.
+ *  should  — advice with evidence and a fix. A project may deviate when the content needs it, with a written reason
  *            (recanica.config.json "allow" entry or a recanica-ignore comment). Reported and scored, never fails the build.
- * Everything else (brand colour, font, locale, density, thresholds) is a project choice, set in tokens or config.
+ * Brand colour, font, weight, radius, spacing, locale and density are project choices, set in tokens or config.
  */
 export const RULE_LEVELS = {
   must: ["page-overflow", "sideways-scroll", "truncated-label", "text-overflow", "clipped-text", "overlap", "wrapped-label", "contrast", "unnamed-control", "unlabelled-field",
     "small-target", "dead-link", "duplicate-id", "focus-visible", "spec-copy", "tiny-text", "no-title", "error-wiring", "broken-page", "runtime-error"],
-  should: ["spec-color", "spec-weight", "spec-font", "spec-button", "spec-radius", "inconsistent", "table-edges", "surface-padding", "stretched-rows",
+  should: ["inconsistent", "table-edges", "surface-padding", "stretched-rows",
     "busy-primary", "busy-actions", "busy-type", "busy-surfaces", "busy-lines", "busy-nesting", "busy-badges", "busy-icons", "busy-text",
     "busy-table", "busy-form", "busy-nav", "no-focal-point", "flat-hierarchy", "title-below-fold", "action-below-fold", "alignment",
     "spacing-rhythm", "content-width", "two-right-edges", "ragged-section", "lone-word", "uneven-columns", "cramped", "rhythm", "line-length", "vague-labels", "no-current-nav", "eyebrows", "redundant-eyebrow"],

@@ -4,13 +4,13 @@
       "slug": "page",
       "title": "Page",
       "category": "Layout",
-      "description": "Page structure: Page, PageHeader, Section, Heading, Stack, ReferenceTable. The single source for visual rhythm and page layout."
+      "description": "Page structure: Page, PageHeader, Section, Heading, Stack, ReferenceTable. Shared parts for page layout and rhythm."
     },
     {
       "slug": "web-section",
       "title": "Web Section",
       "category": "Layout",
-      "description": "Marketing section shell and the one section title and hero headline: WebSection, WebSectionTitle, WebHeroTitle."
+      "description": "Marketing section shell with a section title and hero headline: WebSection, WebSectionTitle, WebHeroTitle."
     },
     {
       "slug": "app-shell",
@@ -28,13 +28,13 @@
       "slug": "surface",
       "title": "Surface",
       "category": "Layout",
-      "description": "The one bordered box (tone, inset) and SurfaceGrid for hairline-divided cells. Use instead of hand-written cards."
+      "description": "A bordered surface (tone, inset) and SurfaceGrid for divided cells. Use instead of hand-written cards."
     },
     {
       "slug": "nav-item",
       "title": "Nav Item",
       "category": "Navigation",
-      "description": "The one selectable row: sidebar, top-nav pills, list rows, bottom tabs. Active state included."
+      "description": "A selectable row for sidebars, top nav, list rows and bottom tabs. Active state included."
     },
     {
       "slug": "choice-card",
@@ -46,7 +46,7 @@
       "slug": "button",
       "title": "Button",
       "category": "Actions",
-      "description": "Pill-shaped action with variants for every level of emphasis."
+      "description": "Action button with variants for every level of emphasis."
     },
     {
       "slug": "button-group",
@@ -179,7 +179,7 @@
       "slug": "stat",
       "title": "Stat",
       "category": "Data display",
-      "description": "Recanica metric panels: grouped stats, bar rows, list rows."
+      "description": "Metric displays: grouped values, bar rows and list rows."
     },
     {
       "slug": "table",
@@ -191,7 +191,7 @@
       "slug": "chart",
       "title": "Chart",
       "category": "Data display",
-      "description": "Recharts wrapper themed with the monochrome chart ramp."
+      "description": "Recharts wrapper themed with the reference chart ramp."
     },
     {
       "slug": "item",
@@ -287,7 +287,7 @@
       "slug": "tabs",
       "title": "Tabs",
       "category": "Navigation",
-      "description": "Pill segmented control for switching views."
+      "description": "Segmented control for switching views."
     },
     {
       "slug": "breadcrumb",
@@ -424,7 +424,7 @@
       "title": "App Sidebar",
       "category": "Layout",
       "height": 640,
-      "description": "Polar-style nav with sub-items, promo card and account switcher. Hide it with the button or ⌘B; sheet on mobile."
+      "description": "Sidebar nav with sub-items, promo card and account switcher. Hide it with the button or ⌘B; sheet on mobile."
     },
     {
       "slug": "app-topnav",
@@ -566,7 +566,7 @@
       "title": "Dashboard Shell",
       "category": "Application",
       "height": 900,
-      "description": "Full app shell: sidebar, inset panel, grouped stats."
+      "description": "Application layout: sidebar, inset panel and grouped values."
     }
   ],
   "web": [

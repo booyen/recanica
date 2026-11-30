@@ -1,7 +1,7 @@
 # Recanica · Next.js marketing starter
 
-A full landing page built only from Recanica blocks: navbar, product hero, logo cloud, features, bento, testimonials,
-pricing, FAQ, CTA and footer.
+A sample landing page built from Recanica blocks: navbar, product hero, logo cloud, features, bento, testimonials,
+pricing, FAQ, CTA and footer. Choose the project's own composition and visual language.
 
 ```bash
 npx degit booyen/rekanica-des/templates/next-marketing my-site

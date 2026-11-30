@@ -21,15 +21,15 @@ const STACKS = {
 const TOKEN_FORMATS = ["json", "css", "tailwind-v4", "tailwind-v3", "flutter", "swiftui", "compose", "figma", "plain-css"];
 
 // Sent to the AI tool when it connects, so every project starts at the same point however Recanica was shared.
-const START = "Recanica is installed, not studied. In the user's project run `npx recanica start` first: it says the next step (init, kickoff, or build). " +
-  "Never copy components, CSS or pages from the Recanica repo or docs, and never write your own version of a part that exists: use @recanica/ui or the rc-* classes from @recanica/css. " +
-  "Call get_rules before writing UI. Show only what the reader needs: no badge, pill, label, eyebrow or button without information or an action. " +
-  "Spacing from the container and rhythm tokens, never pixels. No gradients, glass, glows or AI phrasing. Done means `npx recanica check` and `npx recanica slop` pass.";
+const START = "Recanica is a working method, not a look. In the user's project run `npx recanica start` first: it reads the brief and says the next step. " +
+  "The project's brief, tokens, components and decision log win. The Recanica kit is optional reference material; do not copy components, CSS or pages from the repo as a default. " +
+  "Call get_rules before writing UI. Arrange by meaning: one title, one primary action, related facts grouped, details revealed progressively. " +
+  "Derive spacing and scale from the project's content; avoid arbitrary values and check rendered results. Done means an objective check and a rendered look at small and large widths.";
 const server = new McpServer({ name: "recanica", version: data.version }, { instructions: START });
 
 server.registerTool("get_rules", {
   title: "Recanica design rules",
-  description: "The complete Recanica brand and UI rules (identity, color tokens with hex values, surfaces, type, spacing, shape, components, do/don't). Read this before writing any UI.",
+  description: "The Recanica working rules: authority, brief, project-owned tokens and scales, reusable parts, responsive checks, copy, advisory defaults, verification. Read before writing UI.",
   inputSchema: {},
 }, async () => text(data.rules));
 

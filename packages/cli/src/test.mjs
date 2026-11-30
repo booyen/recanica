@@ -1,5 +1,5 @@
 // Runs `recanica init` against throwaway fixture projects for each stack and checks the result.
-import { execFileSync } from "node:child_process";
+import { execFileSync, spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -37,7 +37,7 @@ for (const [stack, files, verify] of cases) {
   assert.match(agents, /# UI: Recanica/);
   assert.equal(readFileSync(join(dir, "CLAUDE.md"), "utf8"), "@AGENTS.md\n");
   assert.match(readFileSync(join(dir, ".claude/skills/recanica-page/SKILL.md"), "utf8"), /name: recanica-page/, `${stack}: page skill installed`);
-  assert.equal(JSON.parse(readFileSync(join(dir, "recanica.config.json"), "utf8")).rules["hand-built"], "must", `${stack}: strict config`);
+  assert.equal(JSON.parse(readFileSync(join(dir, "recanica.config.json"), "utf8")).rules["hand-built"], "should", `${stack}: advisory config`);
   assert.ok(existsSync(join(dir, ".github/workflows/recanica.yml")), `${stack}: CI check installed`);
   assert.ok(agents.length < 4000, `${stack}: AGENTS.md stays short (${agents.length} chars)`);
   run(dir, "init", "--yes", "--skip-install"); // idempotent: second run must not duplicate
@@ -49,10 +49,10 @@ run(dry, "init", "--dry-run");
 assert.ok(!existsSync(join(dry, "AGENTS.md")), "dry run must not write");
 console.log("✓ dry-run writes nothing");
 assert.match(run(dry, "tokens", "json"), /"background"/);
-assert.match(run(dry, "rules"), /Recanica — design rules/);
+assert.match(run(dry, "rules"), /Recanica — working rules/);
 console.log("✓ tokens, rules");
 
-// recanica check: flags off-brand code, respects recanica-ignore and config.
+// recanica check: reports style advice but blocks only on objective defects and placeholder copy.
 const bad = fixture({
   "app/page.tsx": [
     'export default () => <div className="bg-blue-500 font-bold text-[#333]">Seamless</div>',
@@ -60,17 +60,20 @@ const bad = fixture({
     '<a className="bg-gradient-to-r from-white to-black" />',
     '<span>Ticket #1042</span>',
     '<b className="font-bold" /> {/* recanica-ignore: legacy */}',
+    "<p>Your value proposition here</p>",
   ].join("\n"),
+  "site.css": ":root {\n  --ring: var(--ring);\n}\n",
   "legacy/old.tsx": '<div className="bg-red-500" />',
   "recanica.config.json": JSON.stringify({ ignore: ["legacy/**"] }),
 });
 let failed = false;
 let out;
 try { out = run(bad, "check", "--json"); } catch (e) { failed = true; out = e.stdout; }
-assert.ok(failed, "check must exit 1 on errors");
+assert.ok(failed, "check must exit 1 on blockers");
 const report = JSON.parse(out);
 const rules = new Set(report.hits.map((h) => h.rule));
-for (const r of ["palette-hue", "bold-weight", "arbitrary-color", "hard-coded-color", "gradient", "copy"]) assert.ok(rules.has(r), `check: ${r}`);
+for (const r of ["palette-hue", "bold-weight", "arbitrary-color", "hard-coded-color", "gradient", "copy"]) assert.ok(rules.has(r), `check: ${r} is reported`);
+for (const r of ["self-reference", "copy"]) assert.ok(report.hits.some((h) => h.rule === r && h.level === "error"), `check: ${r} blocks`);
 assert.ok(!report.hits.some((h) => h.match === "#1042"), "ticket numbers are not colours");
 assert.ok(!report.hits.some((h) => h.line === 5), "recanica-ignore respected");
 assert.ok(!report.hits.some((h) => h.file.startsWith("legacy")), "config ignore respected");
@@ -95,19 +98,19 @@ assert.match(run(good, "check"), /0 must-fix/);
 }
 console.log("✓ check");
 
-// A fresh project after init: a hand-built button must fail the build (rules come from the installed config).
+// A fresh project after init: advice is reported, not used as a house-style gate.
 {
   const proj = fixture({ "package.json": JSON.stringify({ dependencies: { next: "16.0.0", react: "19", tailwindcss: "^4.1.0" } }), "app/globals.css": '@import "tailwindcss";\n' });
   run(proj, "init", "--yes", "--skip-install");
   writeFileSync(join(proj, "app/page.tsx"), '<button className="px-4">Save</button>\n<div className="rounded-2xl border p-5">Card</div>\n');
-  let failed = false, out = "";
-  try { out = run(proj, "check", "app"); } catch (e) { failed = true; out = e.stdout; }
-  assert.ok(failed && /2 must-fix/.test(out), "init: hand-built parts fail the build in a new project");
+  const out = run(proj, "check", "app");
+  assert.match(out, /0 must-fix/, "init: style advice does not fail the build");
+  assert.match(out, /hand-built/, "init: reuse is still reported as advice");
   assert.match(readFileSync(join(proj, "package.json"), "utf8"), /"check:ui": "recanica check"/);
-  console.log("✓ new projects are protected: hand-built parts fail the check");
+  console.log("✓ new projects report reuse advice without enforcing a house style");
 }
 
-// Browser audits: prove each Recanica spec rule fires on a real violation (needs playwright, present in the repo).
+// Browser audits: prove copy and project-consistency rules fire on real violations (needs playwright).
 {
   const { createRequire } = await import("node:module");
   const req = createRequire(join(import.meta.dirname, "../../../apps/docs/package.json"));
@@ -219,7 +222,8 @@ console.log("✓ check");
     console.log("✓ sideways-scrolling columns fire; sidebar labels wrap, and cut-off labels fail");
     const layout = new Set((await page.evaluate(auditPage)).map((i) => i.rule));
     await browser.close();
-    for (const r of ["spec-color", "spec-weight", "spec-button", "spec-radius", "spec-copy", "inconsistent"]) assert.ok(spec.has(r), `audit: ${r} should fire`);
+    for (const r of ["spec-copy", "inconsistent"]) assert.ok(spec.has(r), `audit: ${r} should fire`);
+    for (const r of ["spec-color", "spec-weight", "spec-button", "spec-radius"]) assert.ok(!spec.has(r), `audit: ${r} must not prescribe a house look`);
     assert.ok(layout.has("overlap"), "audit: overlap should fire");
     assert.ok(layout.has("wrapped-label"), "audit: a wrapped table label should fire");
     console.log("✓ audit rules fire on violations");
@@ -251,7 +255,7 @@ console.log("✓ check");
   const proj = fixture({ "package.json": JSON.stringify({ dependencies: { next: "16.0.0", react: "19", tailwindcss: "^4.1.0" } }), "app/globals.css": '@import "tailwindcss";\n' });
   run(proj, "init", "--yes", "--skip-install");
   writeFileSync(join(proj, "app/page.tsx"), "<p>Orders</p>\n");
-  assert.match(run(proj, "check", "app"), /No kickoff recorded/, "kickoff: a project set up with init but never kicked off is flagged");
+  assert.match(run(proj, "check", "app"), /No project brief recorded/, "brief: a project set up with init but no brief is flagged as advice");
   const answers = { name: "Kedai admin", role: "guest", owns: ["src/ui/**"], approver: "Aina", stack: "nextjs", flexibility: "guided", openZones: ["src/ui/campaign/**"] };
   writeFileSync(join(proj, "answers.json"), JSON.stringify(answers));
   run(proj, "kickoff", "--answers", "answers.json", "--date", "2026-11-26");
@@ -261,7 +265,7 @@ console.log("✓ check");
   assert.equal(cfg.zones[0].flexibility, "open", "kickoff: open zone recorded");
   assert.ok(existsSync(join(proj, "docs/ui/KICKOFF.md")) && existsSync(join(proj, "docs/ui/PROPOSALS.md")), "kickoff: record and proposals log written");
   assert.equal((readFileSync(join(proj, "docs/ui/DECISIONS.md"), "utf8").match(/^## D-/gm) ?? []).length, 3, "kickoff: role, flexibility and stack seeded as decisions");
-  assert.doesNotMatch(run(proj, "check", "app"), /No kickoff recorded/, "kickoff: flag cleared");
+  assert.doesNotMatch(run(proj, "check", "app"), /No project brief recorded/, "kickoff: brief flag cleared");
   writeFileSync(join(proj, "answers.json"), JSON.stringify({ ...answers, flexibility: "locked" }));
   run(proj, "kickoff", "--answers", "answers.json", "--date", "2026-11-27");
   const list = run(proj, "decisions", "list");
@@ -284,8 +288,8 @@ console.log("✓ check");
   });
   let r; try { r = JSON.parse(run(proj, "check", "--json")); } catch (e) { r = JSON.parse(e.stdout); }
   const at = (f, rule) => r.hits.filter((h) => h.file === f && h.rule === rule);
-  assert.equal(at("src/ui/form.tsx", "hand-built")[0]?.level, "error", "scope: owned paths block the build");
-  assert.equal(at("src/ui/campaign/hero.tsx", "hand-built")[0]?.level, "warn", "zones: an open zone reports reuse instead of failing");
+  assert.equal(at("src/ui/form.tsx", "hand-built")[0]?.level, "warn", "scope: reuse advice never blocks the build by itself");
+  assert.equal(at("src/ui/campaign/hero.tsx", "hand-built")[0]?.level, "warn", "zones: an open zone also reports reuse as advice");
   assert.ok(!r.hits.some((h) => h.file.startsWith("src/server")) && r.advisory === 2, "scope: outside the UI scope findings are advisory only");
   assert.equal(at("src/ui/report.tsx", "T-001")[0]?.level, "error", "decisions: a trap's pattern guard fails the build");
   console.log("✓ guest scope, flexibility zones and trap guards");
@@ -314,8 +318,8 @@ console.log("✓ check");
 {
   const dir = fixture({ "a.tsx": '<p>Experience the future ✨</p>\n<div className="absolute -top-40 h-96 rounded-full bg-foreground/10 blur-3xl" />\n', "b.tsx": "<p>Most invoices are paid within 3 days.</p>\n" });
   let failed = false, out = "";
-  try { out = run(dir, "slop", "--text", "Great question! Unleash the power of our next-gen, seamless platform."); } catch (e) { failed = true; out = e.stdout; }
-  assert.ok(failed && /assistant voice/.test(out) && /next-gen/.test(out), "slop: text mode catches assistant voice and hype");
+  try { out = run(dir, "slop", "--text", "Great question! Unleash the power of our next-gen, seamless platform. Replace this with your value proposition here."); } catch (e) { failed = true; out = e.stdout; }
+  assert.ok(failed && /assistant voice/.test(out) && /next-gen/.test(out) && /placeholder copy left in/.test(out), "slop: warns on hype and blocks on placeholder copy");
   assert.match(run(dir, "slop", "--text", "Most invoices are paid within 3 days."), /100\/100/, "slop: plain, specific copy scores 100");
   let r; try { r = JSON.parse(run(dir, "slop", "--json")); } catch (e) { r = JSON.parse(e.stdout); }
   const a = r.byFile.find((f) => f.file === "a.tsx");
@@ -352,7 +356,7 @@ console.log("✓ check");
   assert.match(run(d, "start"), /not set up in this project yet[\s\S]*npx recanica init/, "start: points an empty project at init");
   execFileSync("git", ["init", "-q"], { cwd: d });
   run(d, "init", "--yes", "--skip-install");
-  assert.match(run(d, "start"), /kickoff is not done/, "start: after init, the next step is kickoff");
+  assert.match(run(d, "start"), /no project brief is recorded/, "start: after init, the next step is a short brief");
   const settings = JSON.parse(readFileSync(join(d, ".claude/settings.json"), "utf8"));
   assert.match(JSON.stringify(settings.hooks.SessionStart), /recanica start/, "init: SessionStart hook");
   assert.match(JSON.stringify(settings.hooks.Stop), /recanica guard --hook claude/, "init: Stop hook");
@@ -360,15 +364,18 @@ console.log("✓ check");
   run(d, "init", "--yes", "--skip-install");
   assert.equal(JSON.parse(readFileSync(join(d, ".claude/settings.json"), "utf8")).hooks.Stop.length, 1, "init: hooks not duplicated");
   assert.match(readFileSync(join(d, "AGENTS.md"), "utf8"), /npx recanica start/, "AGENTS.md: names the start point");
-  // guard: clean when nothing UI changed; the Claude hook blocks (exit 2) on a gradient the agent just wrote.
+  // guard: clean when nothing UI changed; style advice is reported but never blocks the turn.
   assert.match(run(d, "guard"), /clean|no changed/, "guard: clean project passes");
   writeFileSync(join(d, "app/page.tsx"), 'export default () => <div className="bg-gradient-to-r p-[13px]">Hi</div>;\n');
-  let code = 0, err = "";
-  try { execFileSync(process.execPath, [cli, "guard", "--hook", "claude"], { cwd: d, input: JSON.stringify({ session_id: `t${Date.now()}` }), encoding: "utf8", stdio: ["pipe", "pipe", "pipe"] }); }
-  catch (e) { code = e.status; err = e.stderr; }
-  assert.equal(code, 2, "guard --hook claude: blocks the turn");
-  assert.match(err, /Gradient/, "guard: names the finding");
-  console.log("✓ start points to the next step; init installs start, Stop and pre-commit guards");
+  let result = spawnSync(process.execPath, [cli, "guard", "--hook", "claude"], { cwd: d, input: JSON.stringify({ session_id: `advice-${Date.now()}` }), encoding: "utf8" });
+  assert.equal(result.status, 0, "guard --hook claude: style advice does not block");
+  assert.match(result.stderr, /not blocking/, "guard: says why advice does not block");
+  // An objective defect still blocks with evidence and a fix.
+  writeFileSync(join(d, "app/globals.css"), ':root {\n  --ring: var(--ring);\n}\n');
+  result = spawnSync(process.execPath, [cli, "guard", "--hook", "claude"], { cwd: d, input: JSON.stringify({ session_id: `blocker-${Date.now()}` }), encoding: "utf8" });
+  assert.equal(result.status, 2, "guard --hook claude: objective defects block the turn");
+  assert.match(result.stderr, /CSS variable defined from itself/, "guard: names the evidence-backed finding");
+  console.log("✓ start points to the next step; init installs guards; only objective defects block");
 }
 
 // The AI-slop list: each mechanical item is caught; the real thing it's mistaken for is not.

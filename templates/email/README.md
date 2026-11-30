@@ -1,8 +1,9 @@
 # Recanica · email templates
 
-Email clients don't support CSS variables, flexbox reliably, or web fonts everywhere, so emails use tables and inline
-styles with Recanica's **light-mode hex values** (from `packages/tokens/generated/json/tokens.json`).
+Email clients don't support CSS variables, flexbox reliably, or web fonts everywhere, so these examples use tables and
+inline styles.
 
 - `invoice-reminder.html`: instalment reminder with pay button and payment schedule (Malaysian invoicing).
 
-Rules carry over: no bold, pill button, hairline borders, 20px card radius, one light big number with a muted caption.
+Treat the colours, type scale, radius, button shape and hierarchy in the sample as placeholders. Replace them with the
+project's brand decisions; Recanica does not define an email look.

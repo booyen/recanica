@@ -1,15 +1,16 @@
 ---
 name: recanica-kickoff
-description: Use at the start of any new project, design system, or major redesign that uses Recanica — before the first page is built. Runs the start-of-project questions with the person, in plain words with fixed options (who's building it, what it is, how it's built, how strict, when a page is done), records it with `npx recanica kickoff` (config, docs/ui/KICKOFF.md, the first entries of the decision log), then settles which shared parts exist before any page. Trigger on "new project", "start a project", "set up the design system", "kickoff", "redesign the whole app".
+description: Optional helper at the start of a new project, design system, or major redesign. Captures a short project-owned brief in plain words (purpose, readers, main action, brand direction, stack, scope, done condition), records decisions with `npx recanica kickoff`, and lists shared parts the project actually needs. Use when direction is undecided or the user asks for kickoff; do not run it as a ceremony. Trigger on "new project", "start a project", "set up the design system", "kickoff", "redesign the whole app".
 ---
 
 # Recanica kickoff
 
-Projects drift into inconsistency when the look is defined but the *decisions* aren't: every page then re-decides spacing,
-headers, sections and emphasis, and every re-decision is a new chance for the same mistake. This skill makes those decisions
-once, at the start, with the human, and turns them into config, a decision log and shared parts before any page exists.
+Projects drift into inconsistency when the style is chosen but the *decisions* aren't: every page then re-decides spacing,
+headers, sections and emphasis, and every re-decision is a new chance for the same mistake. This optional helper captures only
+the decisions that change the next step, with the human, and turns them into config and a decision log. Use it when direction
+is undecided or the user asks for kickoff. The project owns the visual identity; Recanica keeps decisions explicit and reusable.
 
-## 1. Ask the start-of-project questions (required, before any page)
+## 1. Capture the brief (optional helper, when direction is undecided)
 
 1. Get them: `npx recanica kickoff --questions` (or MCP `get_kickoff_questions`). Each has plain wording, a one-line why and fixed options.
 2. Ask **in those exact words**, one group at a time, starting with "Who's building this?". Offer **exactly the options given**,
@@ -34,38 +35,38 @@ Behind the plain answers:
   folders they named; elsewhere you propose instead of changing.
 - **"Not decided yet"** for the stack is a good answer. Don't default to Next.js because it has the most examples: it means
   CSS-first (see docs/STACKS.md), which carries over to any stack.
-- **How strict:** Balanced = guided, Very strict = locked (suggested for a bigger team), Relaxed = open. Colours and type are
-  fixed in every mode.
+- **How strict:** Balanced = guided, Very strict = locked (suggested for a bigger team), Relaxed = open. Colour, type and
+  shape are always the project's decisions; strictness controls which findings block work.
 - **Who checks a page:** "Me" is the right answer for someone building alone with AI: the AI builds, the person judges.
 
-## 2. Then set up the shared parts (rules, not questions)
+## 2. Then set up the shared parts (project decisions)
 
-Everything after the questionnaire is how a design system works, not a choice for the person. **Don't turn any of it into a
-question or a pick-list.** Apply it, record it with `npx recanica decisions new`, and tell the person what you did.
+After the questionnaire, agree which repeated things this project needs as shared parts. These are the project's decisions,
+not a fixed kit: record them with `npx recanica decisions new` and tell the person what you did.
 
 ### Everything is a shared part
 
 A design system is decisions made once and reused:
-- Pages are built only from shared parts. **Anything that appears twice** (on two pages, or twice on one page) **is a shared
-  part.** There is no list to choose from and nothing is left out: a status chip, a filters bar, a record header, a timeline,
-  a member card are all parts the moment they repeat.
-- Before the first page, list every repeated thing you can see (from the purpose, the page list, existing screens and
-  mockups) and build each one as a shared part on top of Recanica's parts (React and its `rc-*` twin). Record the list as one
-  decision: `npx recanica decisions new --title "Shared parts"`.
-- Show the person the list as information, not a choice: "These repeat, so they're shared parts: …". Ask only when you
+- Reuse parts for repeated UI. **When something appears twice** (on two pages, or twice on one page), make it a shared
+  part: a status chip, a filters bar, a record header, a timeline or a member card can all be parts once they repeat.
+- Before the first page, list the repeated things you can see (from the purpose, the page list, existing screens and
+  mockups) and decide which need a shared part. If you use the optional kit, build on its parts (React and its `rc-*` twin).
+  Record the list as one decision: `npx recanica decisions new --title "Shared parts"`.
+- Show the person the list as information, not a pick-list: "These repeat, so they're shared parts: …". Ask only when you
   can't tell whether two things are the same thing (is a member card the same part as an invoice card?).
 - A repeat found later becomes a part then, and every copy is replaced with it. A missing part is added to the system,
-  never improvised on a page.
-- `recanica check` enforces this from day one (`hand-built` and `structure` are must; repeated class strings are reported).
+  not improvised on a page.
+- `recanica check` reports repeated hand-built markup and structure findings from day one.
 
-### The parts every project has
+### Parts to define
 
-Built before the first page (React names shown; other stacks use the `rc-*` twins from `packages/ui/parts.json`):
+Decide these before the first page where practical. Names in parentheses are from the optional kit; other stacks can use
+their own parts or the `rc-*` twins in `packages/ui/parts.json`:
 - **Rhythm by role** (tokens): inset · group · flow · stack · section.
 - **Page structure**: page column (`Page`), header (`PageHeader`), sections (`Section`, `Heading`), stacks (`Stack`).
 - **Sites**: section shell (`WebSection`), section title (`WebSectionTitle`), hero headline (`WebHeroTitle`).
 - **Tables**: data table and reference table, with what each column holds decided by the author (`keys="label" | "code"`).
-- **Emphasis by role**: main content in foreground, supporting text muted.
+- **Emphasis by role**: main content in foreground, supporting text quieter.
 - **Width per column**: reading, content or full.
 
 ### What content will each part hold?
@@ -90,6 +91,6 @@ Default, agreed up front:
 
 ## 3. Then
 
-1. Build the shared parts (on Recanica's parts), with the content cases above.
-2. Only then start pages, each with the `recanica-page` skill.
-3. Re-run `npx recanica kickoff` whenever an answer changes (new stack, the UI work becomes a guest, flexibility changes).
+1. Build the shared parts in the project's own system, with the content cases above.
+2. Start pages when the direction is clear; use the `recanica-page` skill as a guide.
+3. Re-run `npx recanica kickoff` when a recorded answer changes, or update the brief directly.

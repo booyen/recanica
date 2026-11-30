@@ -1,5 +1,7 @@
 # Templates
 
+Starters are scaffolding, not a visual identity. Replace the sample copy, tokens and layout with the project's own decisions.
+
 | Template | Stack | Start with |
 |---|---|---|
 | [next-dashboard](next-dashboard) | Next.js + Recanica UI | `npx degit booyen/rekanica-des/templates/next-dashboard my-app` |

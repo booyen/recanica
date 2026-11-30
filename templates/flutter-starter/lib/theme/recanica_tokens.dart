@@ -186,14 +186,15 @@ class RecanicaSpacing {
 }
 
 class RecanicaText {
-  static const String family = 'Geist';
-  static const String monoFamily = 'Geist Mono';
+  // Platform defaults; set these to the project's chosen typefaces.
+  static const String? family = null;
+  static const String? monoFamily = null;
   static const TextStyle xs = TextStyle(fontFamily: family, fontSize: 12, height: 1.333, letterSpacing: 0, fontWeight: FontWeight.w400);
   static const TextStyle sm = TextStyle(fontFamily: family, fontSize: 14, height: 1.43, letterSpacing: 0, fontWeight: FontWeight.w400);
   static const TextStyle base = TextStyle(fontFamily: family, fontSize: 16, height: 1.5, letterSpacing: 0, fontWeight: FontWeight.w400);
   static const TextStyle heading = TextStyle(fontFamily: family, fontSize: 24, height: 1.25, letterSpacing: -0.36, fontWeight: FontWeight.w400);
   static const TextStyle title = TextStyle(fontFamily: family, fontSize: 30, height: 1.2, letterSpacing: -0.6, fontWeight: FontWeight.w400);
-  static const TextStyle metric = TextStyle(fontFamily: family, fontSize: 40, height: 1, letterSpacing: -1.2, fontWeight: FontWeight.w300);
+  static const TextStyle metric = TextStyle(fontFamily: family, fontSize: 40, height: 1, letterSpacing: -1.2, fontWeight: FontWeight.w500);
   static const TextStyle displaySm = TextStyle(fontFamily: family, fontSize: 36, height: 1.1, letterSpacing: 0, fontWeight: FontWeight.w400);
   static const TextStyle displayMd = TextStyle(fontFamily: family, fontSize: 48, height: 1.05, letterSpacing: 0, fontWeight: FontWeight.w400);
   static const TextStyle displayLg = TextStyle(fontFamily: family, fontSize: 64, height: 1, letterSpacing: -2.24, fontWeight: FontWeight.w400);
@@ -209,7 +210,6 @@ class RecanicaMotion {
 
 ThemeData recanicaTheme(Brightness brightness) {
   final c = brightness == Brightness.dark ? RecanicaColors.dark : RecanicaColors.light;
-  final pill = const StadiumBorder();
   return ThemeData(
     useMaterial3: true,
     brightness: brightness,
@@ -226,14 +226,14 @@ ThemeData recanicaTheme(Brightness brightness) {
     ),
     cardTheme: CardThemeData(
       color: c.card, elevation: 0, margin: EdgeInsets.zero,
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(RecanicaRadius.xxl), side: BorderSide(color: c.border)),
+      shape: RoundedRectangleBorder(side: BorderSide(color: c.border)),
     ),
-    filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(shape: pill, backgroundColor: c.primary, foregroundColor: c.primaryForeground)),
-    outlinedButtonTheme: OutlinedButtonThemeData(style: OutlinedButton.styleFrom(shape: pill, side: BorderSide(color: c.border), foregroundColor: c.foreground)),
+    filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(backgroundColor: c.primary, foregroundColor: c.primaryForeground)),
+    outlinedButtonTheme: OutlinedButtonThemeData(style: OutlinedButton.styleFrom(side: BorderSide(color: c.border), foregroundColor: c.foreground)),
     inputDecorationTheme: InputDecorationTheme(
-      border: OutlineInputBorder(borderRadius: BorderRadius.circular(RecanicaRadius.lg), borderSide: BorderSide(color: c.input)),
-      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(RecanicaRadius.lg), borderSide: BorderSide(color: c.input)),
-      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(RecanicaRadius.lg), borderSide: BorderSide(color: c.ring, width: 1.5)),
+      border: OutlineInputBorder(borderSide: BorderSide(color: c.input)),
+      enabledBorder: OutlineInputBorder(borderSide: BorderSide(color: c.input)),
+      focusedBorder: OutlineInputBorder(borderSide: BorderSide(color: c.ring, width: 1.5)),
     ),
   );
 }

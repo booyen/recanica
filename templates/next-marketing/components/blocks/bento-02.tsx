@@ -58,7 +58,7 @@ export function Bento02() {
               <GlobeIcon className="size-10 shrink-0 text-muted-foreground" strokeWidth={1.25} />
               <div className="flex flex-wrap gap-1.5">
                 {["USD", "EUR", "GBP", "MYR", "SGD", "JPY", "AUD", "IDR"].map((c) => (
-                  <span key={c} className="rounded-full border px-2.5 py-0.5 font-mono text-xs text-muted-foreground">{c}</span>
+                  <span key={c} className="rounded-full border px-2.5 py-0.5 text-xs text-muted-foreground" style={{ fontFamily: "var(--font-mono, ui-monospace, monospace)" }}>{c}</span>
                 ))}
               </div>
             </div>

@@ -1,16 +1,16 @@
 /**
- * recanica check — guards the design language in any project that uses Recanica.
+ * recanica check — source-level predicates for the project's own system.
  *
  *   npx recanica check [paths…] [--json] [--warn] [--all]
  *
- * Scans source files for things that break the Recanica look:
- * hard-coded colours, bold weights, gradients, arbitrary radii, palette hues, and AI-style copy.
- * Exit code 1 when errors are found (so it can gate CI or a pre-commit hook), unless --warn.
+ * Blocking findings are objective defects (for example, a CSS variable defined from itself).
+ * Everything else is advisory: evidence plus a concrete fix, never a house-style gate.
+ * Exit code 1 on blockers only, so CI and pre-commit can gate without enforcing taste.
  *
  * Opt-outs, in order of preference:
- *   1. Fix it with a token (bg-brand, text-muted-foreground, rounded-2xl …).
- *   2. Add `recanica-ignore` in a comment on the same line, with a reason.
- *   3. recanica.config.json: { "ignore": ["src/legacy/**"], "rules": { "palette-hue": "off" } }
+ *   1. Fix the defect; for advice, follow the project's brief, tokens and decision log.
+ *   2. Add `recanica-ignore` with a reason on the same line.
+ *   3. recanica.config.json: { "rules": { "bold-weight": "off" }, "ignore": ["emails/**"] }
  */
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { join, relative } from "node:path";
@@ -33,56 +33,54 @@ const UTIL = "bg|text|border|ring|fill|stroke|from|via|to|outline|divide|shadow|
 
 /** [id, level, pattern, message, fix] */
 export const RULES = [
-  // A custom property defined from itself (--ring: var(--ring)) is invalid: every rule that uses it falls back
-  // silently (an adopting site lost all its focus rings and card colours this way). Common when old variable names
-  // are "mapped" to Recanica's semantic names of the same spelling.
+  // A custom property defined from itself (--ring: var(--ring)) is invalid; nothing that reads it can work.
   ["self-reference", "error", /(--[\w-]+)\s*:\s*var\(\s*\1\s*[,)]/,
-    "CSS variable defined from itself", "it becomes invalid and everything using it falls back silently: point it at the value it should mirror (e.g. var(--rc-silver-300)), or delete it when it already is the Recanica token"],
-  ["hard-coded-color", "error", /(?<![\w&-])#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})\b(?![\w-])/i,
-    "Hard-coded colour", "use a semantic token: bg-background, bg-card, text-foreground, text-muted-foreground, border"],
-  ["hard-coded-color", "error", /\b(?:rgba?|hsla?|oklch|oklab|lab|lch)\(\s*[\d.]/i,
-    "Hard-coded colour function", "use a token (var(--foreground), bg-panel …)"],
-  ["arbitrary-color", "error", new RegExp(`\\b(?:${UTIL})-\\[(?:#|rgb|hsl|oklch(?!\\(from))`, "i"),
-    "Arbitrary colour utility", "use a semantic colour utility"],
-  ["palette-hue", "error", new RegExp(`\\b(?:${UTIL})-(?:${HUES})-(?:50|[1-9]00|950)\\b`),
-    "Tailwind palette colour", "keep it calm: neutrals (foreground/muted/border), your one brand colour (bg-brand, text-brand; set --brand in CSS), or success / warning / destructive for status"],
+    "CSS variable defined from itself", "point it at the value it should mirror, or delete it if it already is the project token"],
+  ["hard-coded-color", "warn", /(?<![\w&-])#(?:[0-9a-f]{3,4}|[0-9a-f]{6}|[0-9a-f]{8})\b(?![\w-])/i,
+    "Literal colour", "if the project uses tokens, map this value to a semantic token; a deliberate literal needs a reason"],
+  ["hard-coded-color", "warn", /\b(?:rgba?|hsla?|oklch|oklab|lab|lch)\(\s*[\d.]/i,
+    "Literal colour function", "if the project uses tokens, map this to a semantic token, or record why the literal stays"],
+  ["arbitrary-color", "warn", new RegExp(`\\b(?:${UTIL})-\\[(?:#|rgb|hsl|oklch(?!\\(from))`, "i"),
+    "Arbitrary colour utility", "use a project token when one exists; otherwise define the token instead of scattering literals"],
+  ["palette-hue", "warn", new RegExp(`\\b(?:${UTIL})-(?:${HUES})-(?:50|[1-9]00|950)\\b`),
+    "Framework palette colour", "use the project's semantic token; a palette class is fine when the project chose that palette"],
   ["bold-weight", "warn", /\bfont-(?:semibold|bold|extrabold|black)\b|font-weight\s*:\s*(?:[6-9]00|bold|bolder)\b|FontWeight\.(?:w[6-9]00|bold)\b|\.(?:semibold|bold|heavy|black)\b(?=\s*[),])|fontWeight\s*[:=]\s*["']?(?:[6-9]00|bold)/,
-    "Heavy font weight", "Recanica type is light or regular; use font-normal / font-light and size for hierarchy"],
+    "Heavy font weight", "use the project's type scale; bold is valid when the brief calls for it"],
   ["gradient", "warn", /\bbg-(?:gradient-to|linear|radial|conic)-|\b(?:linear|radial|conic)-gradient\(|LinearGradient\(|Brush\.(?:linear|radial)Gradient/,
-    "Gradient", "Brand colour is flat: bg-brand / text-brand"],
+    "Gradient", "check the brand direction: if gradients are not part of it, use a project surface token"],
   ["arbitrary-radius", "warn", /\brounded(?:-[trblse]{1,2})?-\[[^\]]+\]/,
-    "Arbitrary radius", "use the scale: rounded-lg (controls), rounded-full (pills), rounded-2xl (surfaces)"],
+    "Arbitrary radius", "use the project's radius token, or keep the value deliberately with a reason"],
   ["arbitrary-spacing", "warn", /\b(?:p|px|py|pt|pb|pl|pr|m|mx|my|mt|mb|ml|mr|gap|gap-x|gap-y|space-x|space-y)-\[\d+px\]/,
-    "Arbitrary pixel spacing", "use the 4px scale (p-4, gap-6) or layout tokens (p-panel, px-gutter)"],
+    "Arbitrary pixel spacing", "use the project's spacing scale or container rhythm; a literal is fine with a reason"],
   ["structure", "warn", /<h[123]\b[^>]*className="[^"]*\btext-(?:display-(?:sm|md|lg)|title|heading)\b/,
-    "Hand-made page structure", "use the shared parts: PageHeader / Heading / Section (apps), WebSectionTitle / WebHeroTitle / WebSection (sites), so rhythm and titles come from one place"],
+    "Hand-made page structure", "if the project has heading/section parts, use them so rhythm stays in one place"],
   // An element carrying an rc-* class IS the part in stacks without React (HTML, Vue, Svelte, Astro, Angular).
   ["hand-built", "warn", /<(?:button|input|select|textarea|table)\b(?![^>]*recanica-ignore)(?![^>]*\bclass(?:Name)?=["'{`][^"'}`]*\brc-[a-z])/,
-    "Hand-built element", "use the component: Button / Toggle / Item, Input, NativeSelect / Select, Textarea, Table / ReferenceTable"],
+    "Hand-built element", "reuse the project's part if one exists; otherwise add one part in the project's system"],
   ["hand-built", "warn", /className="[^"]*\brounded-(?:xl|2xl) border\b[^"]*\bp-(?:\d|panel|inset)/,
-    "Hand-made card", "use Surface (tone, inset) or Card"],
+    "Hand-made card", "reuse the project's surface/card part before styling another bordered div"],
   ["uppercase-label", "warn", /\buppercase\b(?=[^"'`]*tracking-(?:wide|wider|widest))/,
-    "Shouty uppercase label", "use sentence case; small muted text carries the hierarchy"],
-  // Design slop: the visual defaults generated UI falls back to. Reported (should) by default; must under "locked".
+    "Shouty uppercase label", "use the project's voice; sentence case is the default when the brief is silent"],
+  // Generated-UI defaults. Advisory always: the project may choose any of them deliberately.
   ["design-slop", "warn", /\bbackdrop-blur\S*[^"'`]*\bbg-[\w-]+\/(?:5|[1-4]0)\b|\bbg-[\w-]+\/(?:5|[1-4]0)\b[^"'`]*\bbackdrop-blur/,
-    "Glass card", "depth comes from stacked surfaces and hairline borders: bg-card / bg-panel with border"],
+    "Glass card", "check whether glass is in the project's language; if not, use a project surface token"],
   ["design-slop", "warn", /\bshadow-\[0_0_\d{2,}px|box-shadow\s*:\s*0(?:px)? 0(?:px)? \d{2,}px|drop-shadow-\[0_0_/,
-    "Glow", "no glows: shadows only on floating layers (menus, dialogs, toasts)"],
+    "Glow", "check whether glow is in the project's language; shadows usually belong on floating layers"],
   ["design-slop", "warn", /\babsolute\b[^"'`]*\bblur-(?:2xl|3xl|\[\d{2,}px\])|\bblur-(?:2xl|3xl|\[\d{2,}px\])[^"'`]*\babsolute\b/,
-    "Decorative blur blob", "remove it: calm comes from space and type; if the page needs a brand moment, use the one brand colour once"],
+    "Decorative blur blob", "remove it if it hides information; keep it when the brief asks for it"],
   ["design-slop", "warn", /\bbg-clip-text\b|background-clip\s*:\s*text/,
-    "Gradient or clipped text", "headlines are plain foreground; emphasis comes from size and weight 300/400"],
+    "Gradient or clipped text", "check contrast against every gradient stop before shipping"],
   ["design-slop", "warn", /(?![©®™])\p{Extended_Pictographic}/u,
-    "Emoji as decoration or icon", "use a lucide icon (16px, currentColor), or no icon"],
+    "Emoji as decoration or icon", "use the project's icon set, or no icon; emoji is fine when the brief calls for it"],
   ["design-slop", "warn", /\bSparkles(?:Icon)?\b/,
-    "The AI sparkle", "name what the feature does; pick an icon for that action"],
+    "The AI sparkle", "name what the feature does, or use an icon the project chose"],
   ["design-slop", "warn", /\banimate-(?:bounce|ping|pulse|spin)\b(?![^"'`]*(?:skeleton|loader|spinner))/,
-    "Decorative motion", "motion explains a change (150–300ms); looping animation is only for loading states (Skeleton, Spinner, Loader)"],
+    "Decorative motion", "motion should explain a change and respect reduced-motion preferences"],
   ["design-slop", "warn", /\bshadow-(?:xl|2xl)\b/,
-    "Heavy shadow on a surface", "shadows are for floating layers only; surfaces get a hairline border"],
-  // Copy rules come from copy-rules.js (shared with the repo copy lint and the page audit).
+    "Heavy shadow on a surface", "check the project's depth model; floating layers may need it"],
+  // Copy rules come from copy-rules.js. Placeholders block; generic phrasing is advice.
   ...COPY_RULES.map(([re, msg, level]) => ["copy", level, re, msg, "say what actually happens, with a number or a real noun"]),
-  // The AI-slop list (slop-list.js): eyebrows, 01/02/03, §, pills in headers, one-sided borders, pill filters …
+  // The AI-slop list (slop-list.js): generated defaults that are reported, never enforced.
   ...SLOP_LINE_RULES,
 ];
 // Slop rules the component library is exempt from: parts own their own borders, motion and icon sizes.
@@ -175,7 +173,7 @@ export function check(root, paths, { all = false } = {}) {
       if (uses.length < 3 || new Set(uses.map((u) => u.file.split("/").pop())).size < 2 && sources.size < 3) continue;
       if (new Set(uses.map((u) => u.file.split("/").pop())).size < 3 && uses.every((u, _, a) => a.filter((x) => x.file.split("/").pop() === u.file.split("/").pop()).length >= 1) && new Set(uses.map((u) => u.file.split("/").pop() + "@" + u.line)).size < 3) continue;
       for (const u of uses) hits.push({ ...u, rule: "repeated-classes", level: repeatLevel,
-        message: `Repeated class string (${uses.length}× in the codebase)`, fix: "a part is missing: make it a component (and an rc-* class), then use it everywhere" });
+        message: `Repeated class string (${uses.length}× in the codebase)`, fix: "a shared part may be missing: add one part in the project's system, then use it everywhere it applies" });
     }
   }
   // Accepted deviations for files: recanica.config.json "allow" entries with a "file" glob (should-rules only;
@@ -195,10 +193,10 @@ export function check(root, paths, { all = false } = {}) {
     advisory.push({ ...h, level: "advisory" });
     return false;
   });
-  // The start-of-project questionnaire is part of the system: a project set up with `init` but never kicked off is flagged.
-  if (cfg.exists && !cfg.project && !(cfg.explicitRules.kickoff === "off"))
-    owned.push({ file: "recanica.config.json", line: 1, col: 1, rule: "kickoff", level: cfg.explicitRules.kickoff === "must" ? "error" : "warn",
-      message: "No kickoff recorded", match: "project", fix: "run `npx recanica kickoff` (or the recanica-kickoff skill) so role, flexibility, scope and stack are decided before pages" });
+  // A short brief is useful, not mandatory. Report it once so a resumed agent knows where the project decisions live.
+  if (cfg.exists && !cfg.project && !(cfg.explicitRules.brief === "off"))
+    owned.push({ file: "recanica.config.json", line: 1, col: 1, rule: "brief", level: cfg.explicitRules.brief === "must" ? "error" : "warn",
+      message: "No project brief recorded", match: "project", fix: "capture purpose, readers, main action, brand direction, stack, scope and done condition in a project-owned file; `npx recanica kickoff` can help, but is not required" });
   return { files: files.length, hits: owned, accepted, advisory };
 }
 
@@ -215,8 +213,8 @@ export function runCheck(root, args, flags, log) {
       log(`\nOutside the UI scope (advice, not yours to change; raise the useful ones in docs/ui/PROPOSALS.md):`);
       for (const [f, n] of [...byFile].sort((a, b) => b[1] - a[1]).slice(0, flags.all ? 999 : 10)) log(`  · ${f}  ${n} finding${n > 1 ? "s" : ""}`);
     }
-    log(`\nrecanica check: ${files} files · ${errors.length} must-fix · ${hits.length - errors.length} should (deviate with a recanica-ignore reason)${accepted.length ? ` · ${accepted.length} accepted (recanica.config.json "allow")` : ""}${advisory.length ? ` · ${advisory.length} advisory (outside scope)` : ""}`);
-    if (errors.length) log("Fix with tokens, or add `recanica-ignore` with a reason on the line. Rules: npx recanica rules");
+    log(`\nrecanica check: ${files} files · ${errors.length} must-fix · ${hits.length - errors.length} advisory (record a reason to override)${accepted.length ? ` · ${accepted.length} accepted (recanica.config.json "allow")` : ""}${advisory.length ? ` · ${advisory.length} advisory (outside scope)` : ""}`);
+    if (errors.length) log("Fix the defect, or record a suppression with `recanica-ignore: <reason>` on the line. Rules: npx recanica rules");
   }
   return errors.length && !flags.warn ? 1 : 0;
 }

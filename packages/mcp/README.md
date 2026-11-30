@@ -1,6 +1,6 @@
 # @recanica/mcp
 
-MCP server that gives AI coding tools live access to Recanica (UI framework by Aturanica Labs).
+MCP server that gives AI coding tools live access to the Recanica working method and its optional reference material.
 
 ```bash
 claude mcp add recanica -- npx -y @recanica/mcp

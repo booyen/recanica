@@ -4,12 +4,12 @@ Status: proposal, part 1 built · Updated: 2026-11-26
 
 ## The problem
 
-New projects default to Next.js. Not because Next.js was chosen, but because Recanica's richest layer (60 React
-components, the templates, the page patterns) is React, and an agent takes the path with the most examples. The next
-project may be Vue, Svelte, Astro, Angular, a server-rendered PHP site or a stack nobody has picked yet. A design system
+New projects default to Next.js. Not because Next.js was chosen, but because the kit's richest reference layer (React
+components, templates, page patterns) is React, and an agent takes the path with the most examples. The next
+project may be Vue, Svelte, Astro, Angular, a server-rendered PHP site or a stack nobody has picked yet. A component kit
 that only works well in one framework quietly picks the framework.
 
-## The principle: the design lives in tokens and CSS; frameworks are adapters
+## The principle: looks live in tokens and CSS; frameworks are adapters
 
 ```
  ┌───────────────────────────────────────────────────────────────────────┐
@@ -32,7 +32,7 @@ that only works well in one framework quietly picks the framework.
 ### Rules that keep it honest
 
 - **A part exists in CSS and React in the same commit.** `pnpm lint:parts` already fails CI when one side is missing.
-- **An adapter never out-designs the contract.** If the React version needs a layout the `rc-*` version can't express,
+- **An adapter stays in sync with the contract.** If the React version needs a layout the `rc-*` version can't express,
   the CSS gets it first. (Found while building the Vite starter: React's `PageHeader` had an actions slot and the CSS twin
   didn't; tables in React patterns hid secondary columns and the CSS had no way to. Both are now in `@recanica/css`.)
 - **An element with an `rc-*` class is the part.** `recanica check` accepts `<button class="rc-btn">` in HTML, Vue, Svelte,

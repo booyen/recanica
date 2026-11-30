@@ -9,12 +9,10 @@ dependencies:
     sdk: flutter
 flutter:
   uses-material-design: true
-  # Download Geist from Google Fonts into assets/fonts/ and uncomment:
+  # Add the project's chosen font files here, or leave commented for the platform default.
   # fonts:
-  #   - family: Geist
+  #   - family: ProjectSans
   #     fonts:
-  #       - asset: assets/fonts/Geist-Light.ttf
-  #         weight: 300
-  #       - asset: assets/fonts/Geist-Regular.ttf
-  #       - asset: assets/fonts/Geist-Medium.ttf
+  #       - asset: assets/fonts/ProjectSans-Regular.ttf
+  #       - asset: assets/fonts/ProjectSans-Medium.ttf
   #         weight: 500

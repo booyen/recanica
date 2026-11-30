@@ -3,7 +3,7 @@ import { ArrowRightIcon } from "lucide-react";
 import { cn } from "../lib/utils";
 
 /**
- * Polar-style metric panels: several stats share one bordered container,
+ * Optional reference metric panels: several stats share one bordered container,
  * split by hairline dividers.
  *
  * <StatGroup>
@@ -95,7 +95,7 @@ function StatRow({
 }: { primary: React.ReactNode; secondary?: React.ReactNode; trailing?: React.ReactNode; className?: string }) {
   return (
     <div className={cn("flex items-center gap-3 py-3 text-sm", className)}>
-      {/* Narrow card: secondary text sits under the primary text. Wide card: inline, Polar-style. */}
+      {/* Narrow card: secondary text sits under the primary text. Wide card: inline. */}
       <span className="flex min-w-0 flex-1 flex-col @[22rem]:flex-row @[22rem]:items-baseline @[22rem]:gap-2">
         <span className="truncate">{primary}</span>
         {secondary && <span className="truncate text-muted-foreground">{secondary}</span>}

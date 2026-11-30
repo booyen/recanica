@@ -1,13 +1,18 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="en">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Recanica CSS · example</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500&family=Geist+Mono&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../dist/recanica.css" />
-  <style>:root { --font-geist-sans: "Geist"; --font-geist-mono: "Geist Mono"; }</style>
+  <style>
+    :root {
+      --font-sans: system-ui, sans-serif;
+      --font-mono: ui-monospace, monospace;
+      --rc-font-sans: var(--font-sans);
+      --rc-font-mono: var(--font-mono);
+    }
+  </style>
 </head>
 <body>
   <div class="rc-shell">

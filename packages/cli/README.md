@@ -1,13 +1,14 @@
 # recanica
 
-Add Recanica (UI framework by Aturanica Labs) to any project.
+Add the Recanica working method to any project.
 
 ```bash
 npx recanica init
 ```
 
-Detects Next.js, Vite/React, Tailwind v3, plain HTML, Flutter, SwiftUI and Jetpack Compose. Installs or copies the right
-outputs, wires your global CSS, and writes `AGENTS.md` (+ `CLAUDE.md` importing it) so AI tools follow Recanica.
+Detects Next.js, Vite/React, Tailwind v3, plain HTML, Flutter, SwiftUI and Jetpack Compose. Installs or copies optional
+reference outputs, wires your global CSS when asked, and writes a short `AGENTS.md` (+ `CLAUDE.md` importing it) describing
+the working method. Your project's brief, tokens, components and decision log remain the source of truth.
 
 ```bash
 npx recanica init --stack flutter --yes   # skip detection / confirmation
@@ -18,16 +19,17 @@ npx recanica rules                        # design rules for any LLM
 npx recanica mcp                          # MCP setup for AI tools
 ```
 
-## Guard the design language
+## Guard the work
 
 ```bash
-npx recanica check src          # exit 1 on hard-coded colours, palette hues, bold weights, gradients, AI-jargon copy
-npx recanica check src --all    # also warnings: arbitrary radius/spacing, uppercase labels, vague copy
+npx recanica check src          # objective blockers fail; style and copy advice is reported
+npx recanica check src --all    # include every advisory finding
 npx recanica check --json
 ```
 
-Add it to CI or a pre-commit hook. Allow a deliberate exception with a `recanica-ignore: <reason>` comment on the line,
-or list paths in `recanica.config.json`:
+There is no required palette, font, weight, radius, spacing scale or component shape. A check only blocks when it can show
+a reproducible defect and a concrete fix. Add it to CI or a pre-commit hook. Override advice with a `recanica-ignore: <reason>`
+comment on the line, or list paths in `recanica.config.json`:
 
 ```json
 { "ignore": ["emails/**"], "rules": { "arbitrary-radius": "off" } }
@@ -41,11 +43,11 @@ npx recanica audit http://localhost:3000 --crawl              # every reachable 
 npx recanica audit https://staging.example --paths /,/pricing --json
 ```
 
-Same rules as Recanica's own CI:
+Same evidence-based rules as Recanica's own CI:
 - **Layout:** overflow, overlap, wrapped labels, table edges, surface padding.
-- **Recanica spec:** token colours only, no bold, pill buttons, radius scale, same component = same look.
-- **Copy:** AI jargon and placeholder text in rendered copy.
-- **Accessibility:** names, labels, 24px targets, dead links.
+- **Project consistency:** the same component, variant and state rendered differently on one page is reported, not prescribed.
+- **Copy:** placeholder text blocks; generic phrasing is advice.
+- **Accessibility:** names, labels, target size, dead links, visible focus.
 
 ## Rework an existing project (not just reskin)
 

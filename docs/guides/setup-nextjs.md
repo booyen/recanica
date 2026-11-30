@@ -3,7 +3,7 @@
 > **React 19:** `@recanica/ui` needs React 19 (`react` and `react-dom` ^19). On React 18, upgrade first, or use the framework-free `@recanica/css` classes (`rc-*`) until you can.
 
 
-> **Your own font:** Geist is only the default. Load any calm sans with light/regular weights and tabular numerals, then set `--font-sans` / `--font-mono` to it.
+> **Your own font:** load the font your project chose and point `--font-sans` / `--font-mono` at it. The tokens ship with system-font fallbacks.
 
 ```bash
 npm i @recanica/ui @recanica/tokens
@@ -22,20 +22,16 @@ npm i @recanica/ui @recanica/tokens
 **app/layout.tsx**
 
 ```tsx
-import { Geist, Geist_Mono } from "next/font/google";
 import { ThemeProvider } from "next-themes";
 import { TooltipProvider } from "@recanica/ui/components/tooltip";
 import { Toaster } from "@recanica/ui/components/sonner";
 import "./globals.css";
 
-const sans = Geist({ subsets: ["latin"], variable: "--font-geist-sans" });
-const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
-
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${sans.variable} ${mono.variable}`}>
+    <html lang="en" suppressHydrationWarning>
       <body>
-        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <TooltipProvider>{children}<Toaster /></TooltipProvider>
         </ThemeProvider>
       </body>

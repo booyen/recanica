@@ -1,3 +1,5 @@
+// Sample composition only. The shell and grouped metrics are replaceable examples,
+// not a required Recanica layout.
 import {
   ArrowUpRightIcon, BarChart3Icon, BellIcon, BoxIcon, ChevronDownIcon, DollarSignIcon, LayoutGridIcon,
   LifeBuoyIcon, MenuIcon, SearchIcon, ShoppingBagIcon, SlidersHorizontalIcon, TrendingUpIcon, UsersIcon, WalletIcon,
@@ -96,7 +98,7 @@ export function DashboardShell01() {
           <span className="size-5 rounded-md bg-brand text-brand-foreground" />
           <span className="text-sm">Acme Studio</span>
         </div>
-        {/* Fixed frame: content scrolls inside so the rounded border stays in place */}
+        {/* Example frame: content scrolls inside; replace with the project's layout. */}
         <AppPanel>
           <div className="mx-auto max-w-content space-y-stack px-gutter py-6">
             <header className="hidden items-center gap-3 md:flex">

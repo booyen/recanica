@@ -15,7 +15,7 @@ export async function auditUx(page: Page): Promise<Issue[]> {
   return (await page.evaluate(auditPage)).filter((i) => UX_RULES.includes(i.rule));
 }
 
-/** Recanica spec + consistency: token colours only, no bold, pill buttons, radius scale, same component = same look, no AI-jargon copy. */
+/** Rendered copy and project consistency: placeholder copy and the same component rendered differently on one page. */
 export async function auditRecanicaSpec(page: Page): Promise<Issue[]> {
   return page.evaluate(auditSpec, COPY_RULES_SOURCE);
 }

@@ -1,17 +1,15 @@
 # Recanica: Architecture & Approach
 
-Recanica is the UI framework by Aturanica Labs.
+Recanica is a skill-first UI engineering method. It helps a project record interface decisions, reuse parts and check the rendered result. The visual identity belongs to the project.
 
-Visual reference: **Polar** (dashboard). Architecture: **shadcn/ui** (own-your-source
-components, registry distribution) and **Payload** (one `@scope/ui` package shared
-across admin and marketing).
+The optional kit follows **shadcn/ui** ideas (own-your-source components, registry distribution) and shares tokens across stacks. It is reference material, not a required look.
 
-## Visual language
+## Rules and checks
 
 The rules live in one place: [`docs/ai/rules.template.md`](ai/rules.template.md). The docs AI page, `/llms.txt`, the MCP
 server and the CLI's `AGENTS.md` are all generated from it, and `recanica check` enforces the mechanical parts
-(see [GOVERNANCE.md](GOVERNANCE.md)). In short: monochrome, flat brand colour, depth from layers not shadows,
-light type, pill controls, labels that never wrap.
+(see [GOVERNANCE.md](GOVERNANCE.md)). Checks focus on reproducible findings: link targets, overflow, names and labels,
+contrast, and consistency within one project. Colour, type, shape and spacing are project decisions.
 
 ## Layers
 
@@ -25,9 +23,10 @@ light type, pill controls, labels that never wrap.
  └──────────────────────────────────────────────────────────────┘
 ```
 
-**Rule:** each layer may only use the layers below it. Blocks never hard-code
-colors; components never reference primitive tokens (`--rc-gray-500`), only
-semantic ones (`--muted-foreground`).
+**Rule:** each layer may only use the layers below it. When the kit is used, keep
+visual values in the project's tokens: blocks don't hard-code colours, and
+components reference semantic tokens (`--muted-foreground`) rather than raw
+scales (`--rc-gray-500`).
 
 ## Why hybrid distribution
 
@@ -47,16 +46,16 @@ apps/docs                    Next.js docs library + registry host (public/r)
   scripts/gen-registry.mjs   generates __registry__/index.tsx + registry.json (runs on dev/build)
   examples/<slug>-demo.tsx   one live demo per component
   registry/patterns/*.tsx    app UI patterns (installable)
-  registry/blocks/*.tsx      marketing + app-shell blocks (installable)
+  registry/blocks/*.tsx      marketing + application blocks (installable)
   app/(docs)/docs/…          docs pages: foundations, components/[slug], patterns/[slug], blocks/[slug]
   app/view/[kind]/[slug]     bare render used by the responsive iframe viewer
 ```
 
 ## Spacing & layout
 
-4px base grid (Tailwind default). Semantic layout tokens keep every surface on one rhythm:
+The reference kit ships these values. A project can replace them in its tokens; the useful rule is to keep one rhythm within a project and check it in narrow containers.
 
-| Token | Value | Utility |
+| Token | Reference value | Utility |
 |---|---|---|
 | gutter | clamp(16px, 3vw, 40px) | `px-gutter` |
 | section / section-sm | clamp(64–128px) / clamp(48–80px) | `py-section` |
@@ -65,32 +64,30 @@ apps/docs                    Next.js docs library + registry host (public/r)
 | sidebar | 240px | `w-sidebar` |
 | containers | 1152 / 768 / 640px | `max-w-content / narrow / copy` |
 
-Product type scale: `text-title` (30), `text-heading` (24), `text-metric` (40, light).
-Landing scale: `text-display-sm/md/lg` (36/48/64).
+The kit also includes title, heading and metric sizes, plus a display scale for landing pages. These are starting values, not a required scale.
 
 ## Tokens: three tiers
 
 1. **Primitives** `--rc-gray-*`, `--rc-silver-*`: raw scales.
-2. **Semantic** `--background`, `--surface`, `--brand`, `--sidebar`, …: swapped under `.dark`.
+2. **Semantic** `--background`, `--surface`, `--brand`, `--sidebar`, …: mapped to the project's values, including its preferred colour schemes.
 3. **Tailwind bridge** `@theme inline`: so you can write `bg-surface text-muted-foreground`.
 
-Re-brand = change tier 1. New theme (e.g. a client white-label) = a new class remapping tier 2.
+A project sets its own values in tier 1, or remaps tier 2 for a subtree or a white-label theme.
 
-Landing pages get an extra **display type scale** (`text-display-sm/md/lg`);
-dashboards get **sidebar tokens**. Same system, two densities.
+The reference kit has a display type scale for landing pages and sidebar tokens for app layouts. Use what fits, or replace both.
 
 ## LLM-friendly by design
 
 - `apps/docs/lib/llm.ts` builds every AI artifact from the live `theme.css` and `catalog.json`
   (including OKLCH → hex conversion), so prompts never drift from the real tokens.
-- `/docs/ai`: five copy-paste prompts (apply, brand-only, build a screen, audit, rules file).
+- `/docs/ai`: five copy-paste prompts (apply, rules-only, build a screen, audit, rules file); token values are reference defaults for a project to replace.
 - `/llms.txt`, `/llms-full.txt`, `/recanica.css`: static, machine-readable.
 - "Copy for LLM" on each component/pattern/block page: reference code + core rules.
 
 ## Any stack
 
-Tokens and the `rc-*` parts in `@recanica/css` are the contract; React (`@recanica/ui`) is one adapter. A part exists in
-both forms (`pnpm lint:parts`), and an adapter never has a look the CSS lacks. Proposal and roadmap: [STACKS.md](STACKS.md).
+The method is stack-independent. The optional kit has tokens and `rc-*` parts in `@recanica/css`; React (`@recanica/ui`) is one adapter. A part exists in
+both forms (`pnpm lint:parts`), and an adapter stays consistent with the shared part. Proposal and roadmap: [STACKS.md](STACKS.md).
 
 ## Clickable demo
 
@@ -115,11 +112,11 @@ and payment plans (deposit + instalments, each payable separately, partial statu
 ## Conventions
 
 - Components are shadcn-shaped: function components, `data-slot`, `className` passthrough, `cva` variants.
-- You can still run `pnpm dlx shadcn add <component>` inside `packages/ui`, then restyle it to Recanica tokens.
-- Every component, pattern and block is listed in `lib/catalog.json` and has a docs page.
+- You can still run `pnpm dlx shadcn add <component>` inside `packages/ui`, then map it to the project's tokens.
+- Every component, pattern and block in the optional kit is listed in `lib/catalog.json` and has a docs page.
   Adding one = add the file + a catalog entry; `pnpm gen` warns about missing files.
-- Mobile-first: write the phone layout first; sidebars become Sheets below `md`.
-- Accessibility comes from Radix; don't re-implement focus/keyboard logic.
+- Mobile-first: write the phone layout first; check narrow containers as well as viewport width.
+- Use accessible primitives for focus and keyboard behaviour; don't re-implement it by hand.
 
 ## Open decisions (to discuss)
 
@@ -130,7 +127,7 @@ and payment plans (deposit + instalments, each payable separately, partial statu
 
 ## Roadmap
 
-- **Done**: tokens for 7 platforms, 60 components, 19 patterns, 3 blocks, 49 web sections, 20 page recipes,
+- **Done**: tokens for 7 platforms, a reference component kit, patterns, blocks, web sections and page recipes,
   sample website, dashboard demo with UI kit and forms, MCP server, CLI (`init`, `add`, `check`),
-  layout audit / coverage / link / visual / copy / design checks in CI.
+  layout audit / coverage / link / visual / copy checks in CI.
 - **Next**: TanStack data table, per-component props tables, multiple examples per component, a11y audit (axe) in CI.

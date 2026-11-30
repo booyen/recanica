@@ -22,19 +22,15 @@ export default function Page() {
 };
 export default config;`} />
       <H2 id="layout">4. Fonts and theme</H2>
-      <CodeBlock title="app/layout.tsx" code={`import { Geist, Geist_Mono } from "next/font/google";
-import { ThemeProvider } from "next-themes";
+      <CodeBlock title="app/layout.tsx" code={`import { ThemeProvider } from "next-themes";
 import { TooltipProvider } from "@recanica/ui/components/tooltip";
 import { Toaster } from "@recanica/ui/components/sonner";
 
-const sans = Geist({ subsets: ["latin"], variable: "--font-geist-sans" });
-const mono = Geist_Mono({ subsets: ["latin"], variable: "--font-geist-mono" });
-
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" suppressHydrationWarning className={\`\${sans.variable} \${mono.variable}\`}>
+    <html lang="en" suppressHydrationWarning>
       <body>
-        <ThemeProvider attribute="class" defaultTheme="dark" enableSystem>
+        <ThemeProvider attribute="class" defaultTheme="system" enableSystem>
           <TooltipProvider>
             {children}
             <Toaster />
@@ -44,6 +40,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     </html>
   );
 }`} />
+      <P>Load your project's font and set <InlineCode>--font-sans</InlineCode> / <InlineCode>--font-mono</InlineCode> in your CSS. Choose the default colour scheme in your own theme settings.</P>
       <H2 id="use">5. Use components</H2>
       <CodeBlock code={`import { Button } from "@recanica/ui/components/button";
 
@@ -56,10 +53,10 @@ export default function Page() {
       <CodeBlock lang="bash" code={`pnpm dlx shadcn@latest add https://recanica.aturanica.com/r/data-table.json`} />
       <H3 id="registry-build">Build the registry</H3>
       <CodeBlock lang="bash" code={`pnpm registry:build   # writes apps/docs/public/r/*.json`} />
-      <H2 id="check">Keep it on-brand</H2>
+      <H2 id="check">Check the work</H2>
       <P>
-        Run <InlineCode>recanica check</InlineCode> in CI or a pre-commit hook. It fails on hard-coded colours, palette hues, bold weights,
-        gradients and AI-jargon copy, so a project can&apos;t drift from the design language without someone noticing.
+        Run <InlineCode>recanica check</InlineCode> in CI or a pre-commit hook. It flags values that bypass the project's token layer,
+        vague copy and other reproducible findings. Visual choices stay with the project.
       </P>
       <CodeBlock lang="bash" code={`npx recanica check src        # exit 1 on errors
 npx recanica check src --all  # include warnings`} />

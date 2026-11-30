@@ -17,9 +17,9 @@ export default function Home() {
     <>
       <SiteHeader />
       <Hero01
-        badge="Design system for dashboards and websites"
+        badge="A project-owned UI working method"
         title="Recanica"
-        description={`Calm and precise, monochrome by default. Tokens, ${components.length} components, ${patterns.length} patterns and ${blocks.length} blocks for dashboards and landing pages.`}
+        description={`Working rules, checks and optional reference parts — ${components.length} components, ${patterns.length} patterns and ${blocks.length} blocks. Your project owns the look.`}
         actions={<>
           <Button size="lg" variant="brand" asChild><Link href="/docs">Read the docs <ArrowRightIcon /></Link></Button>
           <Button size="lg" variant="outline" asChild><Link href="/site">Sample website</Link></Button>

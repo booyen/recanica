@@ -10,14 +10,14 @@ export default function Page() {
     <>
       <DocsPageHeader
         title="Navigation"
-        description="Which navigation to use, and exactly how each one behaves as space shrinks. Labels never wrap; navigation changes form instead."
+        description="Example navigation patterns and how they behave as space shrinks. Keep labels readable; change the form of the navigation before they become hard to scan."
       />
 
       <H2 id="choose">Choose a pattern</H2>
       <TokenTable
         head={["Pattern", "Use when", "Reference"]}
         rows={[
-          ["Side nav", "Apps with 6+ sections, sub-pages, or a workspace switcher. The default for dashboards.", <Link key="s" className="underline underline-offset-4" href="/docs/patterns/app-sidebar">App Sidebar</Link>],
+          ["Side nav", "Apps with many sections, sub-pages, or a workspace switcher.", <Link key="s" className="underline underline-offset-4" href="/docs/patterns/app-sidebar">App Sidebar</Link>],
           ["Top nav", "Apps with 3–7 flat sections and wide content (tables, boards, editors).", <Link key="t" className="underline underline-offset-4" href="/docs/patterns/app-topnav">App Top Nav</Link>],
           ["Site header", "Marketing sites. Logo, up to 5 links, one CTA.", <Link key="h" className="underline underline-offset-4" href="/docs/web/navbar-01">Navbar</Link>],
           ["Mega menu", "Sites or docs with many destinations grouped into 2–4 menus.", <Link key="m" className="underline underline-offset-4" href="/docs/components/navigation-menu">Navigation Menu</Link>],
@@ -26,7 +26,7 @@ export default function Page() {
       />
 
       <H2 id="side-nav">Side nav</H2>
-      <P>The sidebar is <InlineCode>w-sidebar</InlineCode> (248px). Content sits in an inset rounded panel that stays put while its contents scroll.</P>
+      <P>In the reference kit the sidebar is <InlineCode>w-sidebar</InlineCode> (248px). Content sits in an inset panel that stays put while its contents scroll. Set your own width and shape in tokens.</P>
       <TokenTable
         head={["Width", "Behaviour"]}
         rows={[
@@ -44,7 +44,7 @@ export default function Page() {
       <TokenTable
         head={["Width", "Behaviour"]}
         rows={[
-          ["Wide", "All items in one row. Active item is a filled pill."],
+          ["Wide", "All items in one row. The active item is marked clearly."],
           ["Narrower", "Trailing items move into More. If the active item is in More, the More button shows its name."],
           ["< 768px", "Items move into a left sheet behind a menu button; the bar shows the current page title."],
         ]}
@@ -63,9 +63,9 @@ export default function Page() {
       <H2 id="rules">Rules</H2>
       <DoDont
         do={[
-          "Keep labels to one or two words, and on one line (whitespace-nowrap).",
+          "Keep labels short, and check how they read in a narrow container.",
           "Change the form of navigation (More menu, sheet) before anything wraps.",
-          "Show where the user is: filled pill or accent background on the active item.",
+          "Show where the user is with a clear active indicator: background, underline or shape.",
           "Give icon-only buttons an aria-label and a tooltip with the shortcut.",
         ]}
         dont={[

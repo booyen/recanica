@@ -9,9 +9,9 @@ const scale = [1, 2, 3, 4, 5, 6, 8, 10, 12, 16, 20, 24];
 export default function Page() {
   return (
     <>
-      <DocsPageHeader title="Spacing & Layout" description="A 4px grid inside components, semantic tokens between them, and mobile-first breakpoints." />
+      <DocsPageHeader title="Spacing & Layout" description="Reference spacing and layout tokens from the optional kit. Keep one rhythm within a project and check it in narrow containers." />
       <H2 id="scale">Spacing scale</H2>
-      <P>Tailwind's default scale: <InlineCode>p-1</InlineCode> = 4px. Inside components use 1–6; between groups use 8–12.</P>
+      <P>The reference kit uses Tailwind's default scale: <InlineCode>p-1</InlineCode> = 4px. Those numbers are starting values, not a required grid.</P>
       <Frame className="mt-6 space-y-2 p-5">
         {scale.map((n) => (
           <div key={n} className="flex items-center gap-4">
@@ -22,7 +22,7 @@ export default function Page() {
         ))}
       </Frame>
       <H2 id="layout-tokens">Layout tokens</H2>
-      <P>Use these instead of hand-picked numbers so every page shares one rhythm.</P>
+      <P>The reference kit ships these layout tokens. Map them to your project's values, or replace them entirely.</P>
       <div className="mt-6">
         <TokenTable keys="code"
           head={["Utility", "Value", "Use"]}

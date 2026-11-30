@@ -30,4 +30,4 @@ Status: draft | agreed | built | explained · Updated: YYYY-MM-DD
 
 **Deviations (should-rules not followed):** rule · reason · or "none"
 
-**Check:** review score … · audit … · screenshots 1280/375 looked at ✓
+**Check:** review findings … · audit … · screenshots 1280/375 looked at ✓

@@ -6,12 +6,12 @@ import { CopyPromptButton, PromptLibrary } from "@/components/docs/prompt-librar
 import { SITE, brandGuide, colorTable, prompts } from "@/lib/llm";
 import { SurfaceGrid } from "@recanica/ui/components/surface";
 
-export const metadata = { title: "Use with AI", description: "Copy-paste prompts that teach any LLM the Recanica brand, style and tokens." };
+export const metadata = { title: "Use with AI", description: "Copy-paste prompts that carry the Recanica rules and token reference into any project." };
 
 const steps = [
   ["Open your project", "In Claude Code, Cursor, Codex, ChatGPT or any coding assistant, at the project root."],
-  ["Copy a prompt", "“Apply Recanica to this project” for a full restyle, or a smaller one below."],
-  ["Paste and run", "The prompt contains the full rules and tokens, so the LLM needs nothing else."],
+  ["Copy a prompt", "“Apply Recanica to this project” for a full pass, or a smaller one below."],
+  ["Paste and run", "The prompt contains the rules and token reference. Replace the token values with your project's own."],
 ];
 
 export default function Page() {
@@ -26,7 +26,7 @@ export default function Page() {
     <>
       <DocsPageHeader
         title="Use with AI"
-        description="Recanica is written to be read by LLMs. Copy a prompt, paste it into your AI tool inside any project, and it will apply the Recanica brand, style and colors."
+        description="Recanica is written to be read by LLMs. Copy a prompt, paste it into your AI tool inside your project, and it will use the rules and token reference."
       >
         <div className="flex flex-wrap gap-2 pt-2">
           <CopyPromptButton text={list[0].body} label="Copy “Apply Recanica” prompt" size="lg" />
@@ -46,7 +46,7 @@ export default function Page() {
       </SurfaceGrid>
 
       <H2 id="prompts">Prompts</H2>
-      <P>Each prompt embeds the complete Recanica rules and token values, generated from the live token file, so it never goes out of date.</P>
+      <P>Each prompt embeds the current rules and token values, generated from the live token file. Treat the tokens as reference values and set your project's own.</P>
       <div className="mt-6"><PromptLibrary prompts={list} /></div>
 
       <H2 id="per-page">Per-component context</H2>

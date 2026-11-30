@@ -1,10 +1,10 @@
 # Recanica guides
 
-Recanica is the UI framework by Aturanica Labs. Pick your stack:
+Recanica is a skill-first UI engineering method. The optional component kit is available for these stacks:
 
 | Stack | Guide | What you get |
 |---|---|---|
-| Next.js + Tailwind v4 | [setup-nextjs.md](setup-nextjs.md) | Tokens, 60 React components, patterns & blocks |
+| Next.js + Tailwind v4 | [setup-nextjs.md](setup-nextjs.md) | Tokens and optional React components, patterns & blocks |
 | Vite / React + Tailwind v4 | [setup-vite-react.md](setup-vite-react.md) | Same as above |
 | Tailwind v3 (any framework) | [setup-tailwind-v3.md](setup-tailwind-v3.md) | Tokens via preset; build your own components |
 | Plain HTML / WordPress / Laravel / Django / Rails | [setup-html.md](setup-html.md) | `@recanica/css` with `rc-*` classes |
@@ -24,5 +24,5 @@ Fastest path for any web project:
 npx recanica init
 ```
 
-The CLI detects your stack, installs the right package, wires the CSS and writes an `AGENTS.md` so AI tools follow Recanica.
+The CLI detects your stack, installs the parts you choose, wires the CSS and writes an `AGENTS.md` with the project's rules.
 Then run `npx recanica kickoff`: the start-of-project questionnaire.

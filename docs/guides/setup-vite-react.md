@@ -3,7 +3,7 @@
 > **React 19:** `@recanica/ui` needs React 19 (`react` and `react-dom` ^19). On React 18, upgrade first, or use the framework-free `@recanica/css` classes (`rc-*`) until you can.
 
 
-> **Your own font:** Geist is only the default. Load any calm sans with light/regular weights and tabular numerals, then set `--font-sans` / `--font-mono` to it.
+> **Your own font:** load the font your project chose and point `--font-sans` / `--font-mono` at it. The tokens ship with system-font fallbacks.
 
 ```bash
 npm i @recanica/ui @recanica/tokens tailwindcss @tailwindcss/vite
@@ -24,10 +24,10 @@ export default { plugins: [react(), tailwindcss()] };
 @import "@recanica/tokens/theme.css";
 @source "../node_modules/@recanica/ui";
 
-/* Fonts: load Geist (Google Fonts or @fontsource/geist) and expose it */
-:root { --font-geist-sans: "Geist"; --font-geist-mono: "Geist Mono"; }
+/* Fonts: load your project's font and expose it */
+:root { --font-sans: system-ui, sans-serif; --font-mono: ui-monospace, monospace; }
 ```
 
-**index.html**: `<html class="dark">`. Toggle dark mode by switching the `dark` class.
+**index.html**: use `<html lang="en">`. If your project uses a class-based colour scheme, toggle that class on `<html>`.
 
 Components, patterns and blocks work exactly as in the [Next.js guide](setup-nextjs.md).

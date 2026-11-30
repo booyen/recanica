@@ -1,7 +1,7 @@
 # Tailwind CSS v3
 
 
-> **Your own font:** Geist is only the default. Load any calm sans with light/regular weights and tabular numerals, then set `--font-sans` / `--font-mono` to it.
+> **Your own font:** load the font your project chose and point `--font-sans` / `--font-mono` at it. The tokens ship with system-font fallbacks.
 
 ```bash
 npm i @recanica/tokens
@@ -25,6 +25,6 @@ module.exports = {
 @tailwind utilities;
 ```
 
-You get `bg-background bg-panel bg-card text-muted-foreground border-border`, `rounded-2xl` on Recanica's radius,
+You get `bg-background bg-panel bg-card text-muted-foreground border-border`, `rounded-2xl` on the reference kit's radius,
 `p-panel px-gutter gap-stack w-sidebar max-w-content`, `text-title text-heading text-metric`, `shadow-soft shadow-float`.
-Dark mode: `class="dark"` on `<html>`. The React components need Tailwind v4; on v3, follow the class recipes in the docs.
+These are starting values; set your own in the preset or CSS. The React components need Tailwind v4; on v3, follow the class recipes in the docs.

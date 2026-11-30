@@ -1,22 +1,20 @@
 # Flutter
 
 
-> **Your own font:** Geist is only the default. Load any calm sans with light/regular weights and tabular numerals, then set `--font-sans` / `--font-mono` to it.
+> **Your own font:** use the font your project chose. The token file supplies values; it does not pick a typeface.
 
 Copy [`packages/tokens/generated/flutter/recanica_tokens.dart`](../../packages/tokens/generated/flutter/recanica_tokens.dart) into `lib/theme/`
 (or run `npx recanica init --stack flutter` in the project root).
 
-Add Geist to `pubspec.yaml` (download from Google Fonts):
+Add your project's font to `pubspec.yaml` and use its family name in your theme:
 
 ```yaml
 flutter:
   fonts:
-    - family: Geist
+    - family: YOUR_FONT_FAMILY
       fonts:
-        - asset: assets/fonts/Geist-Light.ttf
-          weight: 300
-        - asset: assets/fonts/Geist-Regular.ttf
-        - asset: assets/fonts/Geist-Medium.ttf
+        - asset: assets/fonts/YOUR_FONT-Regular.ttf
+        - asset: assets/fonts/YOUR_FONT-Medium.ttf
           weight: 500
 ```
 
@@ -26,7 +24,7 @@ import 'theme/recanica_tokens.dart';
 MaterialApp(
   theme: recanicaTheme(Brightness.light),
   darkTheme: recanicaTheme(Brightness.dark),
-  themeMode: ThemeMode.dark,
+  themeMode: ThemeMode.system,
 );
 
 // Direct access

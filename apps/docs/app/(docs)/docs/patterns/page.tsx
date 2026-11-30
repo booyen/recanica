@@ -8,7 +8,7 @@ export const metadata = { title: "Patterns" };
 export default function Page() {
   return (
     <>
-      <DocsPageHeader title="Patterns" description="Composed app UI built only from @recanica/ui. Preview at any viewport, then copy the code or install it from the registry." />
+      <DocsPageHeader title="Patterns" description="Optional composed app UI built from @recanica/ui. Preview at any viewport, then copy the code or install it from the registry and change it to fit your project." />
       <CatalogGrid items={patterns} base="/docs/patterns" />
       <Pager href="/docs/patterns" />
     </>

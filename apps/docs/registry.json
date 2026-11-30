@@ -27,7 +27,7 @@
       "name": "app-sidebar",
       "type": "registry:block",
       "title": "App Sidebar",
-      "description": "Polar-style nav with sub-items, promo card and account switcher. Hide it with the button or ⌘B; sheet on mobile.",
+      "description": "Dense sidebar navigation with sub-items, promo card and account switcher. Hide it with the button or ⌘B; sheet on mobile.",
       "categories": [
         "layout"
       ],

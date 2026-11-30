@@ -136,9 +136,9 @@ export function lintDecisions(cfg, knownRules) {
       if (g.type === "pattern") { try { new RegExp(g.source, g.flags.replace(/g/g, "")); } catch (err) { add(e.id, "error", `pattern guard doesn't compile: ${err.message}`); } }
       if (g.type === "test" && !existsSync(join(cfg.dir, g.path))) add(e.id, "error", `test:${g.path} doesn't exist`);
     }
-    // The log is read by people and agents at the start of every task: no slop in it either.
-    for (const [k, v] of Object.entries(f)) for (const [re, msg, level] of COPY_RULES) {
-      if (level === "error" && re.test(v)) add(e.id, "warn", `${k}: ${msg}`);
+    // The log is read by people and agents at the start of every task. Copy advice stays advisory here.
+    for (const [k, v] of Object.entries(f)) for (const [re, msg] of COPY_RULES) {
+      if (typeof v === "string" && re.test(v)) add(e.id, "warn", `${k}: ${msg}`);
     }
   }
   return out;

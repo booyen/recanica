@@ -3,3 +3,9 @@
 
 /* Scan the component library for classes (works for node_modules and the monorepo link) */
 @source "../node_modules/@recanica/ui";
+
+:root {
+  /* Project font placeholders; replace with the project's chosen typefaces. */
+  --font-sans: system-ui, sans-serif;
+  --font-mono: ui-monospace, monospace;
+}

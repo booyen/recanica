@@ -131,22 +131,22 @@ function install(pm, pkgs, dev = false) {
 
 /* ---------- AGENTS.md ---------- */
 const USAGE = {
-  nextjs: 'Import components from "@recanica/ui/components/<name>". Style with Tailwind classes on Recanica tokens (bg-panel, text-muted-foreground, p-panel, text-title…).',
-  "vite-react": 'Import components from "@recanica/ui/components/<name>". Style with Tailwind classes on Recanica tokens.',
-  "tailwind-v3": "Use the Recanica Tailwind preset classes (bg-panel, text-muted-foreground, rounded-2xl, p-panel, text-title…). No hard-coded colors.",
-  html: "Use the rc-* classes from @recanica/css (rc-btn, rc-card, rc-stats, rc-table, rc-input…). No inline colors.",
-  vue: "Use the rc-* classes from @recanica/css in your templates (rc-btn, rc-surface, rc-section…). Wrap a part in a .vue component only to add behaviour; never restyle it.",
-  svelte: "Use the rc-* classes from @recanica/css in your components (rc-btn, rc-surface, rc-section…). Wrap a part in a .svelte component only to add behaviour; never restyle it.",
-  astro: "Use the rc-* classes from @recanica/css in .astro components (rc-btn, rc-surface, rc-section…). React islands may use @recanica/ui.",
-  angular: "Use the rc-* classes from @recanica/css in templates (rc-btn, rc-surface, rc-section…). Wrap a part in a component only to add behaviour; never restyle it.",
-  flutter: "Use recanicaTheme() plus RecanicaColors / RecanicaSpacing / RecanicaRadius / RecanicaText from lib/theme/recanica_tokens.dart.",
-  swiftui: "Use Recanica.Colors / Spacing / Radius / Typography from RecanicaTokens.swift.",
-  compose: "Use recanicaColorScheme() and RecanicaRadius / RecanicaSpacing / RecanicaTextSize from RecanicaTokens.kt.",
+  nextjs: "Use @recanica/ui components only if the project chose that kit; otherwise style with the project's own tokens and classes.",
+  "vite-react": "Use @recanica/ui components only if the project chose that kit; otherwise style with the project's own tokens and classes.",
+  "tailwind-v3": "The @recanica/tokens preset is optional reference. Use the project's Tailwind theme and tokens as the source of truth.",
+  html: "The @recanica/css rc-* classes are optional reference. Use the project's own classes when it has a system.",
+  vue: "The rc-* classes are optional reference. Wrap a chosen part in a .vue component only to add behaviour; change the shared part, not one page.",
+  svelte: "The rc-* classes are optional reference. Wrap a chosen part in a .svelte component only to add behaviour; change the shared part, not one page.",
+  astro: "The rc-* classes are optional reference. React islands may use @recanica/ui when the project chose it.",
+  angular: "The rc-* classes are optional reference. Wrap a chosen part in a component only to add behaviour; change the shared part, not one page.",
+  flutter: "Generated tokens are a reference base. Override RecanicaColors / RecanicaSpacing / RecanicaRadius / RecanicaText with the project's values.",
+  swiftui: "Generated tokens are a reference base. Override Recanica.Colors / Spacing / Radius / Typography with the project's values.",
+  compose: "Generated tokens are a reference base. Override the color scheme and sizes with the project's values.",
 };
 const REACT_STACKS = new Set(["nextjs", "vite-react"]);
 const NATIVE_STACKS = new Set(["flutter", "swiftui", "compose"]);
 function partsLine(stack) {
-  // Name the parts the way this stack writes them: React components, or their rc-* twins everywhere else.
+  // Name optional reference parts the way this stack writes them: React components, or their rc-* twins elsewhere.
   const want = ["Page", "PageHeader", "Section", "Heading", "Stack", "Surface", "SurfaceGrid", "ReferenceTable", "WebSection", "WebSectionTitle", "WebHeroTitle"];
   const parts = (data.parts ?? []).filter((p) => want.includes(p.react));
   if (REACT_STACKS.has(stack)) return parts.map((p) => `\`${p.react}\``).join(", ") + " from `@recanica/ui`";
@@ -155,7 +155,6 @@ function partsLine(stack) {
 function agentsMd(stack, role = "owner") {
   // Short on purpose: this file is read on every request. Full rules load on demand (npx recanica rules / MCP get_rules);
   // the build enforces the rest (npx recanica check), so nothing here relies on being remembered.
-  const react = REACT_STACKS.has(stack);
   const guest = role === "guest" ? `
 **You are a guest in this codebase.** The UI work owns only the paths in \`recanica.config.json\` → \`scope.owns\`.
 - Don't change build config, routing, data fetching, state, APIs, dependencies, CI or other teams' tests. Ask first.
@@ -165,31 +164,31 @@ function agentsMd(stack, role = "owner") {
   return `<!-- recanica:start -->
 # UI: Recanica
 
-This project uses **Recanica** (UI framework by Aturanica Labs, stack: ${stack}). ${USAGE[stack]}
+This project uses **Recanica** as a working method (stack: ${stack}). ${USAGE[stack]}
 ${guest}
-**Start every session with \`npx recanica start\`** (Claude Code runs it for you). It says what to do next: kickoff, decisions, rules.
-Install Recanica's parts; never copy components, CSS or pages out of the Recanica repo or docs, and never write your own version of a part that exists.
+**Start here:** \`npx recanica start\`. It reads the project and says what to do next.
 
-**Build from the parts, never by hand:**
-${NATIVE_STACKS.has(stack) ? "- Every colour, radius, spacing and text size comes from the generated Recanica tokens. No literal values in widgets." : `- **Page structure:** ${partsLine(stack)}.
-- **Controls:** ${react ? "`Button`, `NavItem`, `ChoiceCard`, `Input`, `NativeSelect`, `Table`" : "`rc-btn`, `rc-nav-item`, `rc-choice`, `rc-input`, `rc-table`"}. No hand-styled buttons, inputs, selects or cards.`}
-- **Anything used twice is a shared part.** Don't ask which things to share: all of them. A missing part is added first (React and rc-* forms), never patched on one page.
-- **Spacing and width:** owned by the container. Blocks carry no margins. Rhythm tokens by role: group · flow · stack · section · inset. No pixel values.
-- **Only what the reader needs:** no badge, pill, label, eyebrow or button unless it carries information or an action the reader needs here. No status, request or report framing on a page that isn't a report.
+**Authority:** the project's brief, tokens, components and decision log win. Recanica supplies checks and optional reference material, not a house style. Do not copy components, CSS or pages from the Recanica repo as a default.
 
-**No slop** (\`npx recanica slop --list\`, checked on every change): no eyebrows, no 01/02/03 or § numbering, no pills in headings or table headers, Tabs or Select instead of pill filters, no one-sided borders, details on their own page or in a Dialog.
+**Build in the project's system:**
+- Reuse an existing part. If one is missing, add one shared part in the project's system, then use it where it applies.
+- Use the project's tokens and scales. Literal values are fine when recorded; do not create a second hidden system.
+${NATIVE_STACKS.has(stack) ? "- Override the generated token values with the project's brand values before shipping." : `- **Optional reference parts:** ${partsLine(stack)}.`}
+- Arrange by meaning: one title, one primary action, related facts grouped, details revealed progressively.
+- Check readable text, visible focus, real links, overflow, and small/large containers.
+- Use plain copy: name what happens, with real numbers.
 
-**Calm:** neutral base, one brand colour (\`--brand\`), status colours only for status, no gradients, glass, glows or emoji icons · light/regular type, no bold · one primary action per view · no eyebrows unless they add information · no AI jargon.
+**Advice, not identity:** \`npx recanica slop --list\` names common generated-UI defaults. Override any advisory with a recorded reason; explicit intent wins.
 
 **Workflow:**
-- New project: \`npx recanica kickoff\` (or the recanica-kickoff skill) asks the human the start-of-project questions. Don't build pages before it's done.
-- Before UI work: \`npx recanica decisions brief\`. Follow the decisions in force; change one only by adding an entry that supersedes it.
-- Every page: pick its type in the page anatomy (MCP \`get_page_anatomy\`) and use the recanica-page skill (brief → build → look at 375/1280px).
+- Capture a short brief when direction is undecided: purpose, readers, main action, brand direction, stack, scope, done. \`npx recanica kickoff\` is an optional helper, not a required ceremony.
+- Before UI work: \`npx recanica decisions brief\`. Follow the decisions in force; change one by adding an entry that supersedes it.
+- Every page: brief → build → look at it at small and large widths (the recanica-page skill can guide this).
 - Made a UI/UX decision? \`npx recanica decisions new --title "…"\`. Caught a mistake? \`npx recanica decisions new --trap\`, with a guard so it can't come back.
 
-**Guards (they run on their own):** a Claude Code Stop hook runs \`npx recanica guard --hook claude\` and won't let a turn finish while the files it changed break the rules; a pre-commit hook and CI run the same check. Fix findings; a deliberate exception gets \`recanica-ignore: <reason>\` on the line.
+**Guards:** a Claude Code Stop hook runs \`npx recanica guard --hook claude\`; a pre-commit hook and CI run the same check. Only objective blockers fail. A deliberate override gets \`recanica-ignore: <reason>\` on the line.
 
-**Checks (run them before you finish):** \`npx recanica check\` (code) · \`npx recanica slop\` (copy and design defaults; also \`--text "…"\` for your own words) · \`npx recanica audit <url>\` (rendered pages) · \`npx recanica review <url>\` (score).
+**Checks:** \`npx recanica check\` (code) · \`npx recanica slop\` (copy and generated defaults; also \`--text "…"\`) · \`npx recanica audit <url>\` (rendered pages) · \`npx recanica review <url>\` (score).
 
 Full rules: \`npx recanica rules\`, or MCP \`get_rules\`.
 <!-- recanica:end -->
@@ -207,11 +206,11 @@ function writeAgents(stack, role = "owner") {
     if (!dry) writeFileSync(p, next);
   } else write("AGENTS.md", block);
   write("CLAUDE.md", "@AGENTS.md\n", { onlyIfMissing: true });
-  // Enforcement that costs no tokens: config (structure + hand-built as must), a CI check and a script.
+  // Enforcement that costs no tokens: config, a CI check and a script. Only objective defects block; advice stays advice.
   const owns = typeof flags.owns === "string" ? flags.owns.split(",").map((x) => x.trim()).filter(Boolean) : null;
   write("recanica.config.json", JSON.stringify({
-    $comment: "How strict Recanica is in this project. must = fails the build; should = reported. Loosen a rule only with a reason; record accepted deviations in allow. Run `recanica kickoff` to set role, flexibility, scope and stack.",
-    rules: { "hand-built": "must", structure: "must" },
+    $comment: "How strict Recanica is in this project. must = objective defect that fails the build; should = advice. Explicit intent wins; record accepted deviations in allow. `recanica kickoff` is an optional brief helper.",
+    rules: { "hand-built": "should", structure: "should" },
     ...(role === "guest" ? { scope: { owns: owns ?? ["src/components/**", "src/styles/**"] } } : {}),
     thresholds: {},
     allow: [],
@@ -313,16 +312,14 @@ function upgrade() {
 
 /* ---------- start: the one place every project and agent begins ---------- */
 const START_RULES = `Rules that matter most (full set: npx recanica rules):
-- Use the installed Recanica parts and tokens. Never hand-build a button, input, table or card, never copy code from the Recanica repo, never write your own version of a part that exists.
-- Anything used twice is a shared part, built once and reused. Don't ask the person which things to share: all of them.
-- No gradients, glass, glows, emoji icons or hard-coded colours. One brand colour; status colours only for status. Light/regular type.
-- Spacing comes from the container and the rhythm tokens, never pixel values or margins on blocks.
-- Show only what the reader needs: no badge, pill, label, eyebrow or extra button that carries no information or action. No status/request/report framing unless the page is a report.
-- Plain, specific copy. No AI phrasing ("seamless", "unlock", "powerful", "elevate"). Check your words: npx recanica slop --text "…".
-- Every page: write the brief first (recanica-page skill / MCP recanica-page), then build, then look at it at 375 and 1280px.
-- No decoration: no eyebrow above a heading, no 01/02/03 or § numbering, no pills in headings or table headers, no pill rows as filters (Tabs, Select or ToggleGroup), no one-sided borders on cards, alerts or dialogs. Details go to a details page, Dialog or Sheet, not the same page.
-- The full AI-slop list, with what to do instead: npx recanica slop --list.
-- Before you finish: npx recanica check and npx recanica slop pass. In Claude Code the Stop hook enforces it.`;
+- The project brief, tokens, components and decision log win. Recanica supplies checks and optional reference material, not a house style.
+- Reuse a project part; if one is missing, add one shared part and use it where it applies. Don't copy code out of the Recanica repo as a default.
+- Arrange by meaning: one title, one primary action, related facts grouped, details revealed progressively. Use contrast and scale to show role, not to decorate.
+- Use the project's tokens and scales. Literal values are fine when recorded; check readable text, visible focus, real links and overflow at small and large widths.
+- Plain, specific copy. Check generic phrasing with npx recanica slop --text "…" when useful.
+- Every page: write a short brief when direction is undecided, then build, then look at it at small and large widths.
+- Common generated-UI defaults are advisory: npx recanica slop --list names them and gives alternatives. Explicit intent can override advice with a recorded reason.
+- Before you finish: npx recanica check reports objective blockers with evidence and fixes; npx recanica slop reports advice. In Claude Code the Stop hook enforces blockers only.`;
 function start() {
   const cfg = loadConfig(cwd);
   const out = [`Recanica · ${relative(process.env.HOME ?? "", cwd) || cwd}`];
@@ -333,10 +330,10 @@ function start() {
       "  npx recanica init            (inside a bigger build: --role guest --owns \"src/ui/**\")",
       "That installs the parts, writes AGENTS.md and turns on the guards. Then run npx recanica start again.");
   } else if (!cfg.project) {
-    out.push("", "Step 2: kickoff is not done. Before building any page, ask the human the kickoff questions, one group at a time:",
-      "  npx recanica kickoff --questions      (or MCP get_kickoff_questions)",
-      "  then save the answers and run: npx recanica kickoff --answers <file>",
-      "Don't guess the answers and don't build pages until it's recorded.");
+    out.push("", "Step 2: no project brief is recorded. Capture only what changes the next decision:",
+      "  purpose and readers · main action · brand direction · stack · scope · done condition",
+      "  optional helper: npx recanica kickoff --questions, then npx recanica kickoff --answers <file>",
+      "Ask only the questions that would change the implementation; don't guess the answers.");
   } else {
     const p = cfg.project;
     out.push("", `Set up${p.role ? ` · role ${p.role}` : ""}${p.flexibility ? ` · flexibility ${p.flexibility}` : ""}${p.stack ? ` · stack ${p.stack}` : ""}. Step 3: build, following the decisions below.`);
@@ -354,13 +351,13 @@ const STACKS = {
     const css = findFirst(CSS_CANDIDATES);
     if (css) patchCss(css, ['@import "@recanica/tokens/theme.css";', '@source "../node_modules/@recanica/ui";']);
     else log(c.warn("  No global CSS found. Add the imports from the Next.js guide manually."));
-    return ["Load your font with next/font and set --font-sans / --font-mono (default Geist: --font-geist-sans / --font-geist-mono; see guide).", 'Add class="dark" to <html> (or use next-themes).'];
+    return ["Load the project's chosen font with next/font and set --font-sans / --font-mono.", "Choose the project's default theme explicitly; don't start dark-first by default."];
   },
   async "vite-react"(pm) {
     install(pm, ["@recanica/ui", "@recanica/tokens"]);
     const css = findFirst(CSS_CANDIDATES);
     if (css) patchCss(css, ['@import "@recanica/tokens/theme.css";', '@source "../node_modules/@recanica/ui";']);
-    return ['Make sure Tailwind v4 is set up (@tailwindcss/vite) and @import "tailwindcss" comes first.', 'Load your font and set --font-sans (default Geist), and add class="dark" to <html>.'];
+    return ['Make sure Tailwind v4 is set up (@tailwindcss/vite) and @import "tailwindcss" comes first.', "Load the project's font and set --font-sans; choose the theme explicitly."];
   },
   async "tailwind-v3"(pm) {
     install(pm, ["@recanica/tokens"]);
@@ -379,15 +376,15 @@ const STACKS = {
   async angular(pm) { return webCss(pm, ["src/styles.css", "src/styles.scss"], "src/styles.css is already global in angular.json."); },
   async html() {
     write("recanica/recanica.css", data.tokens["plain-css"] ?? "");
-    return ['Link it: <link rel="stylesheet" href="/recanica/recanica.css" />', 'Add class="dark" to <html> and load your font and set --font-sans (default Geist from Google Fonts).'];
+    return ['Link it if chosen: <link rel="stylesheet" href="/recanica/recanica.css" />', "Load the project's font and set --font-sans; choose the theme explicitly."];
   },
   async flutter() {
     write("lib/theme/recanica_tokens.dart", data.tokens.flutter);
-    return ["Use: MaterialApp(theme: recanicaTheme(Brightness.light), darkTheme: recanicaTheme(Brightness.dark))", "Add your font files (default Geist) to pubspec.yaml (see guide)."];
+    return ["Use recanicaTheme as a reference base; override its values with the project's tokens.", "Add the project's font files to pubspec.yaml."];
   },
   async swiftui() {
     write("Recanica/RecanicaTokens.swift", data.tokens.swiftui);
-    return ["Add Recanica/RecanicaTokens.swift to your Xcode target.", "Add your fonts (default Geist) under UIAppFonts in Info.plist."];
+    return ["Add Recanica/RecanicaTokens.swift to your Xcode target as a reference base, then override the values.", "Add the project's fonts under UIAppFonts in Info.plist."];
   },
   async compose() {
     write("app/src/main/java/com/aturanica/recanica/RecanicaTokens.kt", data.tokens.compose);
@@ -403,7 +400,7 @@ async function webCss(pm, candidates, hint) {
     const p = join(cwd, css), cur = readFileSync(p, "utf8");
     if (!cur.includes(line)) { changes.push(`update ${css}`); if (!dry) writeFileSync(p, line + "\n" + cur); }
   } else write(candidates[0], line + "\n");
-  return [hint, 'Add class="dark" to <html>, load your font and set --font-sans (default Geist).', "Interactive parts (dialog, menu, tabs) use native HTML first (<dialog>, <details>, popover); see docs/STACKS.md."];
+  return [hint, "Load the project's font and set --font-sans; choose the theme explicitly.", "Interactive parts (dialog, menu, tabs) use native HTML first (<dialog>, <details>, popover); see docs/STACKS.md."];
 }
 
 /* ---------- commands ---------- */
@@ -411,7 +408,7 @@ async function init() {
   const stack = detectStack();
   if (!STACKS[stack]) { console.error(`Unknown stack "${stack}". Use one of: ${Object.keys(STACKS).join(", ")}`); process.exit(1); }
   const pm = detectPm();
-  log(`\n${c.bold("Recanica")} ${c.dim(`v${VERSION} · UI framework by Aturanica Labs`)}`);
+  log(`\n${c.bold("Recanica")} ${c.dim(`v${VERSION} · project-owned UI working method`)}`);
   log(`  project  ${relative(process.env.HOME ?? "", cwd) || cwd}`);
   log(`  stack    ${c.bold(stack)}${flags.stack ? "" : c.dim(" (detected, override with --stack)")}`);
   if (["nextjs", "vite-react", "tailwind-v3"].includes(stack)) log(`  manager  ${pm}`);
@@ -503,7 +500,7 @@ function tokens() {
   if (flags.out) { write(flags.out, out); log(`Wrote ${flags.out}`); } else process.stdout.write(out + "\n");
 }
 
-const help = `recanica v${VERSION} · UI framework by Aturanica Labs
+const help = `recanica v${VERSION} · project-owned UI working method
 
 Usage
   npx recanica start                       where every project and agent begins: says the next step (init, kickoff, build)
@@ -514,7 +511,7 @@ Usage
       stacks: ${Object.keys(STACKS).join(", ")} (auto-detected)
   npx recanica add <pattern-or-block>      copy a pattern/block into your app (shadcn registry)
   npx recanica tokens <format> [--out f]   ${Object.keys(data.tokens).join(" | ")}
-  npx recanica check [paths] [--all]       flag colours, bold type, gradients, radii and copy that break Recanica
+  npx recanica check [paths] [--all]       objective blockers plus advisory project-relative checks
   npx recanica review <url> [--crawl]      existing project: measure what makes each page busy and write a
                                            rework plan (recanica-review.md): fixes, patterns, keep/change/remove
   npx recanica audit <url> [--crawl]       audit a running site at 375/900/1280px: overflow, overlap, wrapped labels,
@@ -530,7 +527,7 @@ switch (cmd) {
   case "start": start(); break;
   case "upgrade": upgrade(); break;
   case "report": process.exitCode = await runReport(cwd, flags, log, { version: projectVersion(), latest: flags.offline ? null : latestVersion(),
-    knownRules: new Set([...CHECK_RULES.map((r) => r[0]), "repeated-classes", "kickoff", ...RULE_LEVELS.must, ...RULE_LEVELS.should]) }); break;
+    knownRules: new Set([...CHECK_RULES.map((r) => r[0]), "repeated-classes", "brief", ...RULE_LEVELS.must, ...RULE_LEVELS.should]) }); break;
   case "guard": process.exitCode = await runGuard(cwd, flags, log); break;
   case "init": await init(); break;
   case "add": add(); break;

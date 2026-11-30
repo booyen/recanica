@@ -2,8 +2,8 @@
  * recanica.config.json — how a project tunes Recanica without forking it.
  *
  * {
- *   "project": {                                     // written by `recanica kickoff` (the start-of-project questionnaire)
- *     "name": "Shop admin", "kickoffDate": "2026-11-26", "kickoff": "docs/ui/KICKOFF.md",
+ *   "project": {                                     // short project-owned brief, not a fixed questionnaire
+ *     "name": "Shop admin", "brief": "docs/ui/BRIEF.md",
  *     "role": "owner" | "guest",                     // guest = the UI layer is one part of someone else's build
  *     "flexibility": "locked" | "guided" | "open",   // how strict the should-rules are (see FLEXIBILITY)
  *     "stack": "nextjs" | "unknown" | …, "surfaces": ["app", "site"]
@@ -20,11 +20,11 @@
  *   "thresholds": { "tableColumns": 9 },             // busyness limits (see DEFAULT_THRESHOLDS)
  *   "allow": [                                       // accepted deviations from a should-rule, each with a reason;
  *                                                    // "path" = page URLs (audit, review), "file" = source files (check)
- *     { "rule": "busy-table", "path": "/reports/**", "reason": "Finance compares 9 columns side by side" },
- *     { "rule": "gradient", "file": "src/art/**", "reason": "Gradient artwork is the product, not interface colour" }
+ *     { "rule": "busy-table", "path": "/reports/**", "reason": "Finance compares 9 columns side by side" }
  *   ]
  * }
- * Must-rules can't be allowed away; changing them to "should"/"off" shows up in code review like any other change.
+ * Must-rules are objective predicates only; changing one shows up in code review like any other change.
+ * There is no must-rule for colour, font, weight, radius, spacing, gradient, shadow or component shape.
  * Order of precedence for a rule's level: "rules" → the file's zone flexibility → project flexibility → the rule's default.
  */
 import { existsSync, readFileSync } from "node:fs";
@@ -32,18 +32,17 @@ import { dirname, join } from "node:path";
 
 /**
  * Flexibility presets. Rules not listed keep their default level.
- * Some rules are FIXED in every preset: they protect the system itself (tokens, valid CSS, no placeholder copy),
- * so loosening the project never loosens them. Creativity lives in composition, not in breaking the tokens.
+ * FIXED contains only objective predicates: an invalid token definition is never a design choice.
+ * Visual rules are never fixed. A project may reject any advisory with a recorded reason.
  */
-export const FIXED = { "hard-coded-color": "must", "arbitrary-color": "must", "self-reference": "must", "palette-hue": "must" };
+export const FIXED = { "self-reference": "must" };
 export const FLEXIBILITY = {
-  // Product UI at scale, many contributors or agents: every deviation is a recorded decision.
-  locked: { ...FIXED, "hand-built": "must", structure: "must", "repeated-classes": "must", "arbitrary-spacing": "must", "arbitrary-radius": "must", "bold-weight": "must", gradient: "must", "design-slop": "must", "uppercase-label": "must" },
-  // The default: reuse and structure are enforced; style rules are reported and can be allowed with a reason.
-  guided: { ...FIXED, "hand-built": "must", structure: "must" },
-  // Art-directed work (campaigns, launches, editorial): tokens stay fixed, composition is free.
-  // Reuse is still reported, so a one-off doesn't silently become the pattern.
-  open: { ...FIXED, "hand-built": "should", structure: "should", gradient: "should", "bold-weight": "should", "design-slop": "should", "repeated-classes": "should", "arbitrary-spacing": "off", "arbitrary-radius": "should" },
+  // Product UI at scale: repeated patterns and missing parts are recorded decisions.
+  locked: { ...FIXED, "hand-built": "should", structure: "should", "repeated-classes": "should" },
+  // The default: report reuse and copy advice; only measurable defects block.
+  guided: { ...FIXED, "hand-built": "should", "repeated-classes": "should" },
+  // Art-directed work: all advisory rules stay advisory; composition is free.
+  open: { ...FIXED, "hand-built": "should", "repeated-classes": "should" },
 };
 
 export function findConfigPath(root = process.cwd()) {

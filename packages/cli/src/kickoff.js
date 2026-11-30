@@ -1,5 +1,5 @@
 /**
- * recanica kickoff — the questionnaire every new project starts with.
+ * recanica kickoff — an optional helper for capturing a short project brief.
  *
  *   npx recanica kickoff                       ask in the terminal (defaults in brackets; Enter accepts)
  *   npx recanica kickoff --questions [--json]  print the questions, for an AI agent to ask the human

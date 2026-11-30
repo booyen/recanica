@@ -5,7 +5,7 @@ import { Pager } from "@/components/docs/pager";
 export const metadata = { title: "Typography" };
 
 const product = [
-  ["text-metric font-light", "$48,210", "metric · 40 / light", "Big numbers in stat panels"],
+  ["text-metric font-light", "$48,210", "metric · 40 / light", "Big numbers in the reference kit"],
   ["text-title", "Overview", "title · 30", "Page title"],
   ["text-heading", "Metrics", "heading · 24", "Section title"],
   ["text-base", "Body copy for descriptions and paragraphs.", "base · 16", "Body"],
@@ -21,7 +21,7 @@ const marketing = [
 export default function Page() {
   return (
     <>
-      <DocsPageHeader title="Typography" description="Your project's font, set with --font-sans and --font-mono (Geist by default)." />
+      <DocsPageHeader title="Typography" description="Reference type scale from the optional kit. Set --font-sans and --font-mono to your project's fonts and choose your own sizes and weights." />
       <H2 id="product">Product scale</H2>
       <P>For dashboards and app surfaces.</P>
       <Frame className="mt-6 divide-y">
@@ -43,6 +43,7 @@ export default function Page() {
         ))}
       </Frame>
       <H2 id="weights">Weights</H2>
+      <P>The reference kit uses three weights. Your project can choose its own; check legibility at small sizes and keep the hierarchy clear.</P>
       <div className="mt-2 grid gap-4 sm:grid-cols-3">
         {[["font-light", "300 · Light", "Metrics, display numbers"], ["font-normal", "400 · Regular", "Titles, body, almost everything"], ["font-medium", "500 · Medium", "Buttons, the occasional emphasis"]].map(([c, l, u]) => (
           <Frame key={c} className="p-5">
@@ -60,8 +61,8 @@ export default function Page() {
       </Frame>
       <div className="mt-8">
         <DoDont
-          do={["Pair a light metric with a small muted caption: “$48 November”.", "Use sentence case everywhere.", "Keep line length under ~70ch (max-w-copy)."]}
-          dont={[/* recanica-ignore: rule example */ "Use font-semibold or font-bold.", "Use ALL CAPS labels.", "Mix more than three sizes in one card."]}
+          do={["Pair a large metric with a small caption: “$48 November”.", "Use sentence case everywhere.", "Keep line length under ~70ch (max-w-copy)."]}
+          dont={["Let weight alone carry the hierarchy.", "Use ALL CAPS for long text.", "Mix more sizes in one card than the content needs."]}
         />
       </div>
       <Pager href="/docs/foundations/typography" />

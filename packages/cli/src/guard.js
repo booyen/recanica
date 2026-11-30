@@ -13,10 +13,8 @@
  * No dev server or no Playwright: the code check still runs, and the agent is told the pages weren't looked at.
  *
  * What fails:
- *   - pre-commit and plain runs: must-level findings (the same as `recanica check`).
- *   - the Claude hook: every finding in the files the agent changed, should-level included (gradients, hand-built
- *     cards, pixel spacing, slop). An agent either fixes it or adds `recanica-ignore` with a reason on the line,
- *     which a human then sees in review. Old findings in files it didn't touch don't block it.
+ *   - pre-commit, plain runs and the Claude hook: objective must-level findings only.
+ *   - advisory findings are reported with evidence and a fix; explicit intent can override them with a reason.
  * The hook blocks at most 3 times per session, so an unfixable finding can't trap the agent in a loop.
  */
 import { spawnSync } from "node:child_process";
@@ -83,9 +81,10 @@ export async function runGuard(root, flags, log) {
   const files = changedFiles(root, { staged: !!flags.staged });
   if (files && !files.length) { if (!hook) log("recanica guard: no changed files."); return 0; }
   const { hits } = check(root, files ?? [], { all: true });
-  // The kickoff reminder is for the start of a session (recanica start), not a reason to block a finished turn.
-  const relevant = hits.filter((h) => h.rule !== "kickoff");
-  const failing = hook ? relevant : relevant.filter((h) => h.level === "error");
+  // The brief reminder is for the start of a session (recanica start), not a reason to block a finished turn.
+  const relevant = hits.filter((h) => h.rule !== "brief");
+  const failing = relevant.filter((h) => h.level === "error");
+  const advice = relevant.filter((h) => h.level !== "error");
 
   // The rendered pages: what code can't show (sideways scroll, cut-off labels, overflow, overlap, dead links).
   const rendered = [];
@@ -103,34 +102,40 @@ export async function runGuard(root, flags, log) {
   }
 
   if (!failing.length && !rendered.length) {
-    if (!hook) log(`recanica guard: ${files ? files.length : "all"} files · clean.${renderNote ? `\n${renderNote}` : ""}`);
+    const note = advice.length
+      ? `\nrecanica guard: ${advice.length} advisory finding(s). They do not block; use the project brief to decide.`
+      : "";
+    if (!hook) log(`recanica guard: ${files ? files.length : "all"} files · clean.${note}${renderNote ? `\n${renderNote}` : ""}`);
+    else if (advice.length) process.stderr.write(`recanica guard: ${advice.length} advisory finding(s); not blocking.\n`);
     return 0;
   }
 
+  const show = (h) => `${h.level === "error" ? "✗" : "!"} ${h.file}:${h.line}  ${h.message}: “${h.match.slice(0, 60)}”\n    → ${h.fix}`;
   const lines = [
-    ...failing.slice(0, 40).map((h) => `${h.level === "error" ? "✗" : "!"} ${h.file}:${h.line}  ${h.message}: “${h.match.slice(0, 60)}”\n    → ${h.fix}`),
+    ...failing.slice(0, 40).map(show),
     ...(rendered.length ? ["", "On the rendered pages (npx recanica audit for details):", ...rendered.slice(0, 20)] : []),
   ];
   const more = failing.length > 40 ? `\n… and ${failing.length - 40} more (npx recanica check)` : "";
+  const adviceLines = advice.length ? ["", "Advisory (not blocking):", ...advice.slice(0, 10).map(show)] : [];
 
   if (hook) {
     // Cap the blocks per session so the agent can always hand back to the human.
     const key = join(tmpdir(), `recanica-guard-${String(input.session_id ?? "x").replace(/[^\w-]/g, "")}`);
     const n = existsSync(key) ? Number(readFileSync(key, "utf8")) || 0 : 0;
     if (n >= 3) {
-      process.stderr.write(`recanica guard: ${failing.length} findings still open after 3 rounds. Tell the human which ones and why.\n`);
+      process.stderr.write(`recanica guard: ${failing.length} objective finding(s) still open after 3 rounds. Tell the human which ones and why.\n`);
       return 0;
     }
     writeFileSync(key, String(n + 1));
-    process.stderr.write(`Recanica: what you changed breaks the design rules (${failing.length + rendered.length} findings). Fix them before you finish:
-use the Recanica parts and tokens instead of hand-built elements, literal values, gradients or pixel spacing,
-and plain copy instead of AI phrasing. If one is a deliberate exception, add \`recanica-ignore: <reason>\` on that line.
+    process.stderr.write(`Recanica: what you changed has ${failing.length + rendered.length} objective defect(s). Fix them before you finish:
+point to the evidence, apply the concrete fix, or add \`recanica-ignore: <reason>\` for a deliberate exception.
+Advisory findings are project decisions and do not block.
 
-${lines.join("\n")}${more}
+${lines.join("\n")}${more}${adviceLines.join("\n")}
 `);
     return 2;
   }
-  log(lines.join("\n") + more);
-  log(`\nrecanica guard: ${failing.length + rendered.length} must-fix in ${files ? files.length : "all"} files. Fix with tokens and parts, or add \`recanica-ignore\` with a reason.`);
+  log(lines.join("\n") + more + adviceLines.join("\n"));
+  log(`\nrecanica guard: ${failing.length + rendered.length} must-fix in ${files ? files.length : "all"} files. Fix the evidence-backed defect, or add \`recanica-ignore\` with a reason.`);
   return 1;
 }

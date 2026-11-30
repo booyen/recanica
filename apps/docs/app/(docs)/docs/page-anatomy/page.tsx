@@ -13,7 +13,7 @@ export default function Page() {
     <>
       <DocsPageHeader
         title="Page anatomy"
-        description="How a Recanica page is built: pick the page type, fill its regions in order with the listed parts. Nothing on a page is hand-built."
+        description="Optional page types and region orders from the reference kit. Use them as starting points for your brief, or choose a different structure and record why."
       />
       <Section id="thinking" title="The thinking, in order">
         <ol className="list-decimal space-y-1.5 pl-5">
@@ -32,7 +32,7 @@ export default function Page() {
         <ReferenceTable head={["Part", "React", "CSS class"]} rows={partsFile.parts.map((p) => [p.part, p.react, p.css])} />
       </Section>
       <P>
-        A page needs a region that isn&apos;t listed? Write its brief (recanica-page skill), and if a new part is needed, add it in both forms
+        Need a region that isn&apos;t listed? Write its brief (recanica-page skill). If you extend the reference kit, add the part in both forms
         and to <code>packages/ui/parts.json</code> before building the page.
       </P>
       <Pager href="/docs/page-anatomy" />

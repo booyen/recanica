@@ -1,6 +1,6 @@
 # Starting a new project with Recanica
 
-The same order every time, for people and AI tools. Don't share the Recanica repo and ask the AI to "study" it: it learns the look and writes its own components. Install Recanica instead, and let the guards hold the line.
+The same order every time, for people and AI tools. Don't ask an AI to copy the reference kit into your project. Install the parts you choose, record your project's decisions, and let the checks hold the line.
 
 ## 1. Create the app
 
@@ -41,7 +41,7 @@ The start-of-project questions: who it's for, your role (owner, or guest in some
 
 Open the project in Claude Code (or any AI tool) and start with this:
 
-> This project uses Recanica. Run `npx recanica start` and follow what it says. Build every page from the installed Recanica parts, never your own versions, and nothing copied from the Recanica repo. For each page, write the brief first (the recanica-page skill), build it, then look at it at 375 and 1280px. Before you finish, `npx recanica check` and `npx recanica slop` must pass.
+> This project uses Recanica. Run `npx recanica start` and follow what it says. Use the project's parts and decisions; reuse before adding something new, and record any new decision. For each page, write the brief first (the recanica-page skill), build it, then look at it at 375 and 1280px. Before you finish, `npx recanica check` and `npx recanica slop` must pass.
 
 You don't need to repeat it: the SessionStart hook runs `recanica start` in every new session, and the Stop hook checks every turn.
 
@@ -49,7 +49,7 @@ You don't need to repeat it: the SessionStart hook runs `recanica start` in ever
 
 - `npx recanica decisions brief`: the UI decisions in force. Record new ones with `npx recanica decisions new --title "…"`.
 - `npx recanica slop --list`: the AI-slop list and what to do instead ([docs/SLOP.md](../SLOP.md)).
-- `npx recanica audit http://localhost:3000`: the rendered page at 375 / 900 / 1280px (dead links, overflow, wrapped labels, too many badges).
+- `npx recanica audit http://localhost:3000`: the rendered page at 375 / 900 / 1280px (dead links, overflow, unreadable labels, unnamed controls).
 - A deliberate exception gets `recanica-ignore: <reason>` on the line, so the reason shows in review.
 
 ## Staying consistent

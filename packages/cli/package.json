@@ -1,7 +1,7 @@
 {
   "name": "recanica",
   "version": "0.1.0",
-  "description": "Add Recanica (UI framework by Aturanica Labs) to any project: npx recanica init",
+  "description": "Add the Recanica working method to any project: npx recanica init",
   "license": "MIT",
   "author": "Aturanica Labs",
   "repository": {

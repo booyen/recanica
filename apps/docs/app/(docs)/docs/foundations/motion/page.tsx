@@ -7,8 +7,9 @@ export const metadata = { title: "Motion" };
 export default function Page() {
   return (
     <>
-      <DocsPageHeader title="Motion" description="Quick, soft and functional. Motion explains a change; it never decorates." />
+      <DocsPageHeader title="Motion" description="Reference motion values from the optional kit. Motion should explain a change; keep it optional for people who ask for less." />
       <H2 id="durations">Durations</H2>
+      <P>These durations and the easing below are starting values in the reference kit.</P>
       <TokenTable keys="code"
         head={["Utility", "Duration", "Use"]}
         rows={[

@@ -8,7 +8,7 @@ const semantic: [string, string][] = [
   ["background", "Page and sidebar"], ["panel", "Inset content panel"], ["card", "Cards, stat groups"],
   ["popover", "Menus, popovers"], ["muted", "Quiet fills, tracks"], ["accent", "Hover, active nav"],
   ["border", "Hairlines"], ["input", "Field borders"], ["foreground", "Primary text"],
-  ["muted-foreground", "Secondary text"], ["primary", "Primary action"], ["brand", "Brand: black / silver"],
+  ["muted-foreground", "Secondary text"], ["primary", "Primary action"], ["brand", "Reference brand token"],
 ];
 const status: [string, string][] = [["success", "Paid, active, positive delta"], ["warning", "Pending, attention"], ["destructive", "Failed, danger, delete"]];
 const grays = ["0", "50", "100", "200", "300", "400", "500", "600", "700", "800", "850", "900", "950", "1000"];
@@ -26,14 +26,14 @@ function Swatch({ token, use }: { token: string; use: string }) {
 export default function Page() {
   return (
     <>
-      <DocsPageHeader title="Colors" description="Black, white and gray. Color is reserved for status; everything else is hierarchy through value." />
+      <DocsPageHeader title="Colors" description="The optional kit's reference palette. Your project sets its own colours and checks contrast for text and controls." />
       <H2 id="semantic">Semantic tokens</H2>
       <P>Components only use these. They swap automatically between light and dark. Toggle the theme to compare.</P>
       <div className="mt-6 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
         {semantic.map(([t, u]) => <Swatch key={t} token={t} use={u} />)}
       </div>
       <H2 id="status">Status</H2>
-      <P>Muted on purpose. Use them only to communicate state, usually as a 12–15% tint (bg-success/12 text-success).</P>
+      <P>Use status colours for state, not decoration. Check that the text and marker stay readable.</P>
       <div className="mt-6 grid grid-cols-3 gap-4">{status.map(([t, u]) => <Swatch key={t} token={t} use={u} />)}</div>
       <H2 id="primitives">Primitive scales</H2>
       <P>Raw values. Never reference them from components; remap the semantic tier instead.</P>
@@ -48,7 +48,7 @@ export default function Page() {
         <p className="text-xs text-muted-foreground">Silver: a whisper of cool tint so metal reads as metal.</p>
       </div>
       <H2 id="charts">Chart ramp</H2>
-      <P>Five monochrome steps. Order series from most to least important.</P>
+      <P>Five steps in the reference chart ramp. Order series from most to least important.</P>
       <div>
         <div className="flex h-12 overflow-hidden rounded-xl border">
           {[1, 2, 3, 4, 5].map((n) => <div key={n} data-audit-ignore className="flex-1" style={{ background: `var(--chart-${n})` }} title={`chart-${n}`} />)}
@@ -68,8 +68,8 @@ export default function Page() {
       />
       <div className="mt-6">
         <DoDont
-          do={["Create hierarchy with value: foreground vs muted-foreground.", "Use status colors as tints inside badges.", "Let one brand surface carry emphasis."]}
-          dont={["Introduce new hues for decoration.", "Use status colors for large surfaces.", "Reference --rc-* primitives in components."]}
+          do={["Use value and contrast to separate primary text from supporting text.", "Keep status colours tied to state.", "Set your project's palette in semantic tokens."]}
+          dont={["Use colour only as decoration.", "Use status colours for large surfaces.", "Reference --rc-* primitives in components."]}
         />
       </div>
       <Pager href="/docs/foundations/colors" />

@@ -2,7 +2,7 @@ import * as React from "react"
 import { cn } from "@recanica/ui/lib/utils"
 
 /**
- * App shell: page-coloured sidebar next to an inset rounded panel that scrolls on its own (the Polar layout).
+ * Optional reference app shell: page-coloured sidebar next to an inset panel that scrolls on its own.
  *   <AppShell sidebar={<AppSidebar>…</AppSidebar>}><AppPanel>…page…</AppPanel></AppShell>
  * Sidebar pieces: AppSidebar (column), AppSidebarHeader (logo + actions row), NavItem (rows), AppSidebarSub (nested rows with a rule).
  */

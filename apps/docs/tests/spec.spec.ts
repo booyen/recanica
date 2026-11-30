@@ -4,9 +4,8 @@ import { auditRecanicaSpec } from "./audit";
 import { appPages, publicPages } from "./pages";
 
 /**
- * Recanica spec + consistency on every page: semantic token colours only, no weight above medium,
- * pill buttons at the allowed heights, radius from the scale, the same component looking the same
- * everywhere on a page, and no AI-jargon / placeholder copy in what's rendered.
+ * Rendered copy and project consistency on every page: no placeholder copy, and the same component
+ * rendered the same way in the same variant and state on one page. Values come from this project.
  */
 const qaPages = catalog.components.map((c) => `/qa/${c.slug}`);
 

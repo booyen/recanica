@@ -1,6 +1,7 @@
 # Recanica · Next.js dashboard starter
 
-Polar-style app shell: sidebar with sub-nav (sheet on mobile), fixed inset panel, grouped stat panels.
+A sample dashboard composition with navigation and grouped metrics. Treat the shell, density and stat groups as
+replaceable example content, not Recanica's required layout.
 
 ```bash
 npx degit booyen/rekanica-des/templates/next-dashboard my-app

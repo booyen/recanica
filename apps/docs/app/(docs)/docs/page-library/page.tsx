@@ -15,7 +15,7 @@ export default function Page() {
     <>
       <DocsPageHeader
         title="Page Library"
-        description={`${catalog.appLibrary.length} dashboard and portal page types, and ${catalog.webRecipes.length} website page recipes. Start every new screen here instead of designing from scratch.`}
+        description="Reference dashboard and portal page types, plus website page recipes. Adapt them to your project's brief, or write a different structure."
       />
       <H2 id="dashboard">Dashboard & portal pages</H2>
       <P>Each page type links to a working demo page and the patterns or components it&apos;s built from.</P>
