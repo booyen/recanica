@@ -6,7 +6,7 @@ import { WebSectionTitle } from "@recanica/ui/components/web-section";
 const events = [
   { day: "04", month: "Dec", title: "e-Invoice clinic for small businesses", type: "Workshop", place: "Kuala Lumpur · In person", time: "2:00–4:30pm", seats: "12 seats left" },
   { day: "11", month: "Dec", title: "Pricing your services in 2027", type: "Webinar", place: "Online", time: "8:00–9:00pm", seats: "Free" },
-  { day: "15", month: "Jan", title: "Acme meetup Penang", type: "Meetup", place: "Penang Hub, George Town", time: "7:00–9:30pm", seats: "Free, register" },
+  { day: "15", month: "Jan", title: "Founders meetup Penang", type: "Meetup", place: "Penang Hub, George Town", time: "7:00–9:30pm", seats: "Free, register" },
 ];
 
 export function Event01() {

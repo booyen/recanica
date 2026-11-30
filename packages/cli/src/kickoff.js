@@ -21,40 +21,127 @@ import { FLEXIBILITY, loadConfig } from "./config.js";
 import { appendEntries, loadDecisions } from "./decisions.js";
 
 /**
- * The questions. Each: id, group, q (what to ask), why (one line the asker can show), type, options, default.
- * Defaults are what Recanica recommends when the human has no opinion; the agent should still ask.
+ * The questions, in plain words. Each: id, group, q (ask it exactly like this), why (one plain line), type, options, default.
+ * Every question has fixed options, so no agent has to invent people, teams or choices. An option with `free: true`
+ * means "the person types their own answer". `when` skips a question that doesn't apply; `askIf` says the same in words.
+ * Defaults are what Recanica recommends when the person has no opinion; `defaultFor` adjusts them to earlier answers.
  */
+const solo = (a) => (a.team ?? "solo") === "solo";
 export const QUESTIONS = [
-  { id: "name", group: "Project", q: "What is the project called?", why: "Used in the kickoff record and decision log.", type: "text", default: "" },
-  { id: "purpose", group: "Project", q: "In one sentence: what is it for, and who uses it?", why: "Every page brief starts from this reader.", type: "text", default: "" },
-  { id: "surfaces", group: "Project", q: "What will the UI work produce?", why: "Each surface has its own patterns and checks.", type: "multi",
-    options: ["app", "site", "docs", "email", "mobile", "marketing assets"], default: ["app"] },
-  { id: "locale", group: "Project", q: "Main locale for money, dates and names?", why: "Sample data and formats follow it.", type: "text", default: "en-MY" },
-
-  { id: "role", group: "Role", q: "Does the UI work own this codebase, or is it one part of a bigger build?", why: "A guest changes only its own paths and proposes everything else.", type: "choice",
-    options: [{ value: "owner", label: "Owner: the UI team runs this codebase" }, { value: "guest", label: "Guest: we're the UI/UX part of someone else's build" }], default: "owner" },
-  { id: "owns", group: "Role", q: "Guest only: which paths does the UI work own? (comma-separated globs)", why: "Checks block only here; elsewhere they're advice.", type: "list",
-    when: (a) => a.role === "guest", default: ["src/components/**", "src/styles/**"] },
-  { id: "approver", group: "Role", q: "Who approves changes outside the UI scope (name or role)?", why: "Proposals go to them.", type: "text", when: (a) => a.role === "guest", default: "the tech lead" },
-
-  { id: "stack", group: "Stack", q: "Which stack? (or 'unknown' if it isn't decided yet)", why: "Unknown starts CSS-first, so nothing has to be rewritten when the stack is chosen.", type: "choice",
-    options: ["nextjs", "vite-react", "react-other", "vue", "svelte", "astro", "angular", "html", "tailwind-v3", "flutter", "swiftui", "compose", "unknown"], default: "detected" },
-
-  { id: "flexibility", group: "Flexibility", q: "How strict should the system be?", why: "Tokens are fixed in every mode; this sets how hard the composition and reuse rules push.", type: "choice",
+  { id: "team", group: "You", q: "Who's building this?", why: "So we only ask what matters for how you work.", type: "choice",
     options: [
-      { value: "locked", label: "Locked: product UI at scale, many contributors or agents. Every deviation is a recorded decision." },
-      { value: "guided", label: "Guided (recommended): reuse and structure enforced; style rules reported, can be allowed with a reason." },
-      { value: "open", label: "Open: art-directed work. Tokens fixed, composition free, reuse reported." },
+      { value: "solo", label: "Just me, with AI helping" },
+      { value: "small", label: "Me and a few other people" },
+      { value: "team", label: "A bigger team" },
+      { value: "guest", label: "I'm doing the design part of someone else's project" },
+    ], default: "solo" },
+
+  { id: "name", group: "The project", q: "What's the project called?", why: "Used as the title of the project notes.", type: "text", default: "" },
+  { id: "purpose", group: "The project", q: "What is it, and who is it for? One sentence is enough.", why: "Every page is written for this person.", type: "text",
+    example: "A booking app for clinic patients in the Klang Valley.", default: "" },
+  { id: "surfaces", group: "The project", q: "What are you making? Pick all that apply.", why: "Each kind has its own building blocks and checks.", type: "multi",
+    options: [
+      { value: "app", label: "A web app people log into" },
+      { value: "site", label: "A website" },
+      { value: "mobile", label: "A phone app" },
+      { value: "docs", label: "Help pages or documentation" },
+      { value: "email", label: "Emails" },
+      { value: "marketing assets", label: "Ads, social posts or slides" },
+    ], default: ["app"] },
+  { id: "locale", group: "The project", q: "Where are most of the people who'll use it?", why: "Money, dates and sample names follow it.", type: "choice",
+    options: [
+      { value: "en-MY", label: "Malaysia, in English" },
+      { value: "ms-MY", label: "Malaysia, in Bahasa Melayu" },
+      { value: "en-SG", label: "Singapore" },
+      { value: "id-ID", label: "Indonesia" },
+      { value: "", label: "Somewhere else (type the country and language)", free: true },
+    ], default: "en-MY" },
+
+  { id: "owns", group: "Your part", q: "Which parts of the project are yours to change?", why: "Recanica only enforces its rules in your part. Elsewhere it gives advice.", type: "list",
+    when: (a) => a.team === "guest", askIf: "they're doing the design part of someone else's project",
+    options: [
+      { value: ["src/components/**", "src/styles/**"], label: "The screens' building blocks and the styling" },
+      { value: ["src/**"], label: "Everything on screen, but not the server side" },
+      { value: null, label: "I'll name the folders", free: true },
+    ], default: ["src/components/**", "src/styles/**"] },
+  { id: "approver", group: "Your part", q: "Who do you ask before changing anything outside your part?", why: "Suggestions for their code go to them instead of being changed.", type: "text",
+    when: (a) => a.team === "guest", askIf: "they're doing the design part of someone else's project",
+    options: [
+      { value: "the tech lead", label: "The project's tech lead" },
+      { value: "the client", label: "The client" },
+      { value: "", label: "Someone else (type their name)", free: true },
+    ], default: "the tech lead" },
+
+  { id: "stack", group: "How it's built", q: "What is it being built with?", why: "If it isn't decided, we start in a way that works with anything later.", type: "choice",
+    options: [
+      { value: "detected", label: "What's already in the project (Recanica found it)" },
+      { value: "nextjs", label: "Next.js" },
+      { value: "vite-react", label: "React with Vite" },
+      { value: "react-other", label: "Another React setup" },
+      { value: "vue", label: "Vue or Nuxt" },
+      { value: "svelte", label: "Svelte" },
+      { value: "astro", label: "Astro" },
+      { value: "angular", label: "Angular" },
+      { value: "html", label: "Plain HTML, WordPress, Laravel or similar" },
+      { value: "tailwind-v3", label: "An older Tailwind (version 3) setup" },
+      { value: "flutter", label: "Flutter" },
+      { value: "swiftui", label: "iPhone app (SwiftUI)" },
+      { value: "compose", label: "Android app (Jetpack Compose)" },
+      { value: "unknown", label: "Not decided yet" },
+    ], default: "detected" },
+
+  { id: "flexibility", group: "How strict", q: "How strict should Recanica be?", why: "Colours and type stay fixed either way. This is about how much freedom pages get.", type: "choice",
+    options: [
+      { value: "guided", label: "Balanced (recommended): the basics are enforced; small exceptions are fine with a reason" },
+      { value: "locked", label: "Very strict: every exception needs a written reason. Good for big teams." },
+      { value: "open", label: "Relaxed: for campaign or one-off creative pages. Layout is free." },
     ], default: "guided" },
-  { id: "openZones", group: "Flexibility", q: "Any areas that should be looser than the rest? (globs, e.g. src/campaigns/**; empty for none)", why: "A campaign area can be open while the app stays locked.", type: "list", default: [] },
-  { id: "brand", group: "Flexibility", q: "Brand colour (hex) and font, or 'later'?", why: "The one colour that is meant to change.", type: "text", default: "later" },
+  { id: "openZones", group: "How strict", q: "Is there a part that should be more relaxed than the rest, like campaign pages?", why: "That part can be art-directed while the rest stays consistent.", type: "list",
+    when: (a) => !solo(a), askIf: "more than one person is building it",
+    options: [
+      { value: [], label: "No" },
+      { value: null, label: "Yes (name the folder, e.g. src/campaigns)", free: true },
+    ], default: [] },
+  { id: "brand", group: "How strict", q: "Do you have a brand colour and font yet?", why: "The brand colour is the one colour meant to change.", type: "text",
+    options: [
+      { value: "later", label: "Not yet, use the defaults for now" },
+      { value: "", label: "Yes (type the colour code and the font)", free: true },
+    ], default: "later" },
 
-  { id: "reviewTarget", group: "Done", q: "Review score a page must reach (recanica review, 0–100)?", why: "Part of the definition of done.", type: "number", default: 85 },
-  { id: "reviewer", group: "Done", q: "Who looks at a page before it counts as done (not its author)?", why: "Checks catch rule breaks; a person judges taste.", type: "text", default: "" },
-  { id: "references", group: "Done", q: "3 pages that feel right and 3 that feel wrong, with one 'why' each (or 'later')", why: "The 'why' is what transfers to new pages.", type: "text", default: "later" },
-
-  { id: "scale", group: "Scale", q: "Roughly how many pages or screens, and how many page types?", why: "10 pages can rely on review; 1,000 need a template per page type.", type: "text", default: "" },
+  { id: "reviewTarget", group: "When it's done", q: "How polished must a page be before it counts as done?", why: "Recanica scores each page; this is the bar.", type: "number",
+    options: [
+      { value: 85, label: "Polished (recommended)" },
+      { value: 75, label: "Good enough for a first version" },
+      { value: 95, label: "Very polished" },
+    ], default: 85 },
+  { id: "reviewer", group: "When it's done", q: "Who checks a page before it counts as finished?", why: "The automatic checks catch broken rules. A person judges whether it feels right.", type: "text",
+    options: [
+      { value: "me", label: "Me" },
+      { value: "the client", label: "The client" },
+      { value: "", label: "Someone else (type their name)", free: true },
+      { value: "nobody", label: "Nobody for now, just the automatic checks" },
+    ], default: "me" },
+  { id: "references", group: "When it's done", q: "Any apps or websites you like the look of, and any you don't?", why: "Knowing why you like them helps every new page.", type: "text",
+    options: [
+      { value: "later", label: "Later" },
+      { value: "", label: "Yes (name them, with a few words on why)", free: true },
+    ], default: "later" },
+  { id: "scale", group: "When it's done", q: "Roughly how big will it be?", why: "A small project can rely on checking each page; a big one needs templates.", type: "text",
+    options: [
+      { value: "small: up to 10 pages or screens", label: "Small: up to 10 pages or screens" },
+      { value: "medium: 10 to 50 pages or screens", label: "Medium: 10 to 50" },
+      { value: "large: more than 50 pages or screens", label: "Large: more than 50" },
+    ], default: "" },
 ];
+
+/** The default for a question, given the answers so far. */
+export function defaultFor(q, a = {}) {
+  if (q.id === "flexibility" && a.team === "team") return "locked";
+  if (q.id === "reviewer" && a.team === "guest") return "the client";
+  return q.default;
+}
+const optLabel = (o) => (typeof o === "string" ? o : o.label);
+const optValue = (o) => (typeof o === "string" ? o : o.value);
 
 const SURFACE_CHECKS = {
   app: "page anatomy + recanica-page briefs", site: "web recipes + WebSection parts", docs: "reading column + reference tables",
@@ -65,28 +152,41 @@ export function questionsFor(answers = {}) { return QUESTIONS.filter((q) => !q.w
 
 function normalise(a, detected) {
   const out = { ...a };
+  // Older answer files set role directly; newer ones answer "who's building this".
+  if (!out.team) out.team = out.role === "guest" ? "guest" : "solo";
   for (const q of QUESTIONS) {
     let v = out[q.id];
-    if (v === undefined || v === "") v = q.default === "detected" ? detected : q.default;
+    if (v === undefined || v === "" || v === null) { const d = defaultFor(q, out); v = d === "detected" ? detected : d; }
+    if (v === "detected") v = detected;
     if (q.type === "list" && typeof v === "string") v = v.split(",").map((s) => s.trim()).filter(Boolean);
     if (q.type === "multi" && typeof v === "string") v = v.split(",").map((s) => s.trim()).filter(Boolean);
     if (q.type === "number") v = Number(v) || q.default;
     out[q.id] = v;
   }
+  out.role = out.team === "guest" || out.role === "guest" ? "guest" : "owner";
   if (!FLEXIBILITY[out.flexibility]) out.flexibility = "guided";
-  if (out.role !== "guest") { out.role = "owner"; delete out.owns; delete out.approver; }
+  if (out.role !== "guest") { delete out.owns; delete out.approver; }
   return out;
 }
 
+const ASK_RULES = `How to ask (for AI agents):
+- Ask in these exact words, one group at a time, and offer exactly these options. Use your multiple-choice tool where you have one.
+- Never invent options, people, teams or roles. Don't guess names from the codebase or git history.
+- "(type …)" options mean the person types their own answer.
+- Skip a question whose "ask only if" doesn't hold. Never answer for the person.
+- Save the answers as JSON keyed by id (use the option's value), then run \`npx recanica kickoff --answers <file>\`.`;
+
+export { ASK_RULES };
 export function printQuestions(log, json) {
-  if (json) { process.stdout.write(JSON.stringify(QUESTIONS.map(({ when, ...q }) => ({ ...q, ...(when ? { askIf: q.id === "owns" || q.id === "approver" ? "role is guest" : "" } : {}) })), null, 2) + "\n"); return; }
+  const pub = QUESTIONS.map(({ when, ...q }) => ({ ...q, options: q.options?.map((o) => ({ value: optValue(o), label: optLabel(o), ...(o.free ? { free: true } : {}) })) }));
+  if (json) { process.stdout.write(JSON.stringify({ howToAsk: ASK_RULES, questions: pub }, null, 2) + "\n"); return; }
+  log(`Recanica kickoff\n\n${ASK_RULES}`);
   let g = "";
-  log("Recanica kickoff: ask these one group at a time, show the default, and record the human's answers in a JSON file");
-  log("keyed by id, then run `npx recanica kickoff --answers <file>`.\n");
-  for (const q of QUESTIONS) {
+  for (const q of pub) {
     if (q.group !== g) { g = q.group; log(`\n## ${g}`); }
-    const opts = q.options ? `\n   options: ${q.options.map((o) => (typeof o === "string" ? o : `${o.value} (${o.label})`)).join(" | ")}` : "";
-    log(`- ${q.id}: ${q.q}${opts}\n   default: ${JSON.stringify(q.default)} · why: ${q.why}${q.when ? " · ask only for guest projects" : ""}`);
+    log(`- ${q.id}: ${q.q}${q.askIf ? `  (ask only if ${q.askIf})` : ""}\n   why: ${q.why}${q.example ? `\n   e.g. ${q.example}` : ""}`);
+    for (const o of q.options ?? []) log(`   · ${o.label}${o.free ? "" : `  → ${JSON.stringify(o.value)}`}`);
+    log(`   default: ${JSON.stringify(q.default)}`);
   }
 }
 
@@ -97,13 +197,17 @@ async function ask(detected) {
   for (const q of QUESTIONS) {
     if (q.when && !q.when(a)) continue;
     if (q.group !== g) { g = q.group; console.log(`\n\x1b[1m${g}\x1b[0m`); }
-    const def = q.default === "detected" ? detected : q.default;
-    if (q.options) q.options.forEach((o, i) => console.log(`  ${i + 1}. ${typeof o === "string" ? o : o.label}`));
-    const shown = Array.isArray(def) ? def.join(", ") : def;
+    let def = defaultFor(q, a);
+    if (def === "detected") def = detected;
+    const opts = q.options ?? [];
+    opts.forEach((o, i) => console.log(`  ${i + 1}. ${optLabel(o)}${optValue(o) === "detected" ? ` (${detected})` : ""}`));
+    const defIdx = opts.findIndex((o) => JSON.stringify(optValue(o)) === JSON.stringify(def) || (optValue(o) === "detected" && def === detected));
+    const shown = defIdx >= 0 ? String(defIdx + 1) : Array.isArray(def) ? def.join(", ") : def;
     const r = (await rl.question(`${q.q} \x1b[2m${q.why}\x1b[0m\n> ${shown !== "" ? `[${shown}] ` : ""}`)).trim();
     if (!r) { a[q.id] = def; continue; }
-    if (q.options && /^\d+$/.test(r) && q.type !== "multi") { const o = q.options[Number(r) - 1]; a[q.id] = typeof o === "string" ? o : o?.value ?? r; continue; }
-    if (q.type === "multi" && /^[\d,\s]+$/.test(r)) { a[q.id] = r.split(",").map((n) => q.options[Number(n.trim()) - 1]).filter(Boolean); continue; }
+    const pick = async (o) => (o?.free ? (await rl.question("  Type it: ")).trim() : optValue(o));
+    if (opts.length && q.type === "multi" && /^[\d,\s]+$/.test(r)) { a[q.id] = r.split(",").map((n) => optValue(opts[Number(n.trim()) - 1])).filter((v) => v != null); continue; }
+    if (opts.length && /^\d+$/.test(r) && opts[Number(r) - 1]) { const v = await pick(opts[Number(r) - 1]); a[q.id] = v === "detected" ? detected : v; continue; }
     a[q.id] = r;
   }
   rl.close();
@@ -131,7 +235,7 @@ ${a.role === "guest"
 - Inside those paths, Recanica's checks block the build.
 - Outside them, findings are advice: raise them in \`docs/ui/PROPOSALS.md\` for ${a.approver || "the code owners"} to decide. Don't change that code.
 - Build config, routing, data, state, dependencies and CI belong to the wider team.`
-    : "**Owner.** The UI team runs this codebase; the checks apply everywhere."}
+    : `**Owner** (${{ solo: "just you, with AI helping", small: "you and a few others", team: "a bigger team" }[a.team] ?? "you"}). The checks apply to the whole project.`}
 
 ## Stack
 **${a.stack}.** ${a.stack === "unknown" ? "Start CSS-first: tokens + `@recanica/css` (`rc-*` classes) in plain HTML or Vite. The classes are the contract, so moving to React, Vue or Svelte later swaps the adapter, not the design. See docs/STACKS.md." : "See docs/STACKS.md for what Recanica ships for this stack."}
@@ -146,7 +250,7 @@ ${(a.openZones ?? []).length ? `Open zones (tokens fixed, composition free): ${a
 ## Done means
 - A brief exists (recanica-page skill) and the page was looked at at 375px and 1280px.
 - \`recanica review\` scores ${a.reviewTarget}+ with nothing under 70; \`recanica audit\` and \`recanica check\` show 0 must-fix; \`recanica slop\` shows 0 must-fix.
-- ${a.reviewer || "_someone other than the author_"} has looked at it.
+- ${a.reviewer === "me" ? "You have looked at it (the AI built it; you judge it)." : a.reviewer === "nobody" ? "_Nobody reviews by eye yet: only the automatic checks. Taste isn't checked._" : `${a.reviewer || "_someone other than the author_"} has looked at it.`}
 - Any UI/UX decision made on the way is in \`docs/ui/DECISIONS.md\`.
 
 **References (right / wrong, and why):** ${a.references}
@@ -192,7 +296,7 @@ export async function runKickoff(root, flags, log, { detectStack }) {
   const before = cfg.project ?? null;
   cfg.project = {
     name: a.name || before?.name || "", kickoffDate: date, kickoff: "docs/ui/KICKOFF.md",
-    role: a.role, flexibility: a.flexibility, stack: a.stack, surfaces: a.surfaces, locale: a.locale,
+    team: a.team, role: a.role, flexibility: a.flexibility, stack: a.stack, surfaces: a.surfaces, locale: a.locale,
     ...((a._assumed ?? []).length ? { assumed: a._assumed } : {}),
     done: { reviewTarget: a.reviewTarget, reviewer: a.reviewer || null },
   };
@@ -225,9 +329,9 @@ export async function runKickoff(root, flags, log, { detectStack }) {
     const prev = [...entries].reverse().find((e) => e.active && e.fields["kickoff"] === key);
     seeds.push({ kind: "decision", title, date, area: key === "stack" ? "stack" : "process", decision, why, rejected, guard, prev, extra: { Kickoff: key, Supersedes: prev?.id } });
   };
-  seed("role", a.role === "guest" ? "The UI work is a guest in this codebase" : "The UI team owns this codebase",
+  seed("role", a.role === "guest" ? "The UI work is a guest in this codebase" : "We own this whole codebase",
     a.role === "guest" ? `Change only ${a.owns.join(", ")}; propose everything else in docs/ui/PROPOSALS.md for ${a.approver}.` : "Recanica's checks apply to the whole codebase.",
-    a.role === "guest" ? "The UI is one part of a bigger build; changing other teams' code from a UI task breaks their work and their trust." : "One team decides the UI end to end, so one set of rules can apply everywhere.",
+    a.role === "guest" ? "The UI is one part of a bigger build; changing other teams' code from a UI task breaks their work and their trust." : "The people building it decide the UI end to end, so one set of rules can apply everywhere.",
     a.role === "guest" ? "Applying the checks everywhere (would fail other teams' builds); no scope at all (UI changes leak into routing and data code)." : "Guest mode (nobody else owns the UI code).");
   seed("flexibility", `Flexibility is ${a.flexibility}`, `Run Recanica in ${a.flexibility} mode${(a.openZones ?? []).length ? `, with open zones ${a.openZones.join(", ")}` : ""}.`,
     a.flexibility === "locked" ? "Many contributors and agents build pages; every deviation needs to be a visible, reviewable decision." : a.flexibility === "open" ? "The work is art-directed per piece; composition has to be free while tokens keep it on brand." : "Reuse and structure must hold from day one; style deviations happen and need a reason, not a fight.",
@@ -251,7 +355,7 @@ export async function runKickoff(root, flags, log, { detectStack }) {
   if (a.role === "guest") put("docs/ui/PROPOSALS.md", PROPOSALS, true);
 
   if (flags.json) { process.stdout.write(JSON.stringify({ answers: a, changes }, null, 2) + "\n"); return 0; }
-  log(`\nKickoff recorded (${a.role}, ${a.flexibility}, ${a.stack}).`);
+  log(`\nKickoff recorded (${a.team}, ${a.flexibility}, ${a.stack}).`);
   for (const ch of changes) log(`  • ${ch}`);
   log(`\nNext: build the shared parts the kickoff skill lists, then start pages with the recanica-page skill.`);
   return 0;

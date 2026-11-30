@@ -5,7 +5,7 @@ import { cn } from "@recanica/ui/lib/utils"
  * Web section shell: the single source for marketing-section rhythm and section titles.
  * Page band padding (--spacing-section), content width, and one title style, so every section on a site matches.
  *
- *   <WebSection eyebrow="Pricing" title="Simple pricing" description="…" align="center">…</WebSection>
+ *   <WebSection title="Simple pricing" description="…" align="center">…</WebSection>
  */
 function WebSection({
   id,

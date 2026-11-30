@@ -20,7 +20,12 @@ const STACKS = {
 };
 const TOKEN_FORMATS = ["json", "css", "tailwind-v4", "tailwind-v3", "flutter", "swiftui", "compose", "figma", "plain-css"];
 
-const server = new McpServer({ name: "recanica", version: data.version });
+// Sent to the AI tool when it connects, so every project starts at the same point however Recanica was shared.
+const START = "Recanica is installed, not studied. In the user's project run `npx recanica start` first: it says the next step (init, kickoff, or build). " +
+  "Never copy components, CSS or pages from the Recanica repo or docs, and never write your own version of a part that exists: use @recanica/ui or the rc-* classes from @recanica/css. " +
+  "Call get_rules before writing UI. Show only what the reader needs: no badge, pill, label, eyebrow or button without information or an action. " +
+  "Spacing from the container and rhythm tokens, never pixels. No gradients, glass, glows or AI phrasing. Done means `npx recanica check` and `npx recanica slop` pass.";
+const server = new McpServer({ name: "recanica", version: data.version }, { instructions: START });
 
 server.registerTool("get_rules", {
   title: "Recanica design rules",
@@ -133,9 +138,9 @@ server.registerTool("get_setup", {
 
 server.registerTool("get_kickoff_questions", {
   title: "Kickoff questionnaire",
-  description: "The questions to ask the human at the start of every new project (role, scope, stack, flexibility, definition of done), with defaults and the reason for each. Ask them one group at a time, then save the answers as JSON and run `npx recanica kickoff --answers <file>`.",
+  description: "The plain-language questions to ask the person at the start of every new project (who is building it, what it is, how it is built, how strict, when a page is done), each with fixed options. Ask them in these exact words, one group at a time, offer only the given options (never invent people or teams), then save the answers as JSON and run `npx recanica kickoff --answers <file>`.",
   inputSchema: {},
-}, async () => text((data.kickoff ?? []).map((q) => `- ${q.id} [${q.group}] ${q.q}${q.options ? `\n  options: ${q.options.map((o) => (typeof o === "string" ? o : o.value)).join(" | ")}` : ""}\n  default: ${JSON.stringify(q.default)} · why: ${q.why}${q.askIf ? ` · ask only if ${q.askIf}` : ""}`).join("\n")));
+}, async () => text([data.kickoffHowToAsk ?? "", ...(data.kickoff ?? []).map((q) => `\n- ${q.id} [${q.group}] ${q.q}${q.askIf ? `  (ask only if ${q.askIf})` : ""}\n  why: ${q.why}${q.example ? `\n  e.g. ${q.example}` : ""}${(q.options ?? []).map((o) => `\n  · ${o.label}${o.free ? "" : `  → ${JSON.stringify(o.value)}`}`).join("")}\n  default: ${JSON.stringify(q.default)}`)].join("\n")));
 
 server.registerTool("check_copy", {
   title: "Check copy for AI slop",

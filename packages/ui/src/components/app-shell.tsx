@@ -21,7 +21,7 @@ function AppPanel({ className, ...props }: React.ComponentProps<"main">) {
 }
 
 function AppSidebar({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="app-sidebar" className={cn("flex h-full flex-col gap-1 p-3", className)} {...props} />
+  return <div data-slot="app-sidebar" className={cn("flex h-full min-w-0 flex-col gap-1 overflow-x-hidden overflow-y-auto p-3", className)} {...props} />
 }
 
 function AppSidebarHeader({ className, ...props }: React.ComponentProps<"div">) {
@@ -29,7 +29,7 @@ function AppSidebarHeader({ className, ...props }: React.ComponentProps<"div">) 
 }
 
 function AppSidebarSub({ className, ...props }: React.ComponentProps<"div">) {
-  return <div data-slot="app-sidebar-sub" className={cn("my-1 ml-5 flex flex-col border-l pl-3", className)} {...props} />
+  return <div data-slot="app-sidebar-sub" className={cn("my-1 ml-5 flex min-w-0 flex-col border-l pl-3", className)} {...props} />
 }
 
 export { AppShell, AppPanel, AppSidebar, AppSidebarHeader, AppSidebarSub }

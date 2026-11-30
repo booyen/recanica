@@ -16,36 +16,37 @@ import { COPY_RULES_SOURCE } from "./copy-rules.js";
 
 // Resolve Playwright from the project being audited (cwd), not from this package.
 async function loadPlaywright() {
-  const req = createRequire(join(process.cwd(), "package.json"));
-  for (const name of ["playwright", "@playwright/test"]) {
-    try { return await import(pathToFileURL(req.resolve(name)).href); } catch {}
+  // The project first; then wherever this CLI is installed (a monorepo, a global install).
+  for (const req of [createRequire(join(process.cwd(), "package.json")), createRequire(import.meta.url)]) {
+    for (const name of ["playwright", "@playwright/test"]) {
+      try { return await import(pathToFileURL(req.resolve(name)).href); } catch {}
+    }
   }
   return null;
 }
 
-export async function runAudit(args, flags, log) {
+/**
+ * Audit pages in a real browser. Returns null when Playwright isn't installed in the project.
+ * urls: full URLs. Results are classified must / should / accepted against recanica.config.json.
+ */
+export async function auditPages(urls, { widths = [375, 900, 1280], crawl = false, maxPages = 200 } = {}) {
   const pw = await loadPlaywright();
-  if (!pw) {
-    log("recanica audit needs Playwright in this project:\n  npm i -D playwright && npx playwright install chromium");
-    return 2;
-  }
-  if (!args.length) { log("Usage: npx recanica audit <url> [--paths /,/pricing] [--widths 375,900,1280] [--crawl] [--json]"); return 2; }
-  const widths = String(flags.widths ?? "375,900,1280").split(",").map(Number).filter(Boolean);
-  const paths = flags.paths ? String(flags.paths).split(",") : [""];
-  const crawl = !!flags.crawl;
+  if (!pw) return null;
   const chromium = pw.chromium ?? pw.default?.chromium;
   const browser = await chromium.launch();
   const results = [];
+  const pages = new Set();
   try {
     for (const width of widths) {
       const ctx = await browser.newContext({ viewport: { width, height: 900 }, hasTouch: width < 768, isMobile: width < 768 });
       const page = await ctx.newPage();
-      const queue = args.flatMap((base) => paths.map((p) => new URL(p || "/", base).href));
+      const queue = [...urls];
       const seen = new Set();
-      while (queue.length && seen.size < 200) {
+      while (queue.length && seen.size < maxPages) {
         const url = queue.shift();
         if (seen.has(url)) continue;
         seen.add(url);
+        pages.add(url);
         const errors = [];
         page.removeAllListeners("pageerror");
         page.on("pageerror", (e) => errors.push(e.message));
@@ -66,12 +67,26 @@ export async function runAudit(args, flags, log) {
   } finally {
     await browser.close();
   }
-  // Must-rules fail the run. Should-rules are reported (deviate with a reason in recanica.config.json "allow"). --strict fails on both.
+  // Must-rules fail. Should-rules are reported (deviate with a reason in recanica.config.json "allow").
   const config = loadConfig();
   for (const r of results) Object.assign(r, classify(r.issues, new URL(r.url).pathname, config, levelOf));
   const must = results.reduce((n, r) => n + r.must.length, 0);
   const should = results.reduce((n, r) => n + r.should.length, 0);
   const accepted = results.reduce((n, r) => n + r.accepted.length, 0);
+  return { must, should, accepted, results, pages: pages.size };
+}
+
+export async function runAudit(args, flags, log) {
+  if (!args.length) { log("Usage: npx recanica audit <url> [--paths /,/pricing] [--widths 375,900,1280] [--crawl] [--json]"); return 2; }
+  const widths = String(flags.widths ?? "375,900,1280").split(",").map(Number).filter(Boolean);
+  const paths = flags.paths ? String(flags.paths).split(",") : [""];
+  const urls = args.flatMap((base) => paths.map((p) => new URL(p || "/", base).href));
+  const r = await auditPages(urls, { widths, crawl: !!flags.crawl });
+  if (!r) {
+    log("recanica audit needs Playwright in this project:\n  npm i -D playwright && npx playwright install chromium");
+    return 2;
+  }
+  const { must, should, accepted, results } = r;
   if (flags.json) process.stdout.write(JSON.stringify({ must, should, accepted, results }, null, 2) + "\n");
   else {
     for (const r of results) {

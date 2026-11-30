@@ -11,8 +11,11 @@
 import { readFileSync } from "node:fs";
 import { COPY_RULES } from "./copy-rules.js";
 import { check, RULES } from "./check.js";
+import { formatSlop, SLOP } from "./slop-list.js";
 
-const DESIGN = RULES.filter(([id]) => id === "design-slop");
+const SLOP_IDS = new Set(["copy", "design-slop", "gradient", ...SLOP.map((s) => s.id)]);
+
+const DESIGN = RULES.filter(([id]) => id === "design-slop" || SLOP.some((s) => s.id === id && s.re));
 
 /** Check one piece of text. Returns { score, hits: [{ level, message, match }] }. */
 export function slopText(text) {
@@ -40,6 +43,7 @@ export function slopText(text) {
 }
 
 export function runSlop(root, args, flags, log) {
+  if (flags.list) { log(formatSlop({ md: !!flags.md })); return 0; }
   const readStdin = args[0] === "-";
   if (flags.text || readStdin) {
     const text = typeof flags.text === "string" ? flags.text : readFileSync(0, "utf8");
@@ -52,7 +56,7 @@ export function runSlop(root, args, flags, log) {
     return r.hits.some((h) => h.level === "error") && !flags.warn ? 1 : 0;
   }
   const { files, hits, advisory = [] } = check(root, args.filter((a) => a !== "-"), { all: true });
-  const slop = hits.filter((h) => h.rule === "copy" || h.rule === "design-slop");
+  const slop = hits.filter((h) => SLOP_IDS.has(h.rule));
   const byFile = new Map();
   for (const h of slop) { if (!byFile.has(h.file)) byFile.set(h.file, []); byFile.get(h.file).push(h); }
   const scored = [...byFile].map(([f, hs]) => ({ file: f, hits: hs, score: Math.max(0, 100 - hs.reduce((a, h) => a + (h.level === "error" ? 10 : 3), 0)) })).sort((a, b) => a.score - b.score);

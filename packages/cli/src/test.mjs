@@ -202,6 +202,21 @@ console.log("✓ check");
     await faq.setContent(`<html><body style="margin:0;background:#000">${grad("#f0e6ff, #111111")}</body></html>`);
     assert.ok((await faq.evaluate(auditQuality)).findings.some((f) => f.rule === "contrast"), "quality: a near-black gradient stop fails contrast");
     console.log("✓ closed FAQ links are not unnamed; ragged sections and lone words fire; gradient text measured by its stops");
+    // A sidebar with overflow-y:auto and a long label scrolls sideways; the Recanica sidebar part doesn't, and says the label is too long.
+    const css = readFileSync(join(import.meta.dirname, "../../css/src/components.css"), "utf8");
+    const side = (cls) => `<html><body style="margin:0"><style>${css}</style><nav class="${cls}" style="height:300px;width:180px"><a class="rc-nav-item" href="/n"><span>Nav item</span></a><a class="rc-nav-item" href="/b"><span>Breadcrumb and pagination with a much longer label</span></a></nav><div data-scroll="x" style="display:block;overflow-x:auto;width:200px"><div style="width:600px">wide strip</div></div></body></html>`;
+    await faq.setContent(side("x").replace('class="x" style="', 'style="overflow-y:auto;').replaceAll('class="rc-nav-item"', 'style="display:block;white-space:nowrap"'));
+    const handMade = (await faq.evaluate(auditPage)).map((i) => i.rule);
+    assert.ok(handMade.includes("sideways-scroll"), "audit: a hand-made sidebar that scrolls sideways fires");
+    assert.equal(handMade.filter((r) => r === "sideways-scroll").length, 1, "audit: a data-scroll=x strip is not flagged");
+    await faq.setContent(side("rc-sidebar"));
+    const part = (await faq.evaluate(auditPage)).map((i) => i.rule);
+    assert.ok(!part.includes("sideways-scroll") && !part.includes("truncated-label") && !part.includes("text-overflow"), `audit: the rc-sidebar part keeps long labels whole (${part})`);
+    const lines = await faq.evaluate(() => { const s = document.querySelectorAll(".rc-nav-item span")[1]; return Math.round(s.getBoundingClientRect().height / parseFloat(getComputedStyle(s).lineHeight || "20")); });
+    assert.ok(lines >= 2, "audit: the long label wraps onto a second line");
+    await faq.setContent(side("rc-sidebar").replace("</style>", "</style><style>.rc-nav-item span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}</style>"));
+    assert.ok((await faq.evaluate(auditPage)).some((i) => i.rule === "truncated-label"), "audit: a menu label cut off with … fails");
+    console.log("✓ sideways-scrolling columns fire; sidebar labels wrap, and cut-off labels fail");
     const layout = new Set((await page.evaluate(auditPage)).map((i) => i.rule));
     await browser.close();
     for (const r of ["spec-color", "spec-weight", "spec-button", "spec-radius", "spec-copy", "inconsistent"]) assert.ok(spec.has(r), `audit: ${r} should fire`);
@@ -329,4 +344,105 @@ console.log("✓ check");
   assert.ok(agents.length < 4000, `guest: AGENTS.md stays short (${agents.length})`);
   assert.deepEqual(JSON.parse(readFileSync(join(g, "recanica.config.json"), "utf8")).scope.owns, ["src/ui/**"], "guest: init records the scope");
   console.log("✓ vue, svelte, astro, angular get rc-* parts; guest init");
+}
+
+// One start point, and guards that run on their own.
+{
+  const d = fixture({ "package.json": JSON.stringify({ dependencies: { next: "16", react: "19", tailwindcss: "^4.1.0" } }), "app/globals.css": '@import "tailwindcss";\n' });
+  assert.match(run(d, "start"), /not set up in this project yet[\s\S]*npx recanica init/, "start: points an empty project at init");
+  execFileSync("git", ["init", "-q"], { cwd: d });
+  run(d, "init", "--yes", "--skip-install");
+  assert.match(run(d, "start"), /kickoff is not done/, "start: after init, the next step is kickoff");
+  const settings = JSON.parse(readFileSync(join(d, ".claude/settings.json"), "utf8"));
+  assert.match(JSON.stringify(settings.hooks.SessionStart), /recanica start/, "init: SessionStart hook");
+  assert.match(JSON.stringify(settings.hooks.Stop), /recanica guard --hook claude/, "init: Stop hook");
+  assert.match(readFileSync(join(d, ".githooks/pre-commit"), "utf8"), /recanica guard --staged/, "init: pre-commit hook");
+  run(d, "init", "--yes", "--skip-install");
+  assert.equal(JSON.parse(readFileSync(join(d, ".claude/settings.json"), "utf8")).hooks.Stop.length, 1, "init: hooks not duplicated");
+  assert.match(readFileSync(join(d, "AGENTS.md"), "utf8"), /npx recanica start/, "AGENTS.md: names the start point");
+  // guard: clean when nothing UI changed; the Claude hook blocks (exit 2) on a gradient the agent just wrote.
+  assert.match(run(d, "guard"), /clean|no changed/, "guard: clean project passes");
+  writeFileSync(join(d, "app/page.tsx"), 'export default () => <div className="bg-gradient-to-r p-[13px]">Hi</div>;\n');
+  let code = 0, err = "";
+  try { execFileSync(process.execPath, [cli, "guard", "--hook", "claude"], { cwd: d, input: JSON.stringify({ session_id: `t${Date.now()}` }), encoding: "utf8", stdio: ["pipe", "pipe", "pipe"] }); }
+  catch (e) { code = e.status; err = e.stderr; }
+  assert.equal(code, 2, "guard --hook claude: blocks the turn");
+  assert.match(err, /Gradient/, "guard: names the finding");
+  console.log("✓ start points to the next step; init installs start, Stop and pre-commit guards");
+}
+
+// The AI-slop list: each mechanical item is caught; the real thing it's mistaken for is not.
+{
+  const d = fixture({ "recanica.config.json": "{}", "src/bad.tsx": [
+    '<p className="text-xs uppercase tracking-wide">Features</p>',
+    "<h2>Everything you get</h2>",
+    '<span>01</span> <span>§3 Pricing</span>',
+    '<TableHead>Status <Badge>New</Badge></TableHead>',
+    '<div className="rounded-2xl border border-l-4 border-l-brand">Note</div>',
+    '<button className="rounded-full" onClick={() => setFilter("paid")}>Paid</button>',
+    '<div className="transition-all hover:scale-105">x</div>',
+  ].join("\n") + "\n", "src/good.tsx": [
+    '<time className="text-xs text-muted-foreground">{post.date}</time>',
+    "<h2>Release notes</h2>",
+    '<span className="text-xs">{i + 1}</span>',
+    '<blockquote className="border-l-2 pl-4">Quote</blockquote>',
+    '<p>Tan Wei Ming</p><span>{String(t.m).padStart(2, "0")}</span>',
+  ].join("\n") + "\n" });
+  let r; try { r = JSON.parse(run(d, "check", "src", "--json", "--all")); } catch (e) { r = JSON.parse(e.stdout); }
+  const rules = (f) => new Set(r.hits.filter((h) => h.file === f).map((h) => h.rule));
+  for (const id of ["eyebrow", "numbered-label", "section-sign", "badge-in-header", "accent-border", "pill-filter", "transition-all", "hover-zoom"])
+    assert.ok(rules("src/bad.tsx").has(id), `slop: ${id} caught`);
+  assert.deepEqual([...rules("src/good.tsx")], [], `slop: dates, step numbers, quotes, names and clocks pass (${[...rules("src/good.tsx")]})`);
+  assert.match(run(d, "slop", "--list"), /01, 02, 03[\s\S]*Tabs/, "slop --list prints the list");
+  console.log("✓ AI-slop list: caught and not over-caught");
+}
+
+// Kickoff in plain words: "who's building this" decides what else is asked and the defaults.
+{
+  const { QUESTIONS, questionsFor } = await import("./kickoff.js");
+  for (const q of QUESTIONS) {
+    assert.ok(q.type === "text" && !q.options ? ["name", "purpose"].includes(q.id) : q.options?.length, `kickoff: ${q.id} has fixed options`);
+    assert.doesNotMatch(q.q, /\b(glob|token|flexib|owner|guest|stack|locale|scope|UI work)\b/i, `kickoff: ${q.id} asks without jargon`);
+  }
+  const soloAsked = questionsFor({ team: "solo" }).map((q) => q.id);
+  for (const id of ["owns", "approver", "openZones"]) assert.ok(!soloAsked.includes(id), `kickoff: solo isn't asked ${id}`);
+  assert.ok(questionsFor({ team: "guest" }).some((q) => q.id === "owns"), "kickoff: guest is asked which parts are theirs");
+  const d = fixture({ "pubspec.yaml": "name: app\n" });
+  writeFileSync(join(d, "a.json"), JSON.stringify({ team: "solo", name: "Klinik app" }));
+  run(d, "kickoff", "--answers", "a.json");
+  const p = JSON.parse(readFileSync(join(d, "recanica.config.json"), "utf8")).project;
+  assert.equal(p.role, "owner"); assert.equal(p.done.reviewer, "me", "kickoff: solo → you check the pages");
+  assert.match(readFileSync(join(d, "docs/ui/KICKOFF.md"), "utf8"), /You have looked at it/);
+  writeFileSync(join(d, "a.json"), JSON.stringify({ team: "team" }));
+  run(d, "kickoff", "--answers", "a.json");
+  assert.equal(JSON.parse(readFileSync(join(d, "recanica.config.json"), "utf8")).project.flexibility, "locked", "kickoff: a bigger team defaults to very strict");
+  console.log("✓ kickoff: plain questions, fixed options, team-aware defaults");
+}
+
+// Consistency over time: the guard looks at changed pages on the dev server; report and upgrade exist.
+{
+  const { routesFor } = await import("./guard.js");
+  assert.deepEqual(routesFor(["app/(marketing)/pricing/page.tsx", "app/orders/[id]/page.tsx", "src/routes/blog/+page.svelte"]), ["/pricing", "/blog"], "guard: routes from changed files, groups dropped, dynamic skipped");
+  assert.deepEqual(routesFor(["src/components/Button.tsx"]), ["/"], "guard: a changed shared part → look at the home page");
+  const { createServer } = await import("node:http");
+  const d = fixture({ ".gitignore": "node_modules\n", "package.json": "{}", "index.html": '<html><body style="margin:0"><nav style="width:180px;height:300px;overflow-y:auto"><a href="/a" style="display:block;white-space:nowrap">Breadcrumb and pagination with a long label</a></nav></body></html>' });
+  const server = createServer((req, res) => { res.setHeader("content-type", "text/html"); res.end(readFileSync(join(d, "index.html"))); });
+  await new Promise((r) => server.listen(0, r));
+  writeFileSync(join(d, "recanica.config.json"), JSON.stringify({ devUrl: `http://localhost:${server.address().port}` }));
+  execFileSync("git", ["init", "-q"], { cwd: d });
+  // The fixture uses the repo's Playwright (apps/docs), as a project would use its own.
+  const { symlinkSync, realpathSync } = await import("node:fs");
+  try { mkdirSync(join(d, "node_modules/@playwright"), { recursive: true }); symlinkSync(realpathSync(join(import.meta.dirname, "../../../apps/docs/node_modules/@playwright/test")), join(d, "node_modules/@playwright/test")); } catch {}
+  let code = 0, out = "";
+  // Async: the test's own web server has to keep answering while the guard runs.
+  const { execFile } = await import("node:child_process");
+  await new Promise((r) => execFile(process.execPath, [cli, "guard", "--render"], { cwd: d, encoding: "utf8" }, (e, so) => { code = e ? e.code : 0; out = so; r(); }));
+  server.close();
+  if (/Playwright isn't installed/.test(out)) console.log("  (skipped rendered guard: no Playwright)");
+  else { assert.equal(code, 1, `guard --render: a sideways-scrolling page fails (${out})`); assert.match(out, /sideways-scroll/, "guard --render: names the rule"); }
+  const rep = JSON.parse(run(d, "report", "--offline", "--json"));
+  assert.equal(rep.kickoff, false); assert.notEqual(rep.status, "on track", "report: no kickoff is not on track");
+  assert.match(run(d, "report", "--offline"), /## Next[\s\S]*kickoff/, "report: says what to do next");
+  assert.match(run(d, "help"), /recanica upgrade/, "help lists upgrade");
+  console.log("✓ guard looks at changed pages; report scores the project; upgrade is available");
 }

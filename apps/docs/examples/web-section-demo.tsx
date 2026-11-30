@@ -8,7 +8,6 @@ export default function WebSectionDemo() {
     <div className="w-full overflow-hidden rounded-2xl border bg-background">
       <WebSection
         size="compact"
-        eyebrow="Pricing"
         title="Simple pricing"
         description="One plan for small teams, one for growing ones. No setup fees."
         actions={<Button variant="outline">Compare plans</Button>}

@@ -72,6 +72,7 @@ export function loadConfig(root = process.cwd()) {
     decisions: c.decisions ?? "docs/ui/DECISIONS.md",
     ignore: c.ignore ?? [],
     thresholds: c.thresholds ?? {},
+    devUrl: typeof c.devUrl === "string" ? c.devUrl : null, // where the dev server runs; the guard audits changed pages there
     allow: (c.allow ?? []).filter((a) => a && a.rule && a.reason && String(a.reason).trim().length >= 8),
   };
 }

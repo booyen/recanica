@@ -1,7 +1,6 @@
 {
   "name": "@recanica/ui",
   "version": "0.1.0",
-  "private": true,
   "type": "module",
   "sideEffects": false,
   "exports": {
@@ -54,7 +53,7 @@
   "author": "Aturanica Labs",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/booyen/rekanica-des.git",
+    "url": "git+https://github.com/booyen/recanica.git",
     "directory": "packages/ui"
   },
   "keywords": [
