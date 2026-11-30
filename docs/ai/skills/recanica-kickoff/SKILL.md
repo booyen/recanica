@@ -39,7 +39,7 @@ Agree that a page is done when:
 
 - the brief says who it is for and what it is for;
 - it has been looked at at **1280px and 375px**, and in a narrow container where it applies;
-- `npx recanica check`, `npx recanica audit <url>` and `npx recanica slop` report no must-fix findings, or each accepted deviation has a written reason;
+- `npx recanica verify --url <url>` reports DONE: source, copy, decision log and rendered pages all pass, or each accepted deviation has a written reason;
 - non-obvious decisions and caught mistakes are in `docs/ui/DECISIONS.md` with guards.
 
 Record this in `docs/ui/KICKOFF.md` and in config. If someone disliked or liked an example site, ask which part of the reasoning transfers and add the answer there.

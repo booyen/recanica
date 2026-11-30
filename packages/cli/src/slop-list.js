@@ -56,6 +56,13 @@ export const SLOP = [
   { id: "card-in-card", group: "Layout and navigation", level: "warn", check: "page",
     slop: "A card around every paragraph, cards inside cards",
     instead: "Stack surfaces in layer order (background → panel → card). Text sits on the surface; it doesn't need its own box." },
+  { id: "full-height-hero", group: "Layout and navigation", level: "warn", check: "code",
+    re: /(?<!min-)\bh-screen\b|\bh-\[100vh\]|\bheight:\s*100vh\b/,
+    slop: "A hero sized to the viewport height (h-screen / 100vh), so mobile browser chrome makes it jump",
+    instead: "Use min-h-dvh (or let the content set the height). Reserve one viewport height for a real full-screen surface." },
+  { id: "equal-card-row", group: "Layout and navigation", level: "warn", check: "code", file: true,
+    slop: "Three or four equal cards in a grid row, repeated as the feature section",
+    instead: "Use the shape the content needs: a list, a comparison, one worked example, or an asymmetric grid where one part leads." },
 
   // ── Surfaces and colour
   { id: "accent-border", group: "Surfaces and colour", level: "warn", check: "code",
@@ -72,6 +79,10 @@ export const SLOP = [
   { id: "glass-glow", group: "Surfaces and colour", level: "warn", check: "code",
     slop: "Glass cards, glows, neon accents on black, blur blobs behind the hero",
     instead: "Choose one depth model in the project's tokens and apply it consistently; keep text readable." },
+  { id: "pure-black", group: "Surfaces and colour", level: "warn", check: "code",
+    re: /#000(?:000)?\b|\brgb\(\s*0\s*,\s*0\s*,\s*0\s*\)|\bbg-black\b/,
+    slop: "Pure black surfaces and text (#000, bg-black)",
+    instead: "Use the project's darkest token (charcoal, zinc-950, an off-black). Pure black flattens depth and clips on OLED." },
   { id: "emoji-icon", group: "Surfaces and colour", level: "warn", check: "code",
     slop: "Emoji as icons, bullets or heading prefixes (🚀 ✨ 💡), and the sparkle icon for anything AI",
     instead: "Use the project's icon set, or nothing; emoji is fine when the brief asks for it." },
@@ -153,6 +164,8 @@ export function fileSlop(rel, lines) {
   if (badges > 8) add("too-many-badges", 1, `${badges} badges in this file`);
   const centred = count(/\btext-center\b/g);
   if (centred > 6) add("centered-everything", 1, `${centred}× text-center`);
+  const cards = count(/<Card\b/g);
+  if (cards >= 3 && /\bgrid-cols-(?:3|4)\b/.test(lines.join("\n"))) add("equal-card-row", 1, `grid-cols-3/4 with ${cards} cards`);
   if (PAGE_FILE.test(rel)) {
     const sections = count(/<(?:h2|Section|SectionTitle)\b/g);
     if (sections > 7) add("crowded-page", 1, `${sections} sections on one page`);

@@ -63,9 +63,7 @@ If any box is unchecked, fix the structure, not just the styling, and look again
 
 ```bash
 npx recanica review <url> --paths <route>   # findings to read against the brief
-npx recanica audit <url> --paths <route>    # 0 must-fix
-npx recanica check <files>                  # 0 must-fix
-npx recanica slop <files>                   # 0 must-fix copy
+npx recanica verify --url <url>             # DONE only when every stage passes
 ```
 
 Before writing copy, run it past `npx recanica slop --text "…"` (or MCP `check_copy`). Fix every finding or record a reason in `recanica.config.json` "allow".

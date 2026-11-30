@@ -2,7 +2,7 @@
 
 The defaults generated UI falls back to, and what to do instead. `recanica check`, `slop` and `guard` catch the *code* findings on every change. `recanica audit` and `recanica review` catch the *page* findings on a rendered URL. The review findings need a person and the page brief.
 
-A deliberate exception gets `recanica-ignore: <reason>` on the line, so the reason is in the diff. Visual style is not on this list. Colour, type, shape and spacing belong to the project.
+A deliberate exception gets `recanica-ignore: <reason>` on the line, so the reason is in the diff. Visual values stay with the project: the surface defaults below are advice, and the project can choose one deliberately with a recorded reason.
 
 ## Copy
 
@@ -19,12 +19,21 @@ A deliberate exception gets `recanica-ignore: <reason>` on the line, so the reas
 
 | Slop | Instead | Caught |
 |---|---|---|
-| Three identical cards because a grid had three slots | Keep only the sections the brief calls for | review |
+| Three identical cards because a grid had three slots | Keep only the sections the brief calls for | code, warns |
 | Filling every optional slot: eyebrows, badges, icons, tags | Remove what carries no information | page, review |
+| A hero sized to the viewport height (`h-screen`, `100vh`) | `min-h-dvh`, or let the content set the height | code, warns |
 | One title, then ten equal headings | One focal point; real hierarchy from meaning | page |
 | The main action below the fold | Put the action where the brief says the reader decides | page |
 | Sideways-scrolling menus and cut-off labels | Let labels wrap or give the column room | rendered, fails |
 | Links that go nowhere | A real destination, or a button for an action | rendered, fails |
+
+## Surfaces and defaults
+
+| Slop | Instead | Caught |
+|---|---|---|
+| Pure black surfaces and text (`#000`, `bg-black`) | The project's darkest token: charcoal, zinc-950, an off-black | code, warns |
+| Purple-to-blue gradients, gradient text, rainbow borders | A gradient only when the brand direction calls for it; check contrast | code, warns |
+| Glass cards, glows, blur blobs behind the hero | One depth model in the project's tokens, applied consistently | code, warns |
 
 ## Evidence
 

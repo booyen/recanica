@@ -28,7 +28,7 @@ Rules for the work itself:
 - **Check what matters:** readable text, visible focus, links, overflow, responsive behaviour, naming, reuse, and consistency within the project.
 - **Brief before build.** For any page, write the purpose, reader, questions in order and what was left out. Look at the result at 1280px and 375px.
 - **Plain copy.** Say what happens. Check generic phrasing with `npx recanica slop --text "…"` when useful.
-- **Done means verified:** `npx recanica check` on changed files, a rendered view at small and large widths, and a handoff entry in `TODO.md`.
+- **Done means verified:** `npx recanica verify --url <url>` reports DONE only when the source, copy, decision log and rendered pages all pass; then a handoff entry in `TODO.md`.
 
 If `npx recanica` cannot be found, install or publish the package first. Do not fall back to copying this repo's code as a house style.
 

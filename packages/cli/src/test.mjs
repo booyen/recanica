@@ -135,3 +135,19 @@ run(hooked, "init", "--yes", "--skip-install");
 assert.equal(JSON.parse(readFileSync(join(hooked, ".claude/settings.json"), "utf8")).hooks.Stop.length, 1, "init: hooks not duplicated");
 assert.match(run(hooked, "start", "--offline"), /no project brief is recorded/, "start: after init, the next step is a brief");
 console.log("✓ generated hooks and start point");
+
+// The finish gate: one command, every stage, and no DONE without the rendered check.
+const gate = fixture({
+  "package.json": JSON.stringify({ name: "gate" }),
+  "recanica.config.json": JSON.stringify({ project: { name: "Gate", brief: "docs/ui/BRIEF.md", flexibility: "guided", stack: "nextjs" } }),
+  "docs/ui/BRIEF.md": "# Brief\n\nPurpose: test the finish gate.\n",
+  "app/page.tsx": "<p>Invoices</p>\n",
+});
+const gateRun = runFail(gate, "verify");
+const gateOut = gateRun.stdout + gateRun.stderr;
+assert.match(gateOut, /NOT DONE/, "verify: no rendered check means not done");
+assert.match(gateOut, /no url/, "verify: names the missing rendered check");
+assert.ok(existsSync(join(gate, "docs/ui/VERIFY.md")), "verify: writes the record next to the decisions");
+assert.match(readFileSync(join(gate, "docs/ui/VERIFY.md"), "utf8"), /verdict: NOT DONE/, "verify: records the verdict");
+assert.match(run(gate, "start", "--offline"), /Last record: NOT DONE/, "start: shows the last verification");
+console.log("✓ verify runs every stage and blocks DONE without rendered evidence");

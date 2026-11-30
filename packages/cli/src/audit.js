@@ -77,11 +77,11 @@ export async function auditPages(urls, { widths = [375, 900, 1280], crawl = fals
 }
 
 export async function runAudit(args, flags, log) {
-  if (!args.length) { log("Usage: npx recanica audit <url> [--paths /,/pricing] [--widths 375,900,1280] [--crawl] [--json]"); return 2; }
+  if (!args.length) { log("Usage: npx recanica audit <url> [--no-crawl] [--paths /,/pricing] [--widths 375,900,1280] [--json]\nCrawls the site by default; --no-crawl audits only the URL you give."); return 2; }
   const widths = String(flags.widths ?? "375,900,1280").split(",").map(Number).filter(Boolean);
   const paths = flags.paths ? String(flags.paths).split(",") : [""];
   const urls = args.flatMap((base) => paths.map((p) => new URL(p || "/", base).href));
-  const r = await auditPages(urls, { widths, crawl: !!flags.crawl });
+  const r = await auditPages(urls, { widths, crawl: !flags["no-crawl"] });
   if (!r) {
     log("recanica audit needs Playwright in this project:\n  npm i -D playwright && npx playwright install chromium");
     return 2;

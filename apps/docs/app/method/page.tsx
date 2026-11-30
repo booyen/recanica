@@ -11,7 +11,7 @@ const steps = [
   { title: "Read the component index", body: "Find the parts the project already has. Reuse them. If none fits, add one shared part in the project’s own system." },
   { title: "Build the smallest change", body: "Implement in the project’s stack and tokens. Recanica supplies no palette, font, radius, hero or page recipe." },
   { title: "Check changed files", body: "Run recanica check. Every blocker shows a reproducible problem and a concrete fix. Advice warns and can be overridden with a recorded reason." },
-  { title: "Verify the rendered result", body: "Look at real content at small and large widths. Check readable text, visible focus, real links and overflow." },
+  { title: "Verify the rendered result", body: "Run npx recanica verify --url <url>. It checks source, copy, the decision log and every rendered page at 375, 900 and 1280px, and reports DONE only when all pass." },
   { title: "Record and hand off", body: "Write the non-obvious decisions in docs/ui/DECISIONS.md and leave one line in TODO.md for the next agent." },
 ];
 

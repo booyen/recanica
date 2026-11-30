@@ -9,6 +9,7 @@
  *   npx recanica decisions [brief|lint|list|new] [--trap] [--title "…"]
  *   npx recanica slop [paths…] | --text "…" | -
  *   npx recanica check [paths…] [--all] [--json] [--warn]
+ *   npx recanica verify [--url <url>] [--widths 375,900,1280] [--no-crawl] [--json]
  *   npx recanica review <url> [--crawl] [--out recanica-review.md]
  *   npx recanica audit <url> [--paths /,/pricing] [--widths 375,900,1280] [--crawl] [--json]
  *   npx recanica rules
@@ -31,6 +32,7 @@ import { runKickoff } from "./kickoff.js";
 import { runSlop } from "./slop.js";
 import { runGuard } from "./guard.js";
 import { runReport } from "./report.js";
+import { readVerify, runVerify } from "./verify.js";
 
 const require = createRequire(import.meta.url);
 // The rules/skills data ships with @recanica/mcp. Run from a clone of this repo (e.g. a git
@@ -166,7 +168,7 @@ ${guest}
 
 **Guards:** a Claude Code Stop hook runs \`npx recanica guard --hook claude\`; a pre-commit hook and CI run the same check. Only objective blockers fail. A deliberate override gets \`recanica-ignore: <reason>\` on the line.
 
-**Checks:** \`npx recanica check\` (code) · \`npx recanica slop\` (copy and generated defaults; also \`--text "…"\`) · \`npx recanica audit <url>\` (rendered pages) · \`npx recanica review <url>\` (score).
+**Verify:** \`npx recanica verify --url <url>\` (source, copy, decisions and rendered pages; DONE only when all pass) · \`npx recanica check\` (code) · \`npx recanica audit <url>\` (rendered) · \`npx recanica slop\` (copy) · \`npx recanica review <url>\` (score).
 
 Full rules: \`npx recanica rules\`, or MCP \`get_rules\`.
 <!-- recanica:end -->
@@ -297,7 +299,7 @@ const START_RULES = `Rules that matter most (full set: npx recanica rules):
 - Plain, specific copy. Check generic phrasing with npx recanica slop --text "…" when useful.
 - Every page: write a short brief when direction is undecided, then build, then look at it at small and large widths.
 - Common generated-UI defaults are advisory: npx recanica slop --list names them and gives alternatives. Explicit intent can override advice with a recorded reason.
-- Before you finish: npx recanica check reports objective blockers with evidence and fixes; npx recanica slop reports advice. In Claude Code the Stop hook enforces blockers only.`;
+- Before you finish: npx recanica verify runs the source check, the copy check, the decision lint and the rendered audit, and reports DONE only when all four pass. npx recanica check reports blockers with evidence and fixes; npx recanica slop reports advice. In Claude Code the Stop hook enforces blockers only.`;
 function start() {
   const cfg = loadConfig(cwd);
   const out = [`Recanica · ${relative(process.env.HOME ?? "", cwd) || cwd}`];
@@ -316,10 +318,12 @@ function start() {
     const p = cfg.project;
     out.push("", `Set up${p.role ? ` · role ${p.role}` : ""}${p.flexibility ? ` · flexibility ${p.flexibility}` : ""}${p.stack ? ` · stack ${p.stack}` : ""}. Step 3: build, following the decisions below.`);
     out.push("", briefDecisions(cfg));
-    out.push("", "Before handoff, judge the result with evidence:",
-      "  npx recanica check              code: objective blockers with a reproducible problem and a fix",
-      "  npx recanica audit <dev url>    rendered pages at 375 / 900 / 1280px (needs Playwright)",
-      "  npx recanica slop               copy and generated-UI advice");
+    const last = readVerify(cfg);
+    out.push("", "Claim done only on a verified result. One command runs every stage:",
+      "  npx recanica verify                     source, copy, decisions, rendered pages",
+      "  npx recanica verify --url <dev url>     point it at the running site (or set devUrl in recanica.config.json)");
+    if (last) out.push(`  Last record: ${last.verdict} · ${last.at} · ${last.url ?? "no url"}`);
+    else out.push("  No verification recorded yet.");
   }
   out.push("", START_RULES);
   log(out.join("\n"));
@@ -444,10 +448,13 @@ Usage
   npx recanica init [--stack <s>] [--role guest --owns "src/ui/**"] [--yes] [--dry-run] [--skip-install] [--pm <pm>]
       stacks: ${Object.keys(STACKS).join(", ")} (auto-detected); installs only the CLI and guards
   npx recanica check [paths] [--all]       objective blockers plus advisory project-relative checks
+  npx recanica verify [--url <url>]        the finish gate: source, copy, decisions and rendered pages in one
+                                           run; prints DONE only when every stage passes (needs playwright)
   npx recanica review <url> [--crawl]      existing project: measure what makes each page busy and write a
                                            rework plan (recanica-review.md): fixes, patterns, keep/change/remove
-  npx recanica audit <url> [--crawl]       audit a running site at 375/900/1280px: overflow, overlap, wrapped labels,
-                                           table edges, tap targets, labels, dead links (needs playwright)
+  npx recanica audit <url> [--no-crawl]      audit a running site (whole site by default) at 375/900/1280px:
+                                           overflow, overlap, wrapped labels, table edges, tap targets,
+                                           labels, dead links (needs playwright)
   npx recanica kickoff                     the start-of-project questionnaire (--questions for agents, --answers a.json)
   npx recanica decisions [brief|lint|new]  the UI/UX decision log: what's in force, is it sound, add an entry
   npx recanica slop [paths] | --text "…"   AI-slop check for copy and design defaults, with a score
@@ -463,6 +470,7 @@ switch (cmd) {
   case "guard": process.exitCode = await runGuard(cwd, flags, log); break;
   case "init": await init(); break;
   case "check": process.exitCode = runCheck(cwd, flags._, flags, log); break;
+  case "verify": process.exitCode = await runVerify(cwd, flags, log); break;
   case "audit": process.exitCode = await runAudit(flags._, flags, log); break;
   case "review": process.exitCode = await runReview(flags._, flags, log, data); break;
   case "kickoff": process.exitCode = await runKickoff(cwd, flags, log, { detectStack }); break;

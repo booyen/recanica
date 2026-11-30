@@ -24,6 +24,7 @@ const layers = [
 ];
 
 const checks = [
+  ["npx recanica verify --url <url>", "Every stage in one run: source, copy, decisions and rendered pages at 375/900/1280.", "DONE only when all pass; writes docs/ui/VERIFY.md."],
   ["npx recanica check .", "Source predicates: brief presence, placeholder copy, hand-built parts, repeated classes and generated-UI defaults.", "Blocks on reproducible defects only."],
   ["npx recanica slop --text \"…\"", "Generic copy, filler and assistant voice in a line of text.", "Advisory."],
   ["npx recanica decisions lint", "Decision-log format, status and pattern guards.", "Blocks on a broken entry or guard."],
@@ -69,7 +70,7 @@ export default function Page() {
 
       <H2 id="checks">Checks</H2>
       <P>Run these commands in the project. A blocker must show a reproducible problem and a concrete fix; style and copy findings warn.</P>
-      <div className="mt-flow grid gap-4 sm:grid-cols-3">
+      <div className="mt-flow grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {checks.map(([command, covers, effect]) => (
           <Surface key={command} className="flex h-full flex-col gap-3">
             <code className="font-mono text-sm [overflow-wrap:anywhere]">{command}</code>

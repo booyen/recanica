@@ -51,7 +51,7 @@ server.registerTool("get_start", {
   "1. Run `npx recanica start` and follow the reported next step.",
   "2. Capture a short brief: purpose, reader, main action, brand direction, stack, scope and done condition.",
   "3. Read `npx recanica decisions brief` and build with the project's own parts.",
-  "4. Look at the page at 1280px and 375px; run `npx recanica check`, `npx recanica audit <url>` and `npx recanica slop`.",
+  "4. Look at the page at 1280px and 375px; run `npx recanica verify --url <url>`, which checks source, copy, decisions and every rendered page.",
   "5. Record non-obvious decisions in `docs/ui/DECISIONS.md`.",
   hint(stack),
 ].filter(Boolean).join("\n")));
@@ -63,8 +63,9 @@ server.registerTool("get_checks", {
 }, async () => text([
   "# Recanica checks",
   "Checks are predicates with evidence. Warnings never block; explicit intent overrides advice with a recorded reason.",
+  "- `npx recanica verify --url <url>` — the finish gate: source, copy, decisions and rendered pages in one run. DONE only when all pass.",
   "- `npx recanica check [paths]` — source-level defects and project-relative advice.",
-  "- `npx recanica audit <url>` — rendered links, focus, overflow, overlap, labels and contrast where measurable.",
+  "- `npx recanica audit <url>` — rendered links, focus, overflow, overlap, labels and contrast where measurable; crawls the site by default.",
   "- `npx recanica review <url>` — measured busyness and a keep / change / remove plan, with page structures to consider.",
   "- `npx recanica slop [paths] | --text \"…\"` — generic copy and generated-UI defaults.",
   "- `npx recanica decisions lint` — decision-log shape, guards and supersedes.",
@@ -100,7 +101,7 @@ server.registerTool("get_setup", {
   "1. Run `npx recanica init --yes` (inside a bigger build: `--role guest --owns \"src/ui/**\"`). It installs only the CLI and guards, and writes AGENTS.md, skills, config, hooks and CI.",
   "2. Run `npx recanica start`; if there is no brief, capture only what changes the next decision.",
   "3. Build in the project's own system. Reuse a part; if one is missing, add one shared part.",
-  "4. Look at the result at 1280px and 375px, then run `npx recanica check` and `npx recanica audit <url>`.",
+  "4. Look at the result at 1280px and 375px, then run `npx recanica verify --url <url>`; DONE only when source, copy, decisions and rendered pages all pass.",
   "No Recanica token package, component set or theme is installed.",
   hint(stack),
 ].filter(Boolean).join("\n")));
@@ -125,7 +126,7 @@ server.registerPrompt("apply-recanica", {
         "2. Start the dev server and run `npx recanica review <url> --crawl`. Read the plan.",
         "3. For each page, busiest first: agree its purpose, its one action, and what to keep, change or remove. Use the recanica-page prompt for the brief.",
         "4. Rebuild agreed pages in the project's own system. Fix shared parts, not one-off patches.",
-        "5. Look at each page at 1280px and 375px. Run `npx recanica check`, `npx recanica audit <url>` and `npx recanica slop`.",
+        "5. Look at each page at 1280px and 375px. Run `npx recanica verify --url <url>`; report DONE only when every stage passes.",
         "6. Record decisions and traps in `docs/ui/DECISIONS.md` with guards. Show the user what changed.",
         "",
         "Follow these rules:",

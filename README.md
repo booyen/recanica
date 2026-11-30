@@ -26,7 +26,7 @@
 1. Write a short brief: purpose, reader, the one action that matters, brand direction, stack, scope and done condition.
 2. Build in the project's own system. Reuse a part; if one is missing, add one shared part and use it where it applies.
 3. Look at the page at 1280px and 375px, and in a narrow container if it can be embedded.
-4. Run `npx recanica check`, `npx recanica audit <url>` and `npx recanica slop`; fix findings or record a reason.
+4. Run `npx recanica verify --url <url>`: source, copy, decisions and every rendered page in one gate. Fix findings or record a reason; it reports DONE only when all pass.
 5. Record non-obvious decisions and caught mistakes in `docs/ui/DECISIONS.md` with a guard.
 
 Checks are predicates with evidence, not taste. Explicit user intent wins. Warnings never block; a blocker needs a reproducible problem and a concrete fix.

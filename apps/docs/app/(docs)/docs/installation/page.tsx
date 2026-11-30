@@ -31,7 +31,12 @@ npx recanica check src --all  # include warnings`} />
       <P>Use <InlineCode>slop</InlineCode> when a line sounds generic. It flags phrasing; specificity stays a human judgement.</P>
       <CodeBlock lang="bash" code={'npx recanica slop --text "Extract the one action from this paragraph"'} />
 
-      <H2 id="decisions">5. Record decisions</H2>
+      <H2 id="verify">5. Verify before claiming done</H2>
+      <P>One command runs every stage: the source check, the copy check, the decision lint and the rendered audit. It reports <InlineCode>DONE</InlineCode> only when all four pass, and writes the record next to the decision log.</P>
+      <CodeBlock lang="bash" code={`npx recanica verify --url http://localhost:3000
+# DONE · source, copy, decisions and 10 rendered pages pass at 375/900/1280px`} />
+
+      <H2 id="decisions">6. Record decisions</H2>
       <P>Keep decisions in force and mistakes already caught in <InlineCode>docs/ui/DECISIONS.md</InlineCode>. Lint the log before a handoff.</P>
       <CodeBlock lang="bash" code={`npx recanica decisions brief
 npx recanica decisions lint`} />
