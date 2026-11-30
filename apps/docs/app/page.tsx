@@ -1,22 +1,19 @@
 import catalog from "@/lib/catalog.json";
 import Link from "next/link";
 import { ArrowRightIcon } from "lucide-react";
+
 import { Button } from "@recanica/ui/components/button";
 import { SiteHeader } from "@/components/docs/site-header";
-import { Bento01 } from "@/registry/web/bento-01";
-import { Cta01 } from "@/registry/web/cta-01";
 import { SiteFooter } from "@/components/docs/site-footer";
+import { HomeCta, HomeHero, HomeProof, HomeStats } from "@/components/docs/home-sections";
 import { blocks, components, patterns } from "@/lib/docs";
-import { SurfaceGrid } from "@recanica/ui/components/surface";
 
-import { Hero01 } from "@/registry/web/hero-01";
-
-// The design system's own homepage, assembled from its blocks.
+// The design system's own homepage, using the site's shell rather than the optional kit sections.
 export default function Home() {
   return (
     <>
       <SiteHeader />
-      <Hero01
+      <HomeHero
         badge="A project-owned UI working method"
         title="Recanica"
         description={`Working rules, checks and optional reference parts — ${components.length} components, ${patterns.length} patterns and ${blocks.length} blocks. Your project owns the look.`}
@@ -26,18 +23,21 @@ export default function Home() {
           <Button size="lg" variant="outline" asChild><Link href="/demo">Dashboard demo</Link></Button>
         </>}
       />
-      <section className="px-gutter py-section-sm">
-        <SurfaceGrid as="dl" className="mx-auto max-w-content grid-cols-2 lg:grid-cols-4">
-          {[[components.length, "components"], [patterns.length, "app patterns"], [blocks.length, "marketing blocks"], [catalog.web.length, "web sections"]].map(([v, l]) => (
-            <div key={l} className="bg-background p-panel">
-              <dd className="text-[2rem] leading-none font-light tracking-tight sm:text-display-sm">{v}</dd>
-              <dt className="mt-2 text-sm text-muted-foreground">{l}</dt>
-            </div>
-          ))}
-        </SurfaceGrid>
-      </section>
-      <Bento01 />
-      <Cta01 />
+      <HomeStats
+        items={[
+          [components.length, "components"],
+          [patterns.length, "app patterns"],
+          [blocks.length, "marketing blocks"],
+          [catalog.web.length, "web sections"],
+        ]}
+      />
+      <HomeProof />
+      <HomeCta
+        title="Start selling today"
+        description="No setup fees. No monthly minimum. Your first checkout in five minutes."
+        href="/docs"
+        label="Read the docs"
+      />
       <SiteFooter />
     </>
   );
