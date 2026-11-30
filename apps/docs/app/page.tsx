@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRightIcon } from "lucide-react";
 
-import { HomeCta, HomeHero, HomeProof, HomeStats } from "@/components/docs/home-sections";
+import { HomeCta, HomeHero, HomeStats } from "@/components/docs/home-sections";
 import { SiteFooter } from "@/components/docs/site-footer";
 import { SiteHeader } from "@/components/docs/site-header";
 import { buttonClass } from "@/components/docs/ui";
@@ -31,7 +31,6 @@ export default function Home() {
           [0, "required components"],
         ]}
       />
-      <HomeProof />
       <HomeCta
         title="Start with the method"
         description="Recanica ships no required palette, font, radius, spacing scale or component set. Take the checks and keep your decisions."

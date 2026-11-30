@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRightIcon } from "lucide-react";
 
-import { Badge, HeroTitle, SectionTitle, Surface, buttonClass, cn } from "./ui";
+import { Badge, HeroTitle, buttonClass, cn } from "./ui";
 
 export { SectionTitle } from "./ui";
 
@@ -51,35 +51,6 @@ export function HomeStats({ items }: { items: [string | number, string][] }) {
           </div>
         ))}
       </dl>
-    </HomeFrame>
-  );
-}
-
-function MethodTile({ title, body }: { title: string; body: string }) {
-  return (
-    <Surface className="flex h-full flex-col gap-3">
-      <h3 className="text-lg font-medium">{title}</h3>
-      <p className="max-w-prose text-sm text-muted-foreground">{body}</p>
-    </Surface>
-  );
-}
-
-export function HomeProof() {
-  const items = [
-    { title: "Write the brief", body: "Purpose, readers, one action, brand direction, stack and done condition. Only what changes the next decision." },
-    { title: "Reuse before adding", body: "Read the project’s component index. Add one shared part when none fits, then use it everywhere it applies." },
-    { title: "Check with evidence", body: "A finding carries a rule ID, a reproducible problem and one concrete fix. Advice warns; defects block." },
-    { title: "Prove the opposite", body: "A dense dark console and an airy editorial page run the same check and both pass, with their own tokens." },
-  ];
-  return (
-    <HomeFrame>
-      <SectionTitle>A working method, not a starter look</SectionTitle>
-      <div className="mt-12 grid gap-4 md:grid-cols-2">
-        {items.map((item) => <MethodTile key={item.title} {...item} />)}
-      </div>
-      <div className="mt-flow">
-        <Link href="/proof" className={buttonClass("outline")}>See the release proof <ArrowRightIcon className="size-4" /></Link>
-      </div>
     </HomeFrame>
   );
 }
