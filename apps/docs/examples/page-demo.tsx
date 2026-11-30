@@ -6,7 +6,7 @@ import { Page, PageHeader, ReferenceTable, Section, Stack } from "@recanica/ui/c
 export default function PageDemo() {
   return (
     <Page width="reading" className="w-full">
-      <PageHeader eyebrow="Billing" title="Invoices" description="Bill customers and track what you're owed." actions={<Button>New invoice</Button>} />
+      <PageHeader /* recanica-ignore: the eyebrow says where you are (Billing), not the heading again */ eyebrow="Billing" title="Invoices" description="Bill customers and track what you're owed." actions={<Button>New invoice</Button>} />
       <Section title="Rhythm" description="The page owns spacing between blocks; nothing here sets its own margin.">
         <ReferenceTable
           head={["Role", "Token", "Used for"]}

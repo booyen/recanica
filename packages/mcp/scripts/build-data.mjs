@@ -18,13 +18,15 @@ const catalog = JSON.parse(read("apps/docs/lib/catalog.json"));
 // Shared with the CLI: the kickoff questionnaire and the copy rules (so MCP clients without the CLI get both).
 const { QUESTIONS } = await import("../../cli/src/kickoff.js");
 const { COPY_RULES_SOURCE } = await import("../../cli/src/copy-rules.js");
+const { formatSlop } = await import("../../cli/src/slop-list.js");
 const uiFile = (slug) => maybe("packages/ui/src/components", `${slug}.tsx`);
 
 const data = {
   version: JSON.parse(read("packages/mcp/package.json")).version,
   builtAt: new Date().toISOString(),
   site: "https://recanica.aturanica.com",
-  rules,
+  // The AI-slop list rides with the rules, so get_rules and every prompt carry it.
+  rules: rules + "\n\n" + formatSlop({ md: true }).replace(/^# /, "## "),
   tokens: {
     json: tokensJson,
     css: read("packages/tokens/generated/css/variables.css"),

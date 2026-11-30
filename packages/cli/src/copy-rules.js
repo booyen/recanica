@@ -44,6 +44,12 @@ export const COPY_RULES = [
   [/\bboost\b|\bskyrocket\b/i, "growth-hack verb; give a number", "warn"],
   [/\bjourney\b/i, "“journey”: usually filler", "warn"],
   [/ — .* — /, "two em dashes in one line: tell-tale rhythm; split the sentence", "warn"],
+  // Added 2026-11-30 with the slop list (slop-list.js, docs/SLOP.md).
+  [/\bwelcome to (our|the|your) (platform|app|website|dashboard|site)\b|\bwe(?:'re| are) (excited|thrilled|delighted) to\b/i, "throat-clearing opener: start with what the reader came for", "error"],
+  [/<title>\s*Vite \+ React|>\s*Vite \+ React\s*<|\bget started by editing\b|\[insert [^\]]*\]/i, "scaffold or placeholder text left in", "error"],
+  [/\bAcme( Inc| Corp)?\b|\bTechCorp\b|\(555\) ?\d{3}|\b555-\d{4}\b|\btest@example\.com\b/, "placeholder company or contact: use realistic local data", "warn"],
+  [/\b[\d.,]+[kKmM]?\+ (happy |satisfied |active )?(users|customers|teams|companies|developers|businesses)\b|\b100% (satisfaction|secure|uptime)\b|\b99\.9+% uptime\b/i, "round-number proof: a real number with its source, or nothing", "warn"],
+  [/(?<![\w-])(learn more|read more|try (it )?now)(?![\w-])/i, "vague button: name the action (See pricing, Create invoice)", "warn"],
 ];
 
 /** Serializable form for passing into a browser page. */

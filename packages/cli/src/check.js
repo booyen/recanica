@@ -17,12 +17,15 @@ import { join, relative } from "node:path";
 import { COPY_RULES } from "./copy-rules.js";
 import { globToRe, inScope, levelFor, loadConfig } from "./config.js";
 import { guardRules } from "./decisions.js";
+import { fileSlop, SLOP_LINE_RULES } from "./slop-list.js";
 
 const SKIP_DIRS = new Set(["node_modules", ".next", ".nuxt", ".svelte-kit", ".turbo", ".git", "dist", "build", "out", "coverage", "generated", "__registry__", "vendor", "Pods", ".dart_tool"]);
 const EXT = /\.(tsx|jsx|ts|js|mjs|vue|svelte|astro|html|php|erb|css|scss|dart|swift|kt)$/;
 // Token sources are allowed to hold raw values.
 // The component library itself is where raw elements belong; the hand-built rule applies to apps, pages and sections.
 const COMPONENT_SOURCE = /packages\/ui\/src\/components\//;
+// The files that define the rules quote the slop they catch.
+const RULE_SOURCE = /(?:^|\/)(?:copy-rules|slop-list|check|slop)\.js$|(?:^|\/)docs\/SLOP\.md$/;
 const TOKEN_FILE = /(recanica[_-]?tokens|RecanicaTokens|recanica\.css|variables\.css|tailwind-theme\.css|theme\.css|tokens\.(json|ts|js))$/i;
 
 const HUES = "red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose|slate|gray|zinc|neutral|stone";
@@ -79,7 +82,11 @@ export const RULES = [
     "Heavy shadow on a surface", "shadows are for floating layers only; surfaces get a hairline border"],
   // Copy rules come from copy-rules.js (shared with the repo copy lint and the page audit).
   ...COPY_RULES.map(([re, msg, level]) => ["copy", level, re, msg, "say what actually happens, with a number or a real noun"]),
+  // The AI-slop list (slop-list.js): eyebrows, 01/02/03, §, pills in headers, one-sided borders, pill filters …
+  ...SLOP_LINE_RULES,
 ];
+// Slop rules the component library is exempt from: parts own their own borders, motion and icon sizes.
+const PART_EXEMPT = new Set(["accent-border", "transition-all", "hover-zoom", "icon-tile", "title-case", "numbered-label"]);
 
 /** Lines that are code structure, not UI: imports, and comment-only lines are skipped for copy rules. */
 const isComment = (line) => /^\s*(\/\/|\*|\/\*|#(?!\w)|<!--)/.test(line);
@@ -95,7 +102,7 @@ export function check(root, paths, { all = false } = {}) {
     if (ignores.some((re) => re.test(rel))) return;
     if (st.isDirectory()) {
       for (const f of readdirSync(abs)) if (!SKIP_DIRS.has(f) && !f.startsWith(".")) walk(join(abs, f));
-    } else if (EXT.test(abs) && !TOKEN_FILE.test(abs) && st.size < 512_000) files.push(abs);
+    } else if (EXT.test(abs) && !TOKEN_FILE.test(abs) && !RULE_SOURCE.test(abs) && st.size < 512_000) files.push(abs);
   };
   (paths.length ? paths : ["."]).forEach((p) => walk(join(root, p)));
 
@@ -115,6 +122,9 @@ export function check(root, paths, { all = false } = {}) {
         if (id === "design-slop" && /\.(css|scss)$/.test(abs) && /Pictographic|Sparkles/.test(re.source)) continue;
         // The component library is where floating layers and loading states live; the rules are for pages that use it.
         if (id === "design-slop" && /shadow-\(\?:xl|animate-/.test(re.source) && (COMPONENT_SOURCE.test(abs) || /tooltip|popover|dropdown|menu|dialog|toast|sheet|z-50/i.test(line))) continue;
+        if (PART_EXEMPT.has(id) && COMPONENT_SOURCE.test(abs)) continue;
+        if (id === "accent-border" && /<blockquote\b|\bblockquote\b/.test(line)) continue; // a quote's rule is typography, not a card
+        if ((id === "title-case" || id === "numbered-label") && (/\.(css|scss)$/.test(abs) || isComment(line))) continue;
         if (id === "hand-built" && (COMPONENT_SOURCE.test(abs) || abs.endsWith(".html"))) continue; // plain HTML uses the rc-* CSS package
         if (id === "hard-coded-color" && (isComment(line) || /\bmeta\b.*theme-color|<svg|xmlns/.test(line))) continue;
         const m = line.match(re);
@@ -132,6 +142,14 @@ export function check(root, paths, { all = false } = {}) {
         if (m) hits.push({ file: rel, line: i + 1, col: (m.index ?? 0) + 1, rule: g.id, level, message: g.message, match: m[0].trim(), fix: g.fix });
       }
     });
+    // Slop one line can't show: eyebrows above headings, pills everywhere, everything centred, one crowded page.
+    if (!COMPONENT_SOURCE.test(abs) && !/\.(css|scss)$/.test(abs)) {
+      for (const f of fileSlop(rel, lines)) {
+        const set = levelFor(cfg, f.rule, rel);
+        const level = set === "must" ? "error" : set === "should" ? "warn" : set === "off" ? "off" : "warn";
+        if (level !== "off") hits.push({ file: rel, line: f.line, col: 1, rule: f.rule, level, message: f.message, match: f.match, fix: f.fix });
+      }
+    }
   }
   // Repetition: the same long utility string in 3+ places means a part is missing, whatever it looks like.
   // Shape-specific rules only catch shapes we've already seen; this catches the next one too.

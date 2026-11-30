@@ -20,7 +20,12 @@ const STACKS = {
 };
 const TOKEN_FORMATS = ["json", "css", "tailwind-v4", "tailwind-v3", "flutter", "swiftui", "compose", "figma", "plain-css"];
 
-const server = new McpServer({ name: "recanica", version: data.version });
+// Sent to the AI tool when it connects, so every project starts at the same point however Recanica was shared.
+const START = "Recanica is installed, not studied. In the user's project run `npx recanica start` first: it says the next step (init, kickoff, or build). " +
+  "Never copy components, CSS or pages from the Recanica repo or docs, and never write your own version of a part that exists: use @recanica/ui or the rc-* classes from @recanica/css. " +
+  "Call get_rules before writing UI. Show only what the reader needs: no badge, pill, label, eyebrow or button without information or an action. " +
+  "Spacing from the container and rhythm tokens, never pixels. No gradients, glass, glows or AI phrasing. Done means `npx recanica check` and `npx recanica slop` pass.";
+const server = new McpServer({ name: "recanica", version: data.version }, { instructions: START });
 
 server.registerTool("get_rules", {
   title: "Recanica design rules",

@@ -2,6 +2,8 @@
 /**
  * recanica — add Recanica to any project.
  *
+ *   npx recanica start                   where every project and every agent begins (state-aware)
+ *   npx recanica guard [--staged] [--hook claude]
  *   npx recanica init [--stack <s>] [--role owner|guest] [--owns "src/ui/**,…"] [--yes] [--dry-run] [--skip-install] [--pm npm|pnpm|yarn|bun]
  *   npx recanica kickoff [--questions [--json]] [--answers a.json] [--yes]
  *   npx recanica decisions [brief|lint|list|new] [--trap] [--title "…"]
@@ -28,6 +30,7 @@ import { loadConfig } from "./config.js";
 import { appendEntries, briefDecisions, lintDecisions, loadDecisions } from "./decisions.js";
 import { runKickoff } from "./kickoff.js";
 import { runSlop } from "./slop.js";
+import { runGuard } from "./guard.js";
 
 const require = createRequire(import.meta.url);
 // The rules/tokens data ships with @recanica/mcp. Run from a clone of this repo (e.g. a git
@@ -162,11 +165,17 @@ function agentsMd(stack, role = "owner") {
 
 This project uses **Recanica** (UI framework by Aturanica Labs, stack: ${stack}). ${USAGE[stack]}
 ${guest}
+**Start every session with \`npx recanica start\`** (Claude Code runs it for you). It says what to do next: kickoff, decisions, rules.
+Install Recanica's parts; never copy components, CSS or pages out of the Recanica repo or docs, and never write your own version of a part that exists.
+
 **Build from the parts, never by hand:**
 ${NATIVE_STACKS.has(stack) ? "- Every colour, radius, spacing and text size comes from the generated Recanica tokens. No literal values in widgets." : `- **Page structure:** ${partsLine(stack)}.
 - **Controls:** ${react ? "`Button`, `NavItem`, `ChoiceCard`, `Input`, `NativeSelect`, `Table`" : "`rc-btn`, `rc-nav-item`, `rc-choice`, `rc-input`, `rc-table`"}. No hand-styled buttons, inputs, selects or cards.`}
 - **Missing part:** extend or add the part first (both React and rc-* forms). Never patch a part on one page.
-- **Spacing and width:** owned by the container. Blocks carry no margins. Rhythm tokens by role: group · flow · stack · section · inset.
+- **Spacing and width:** owned by the container. Blocks carry no margins. Rhythm tokens by role: group · flow · stack · section · inset. No pixel values.
+- **Only what the reader needs:** no badge, pill, label, eyebrow or button unless it carries information or an action the reader needs here. No status, request or report framing on a page that isn't a report.
+
+**No slop** (\`npx recanica slop --list\`, checked on every change): no eyebrows, no 01/02/03 or § numbering, no pills in headings or table headers, Tabs or Select instead of pill filters, no one-sided borders, details on their own page or in a Dialog.
 
 **Calm:** neutral base, one brand colour (\`--brand\`), status colours only for status, no gradients, glass, glows or emoji icons · light/regular type, no bold · one primary action per view · no eyebrows unless they add information · no AI jargon.
 
@@ -176,7 +185,9 @@ ${NATIVE_STACKS.has(stack) ? "- Every colour, radius, spacing and text size come
 - Every page: pick its type in the page anatomy (MCP \`get_page_anatomy\`) and use the recanica-page skill (brief → build → look at 375/1280px).
 - Made a UI/UX decision? \`npx recanica decisions new --title "…"\`. Caught a mistake? \`npx recanica decisions new --trap\`, with a guard so it can't come back.
 
-**Checks (they run in CI; run them before you finish):** \`npx recanica check\` (code) · \`npx recanica slop\` (copy and design defaults; also \`--text "…"\` for your own words) · \`npx recanica audit <url>\` (rendered pages) · \`npx recanica review <url>\` (score).
+**Guards (they run on their own):** a Claude Code Stop hook runs \`npx recanica guard --hook claude\` and won't let a turn finish while the files it changed break the rules; a pre-commit hook and CI run the same check. Fix findings; a deliberate exception gets \`recanica-ignore: <reason>\` on the line.
+
+**Checks (run them before you finish):** \`npx recanica check\` (code) · \`npx recanica slop\` (copy and design defaults; also \`--text "…"\` for your own words) · \`npx recanica audit <url>\` (rendered pages) · \`npx recanica review <url>\` (score).
 
 Full rules: \`npx recanica rules\`, or MCP \`get_rules\`.
 <!-- recanica:end -->
@@ -223,10 +234,76 @@ jobs:
     changes.push("update package.json (check:ui script)");
     if (!dry) writeFileSync(pkgPath, JSON.stringify(pkg, null, 2) + "\n");
   }
+  writeGuards();
   // Skills: how every page is designed, explained and checked (Claude Code reads .claude/skills; other tools use the MCP prompt).
   for (const [name, files] of Object.entries(data.skills ?? {})) {
     for (const [f, content] of Object.entries(files)) write(`.claude/skills/${name}/${f}`, content);
   }
+}
+
+/* ---------- guards: the rules run on their own ---------- */
+function mergeHook(settings, event, command, marker) {
+  settings.hooks ??= {};
+  settings.hooks[event] ??= [];
+  const has = settings.hooks[event].some((g) => (g.hooks ?? []).some((h) => String(h.command ?? "").includes(marker)));
+  if (!has) settings.hooks[event].push({ hooks: [{ type: "command", command, timeout: 120 }] });
+  return !has;
+}
+function writeGuards() {
+  // Claude Code: every session starts at the same point, and a turn can't finish while its files break the rules.
+  const sp = join(cwd, ".claude/settings.json");
+  const settings = readJson(sp) ?? {};
+  const a = mergeHook(settings, "SessionStart", "npx -y recanica start", "recanica start");
+  const b = mergeHook(settings, "Stop", "npx -y recanica guard --hook claude", "recanica guard");
+  if (a || b) { changes.push(`${existsSync(sp) ? "update" : "create"} .claude/settings.json (start + guard hooks)`); if (!dry) { mkdirSync(dirname(sp), { recursive: true }); writeFileSync(sp, JSON.stringify(settings, null, 2) + "\n"); } }
+  // Git pre-commit: must-level findings in staged files stop the commit, for people and for every AI tool.
+  if (!existsSync(join(cwd, ".git"))) return;
+  const line = "npx -y recanica guard --staged";
+  const hooksPath = spawnSync("git", ["config", "core.hooksPath"], { cwd, encoding: "utf8" }).stdout.trim();
+  const target = existsSync(join(cwd, ".husky")) ? ".husky/pre-commit"
+    : hooksPath ? join(hooksPath, "pre-commit")
+    : existsSync(join(cwd, ".git/hooks/pre-commit")) ? ".git/hooks/pre-commit"
+    : ".githooks/pre-commit";
+  const p = join(cwd, target);
+  const cur = existsSync(p) ? readFileSync(p, "utf8") : "#!/bin/sh\n";
+  if (cur.includes("recanica guard")) return;
+  changes.push(`${existsSync(p) ? "update" : "create"} ${target} (recanica guard)`);
+  if (dry) return;
+  mkdirSync(dirname(p), { recursive: true });
+  writeFileSync(p, cur.trimEnd() + "\n" + line + "\n", { mode: 0o755 });
+  if (target === ".githooks/pre-commit") { spawnSync("git", ["config", "core.hooksPath", ".githooks"], { cwd }); changes.push("git config core.hooksPath .githooks"); }
+}
+
+/* ---------- start: the one place every project and agent begins ---------- */
+const START_RULES = `Rules that matter most (full set: npx recanica rules):
+- Use the installed Recanica parts and tokens. Never hand-build a button, input, table or card, never copy code from the Recanica repo, never write your own version of a part that exists.
+- No gradients, glass, glows, emoji icons or hard-coded colours. One brand colour; status colours only for status. Light/regular type.
+- Spacing comes from the container and the rhythm tokens, never pixel values or margins on blocks.
+- Show only what the reader needs: no badge, pill, label, eyebrow or extra button that carries no information or action. No status/request/report framing unless the page is a report.
+- Plain, specific copy. No AI phrasing ("seamless", "unlock", "powerful", "elevate"). Check your words: npx recanica slop --text "…".
+- Every page: write the brief first (recanica-page skill / MCP recanica-page), then build, then look at it at 375 and 1280px.
+- No decoration: no eyebrow above a heading, no 01/02/03 or § numbering, no pills in headings or table headers, no pill rows as filters (Tabs, Select or ToggleGroup), no one-sided borders on cards, alerts or dialogs. Details go to a details page, Dialog or Sheet, not the same page.
+- The full AI-slop list, with what to do instead: npx recanica slop --list.
+- Before you finish: npx recanica check and npx recanica slop pass. In Claude Code the Stop hook enforces it.`;
+function start() {
+  const cfg = loadConfig(cwd);
+  const out = [`Recanica · ${relative(process.env.HOME ?? "", cwd) || cwd}`];
+  if (!cfg.exists) {
+    out.push("", "Recanica is not set up in this project yet. Step 1, before any UI work:",
+      "  npx recanica init            (inside a bigger build: --role guest --owns \"src/ui/**\")",
+      "That installs the parts, writes AGENTS.md and turns on the guards. Then run npx recanica start again.");
+  } else if (!cfg.project) {
+    out.push("", "Step 2: kickoff is not done. Before building any page, ask the human the kickoff questions, one group at a time:",
+      "  npx recanica kickoff --questions      (or MCP get_kickoff_questions)",
+      "  then save the answers and run: npx recanica kickoff --answers <file>",
+      "Don't guess the answers and don't build pages until it's recorded.");
+  } else {
+    const p = cfg.project;
+    out.push("", `Set up${p.role ? ` · role ${p.role}` : ""}${p.flexibility ? ` · flexibility ${p.flexibility}` : ""}${p.stack ? ` · stack ${p.stack}` : ""}. Step 3: build, following the decisions below.`);
+    out.push("", briefDecisions(cfg));
+  }
+  out.push("", START_RULES);
+  log(out.join("\n"));
 }
 
 /* ---------- stacks ---------- */
@@ -308,6 +385,7 @@ async function init() {
   log("");
   const role = flags.role === "guest" ? "guest" : "owner";
   const next = await STACKS[stack](pm);
+  if (existsSync(join(cwd, "package.json"))) install(pm, ["recanica"], true);
   writeAgents(stack, role);
   log(c.bold("\nChanges"));
   for (const ch of changes) log(`  ${c.ok("•")} ${ch}`);
@@ -388,6 +466,8 @@ function tokens() {
 const help = `recanica v${VERSION} · UI framework by Aturanica Labs
 
 Usage
+  npx recanica start                       where every project and agent begins: says the next step (init, kickoff, build)
+  npx recanica guard [--staged]            check the files you changed (pre-commit; --hook claude for the Stop hook)
   npx recanica init [--stack <s>] [--role guest --owns "src/ui/**"] [--yes] [--dry-run] [--skip-install] [--pm <pm>]
       stacks: ${Object.keys(STACKS).join(", ")} (auto-detected)
   npx recanica add <pattern-or-block>      copy a pattern/block into your app (shadcn registry)
@@ -405,6 +485,8 @@ Usage
 `;
 
 switch (cmd) {
+  case "start": start(); break;
+  case "guard": process.exitCode = runGuard(cwd, flags, log); break;
   case "init": await init(); break;
   case "add": add(); break;
   case "tokens": tokens(); break;

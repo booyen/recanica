@@ -330,3 +330,54 @@ console.log("✓ check");
   assert.deepEqual(JSON.parse(readFileSync(join(g, "recanica.config.json"), "utf8")).scope.owns, ["src/ui/**"], "guest: init records the scope");
   console.log("✓ vue, svelte, astro, angular get rc-* parts; guest init");
 }
+
+// One start point, and guards that run on their own.
+{
+  const d = fixture({ "package.json": JSON.stringify({ dependencies: { next: "16", react: "19", tailwindcss: "^4.1.0" } }), "app/globals.css": '@import "tailwindcss";\n' });
+  assert.match(run(d, "start"), /not set up in this project yet[\s\S]*npx recanica init/, "start: points an empty project at init");
+  execFileSync("git", ["init", "-q"], { cwd: d });
+  run(d, "init", "--yes", "--skip-install");
+  assert.match(run(d, "start"), /kickoff is not done/, "start: after init, the next step is kickoff");
+  const settings = JSON.parse(readFileSync(join(d, ".claude/settings.json"), "utf8"));
+  assert.match(JSON.stringify(settings.hooks.SessionStart), /recanica start/, "init: SessionStart hook");
+  assert.match(JSON.stringify(settings.hooks.Stop), /recanica guard --hook claude/, "init: Stop hook");
+  assert.match(readFileSync(join(d, ".githooks/pre-commit"), "utf8"), /recanica guard --staged/, "init: pre-commit hook");
+  run(d, "init", "--yes", "--skip-install");
+  assert.equal(JSON.parse(readFileSync(join(d, ".claude/settings.json"), "utf8")).hooks.Stop.length, 1, "init: hooks not duplicated");
+  assert.match(readFileSync(join(d, "AGENTS.md"), "utf8"), /npx recanica start/, "AGENTS.md: names the start point");
+  // guard: clean when nothing UI changed; the Claude hook blocks (exit 2) on a gradient the agent just wrote.
+  assert.match(run(d, "guard"), /clean|no changed/, "guard: clean project passes");
+  writeFileSync(join(d, "app/page.tsx"), 'export default () => <div className="bg-gradient-to-r p-[13px]">Hi</div>;\n');
+  let code = 0, err = "";
+  try { execFileSync(process.execPath, [cli, "guard", "--hook", "claude"], { cwd: d, input: JSON.stringify({ session_id: `t${Date.now()}` }), encoding: "utf8", stdio: ["pipe", "pipe", "pipe"] }); }
+  catch (e) { code = e.status; err = e.stderr; }
+  assert.equal(code, 2, "guard --hook claude: blocks the turn");
+  assert.match(err, /Gradient/, "guard: names the finding");
+  console.log("✓ start points to the next step; init installs start, Stop and pre-commit guards");
+}
+
+// The AI-slop list: each mechanical item is caught; the real thing it's mistaken for is not.
+{
+  const d = fixture({ "recanica.config.json": "{}", "src/bad.tsx": [
+    '<p className="text-xs uppercase tracking-wide">Features</p>',
+    "<h2>Everything you get</h2>",
+    '<span>01</span> <span>§3 Pricing</span>',
+    '<TableHead>Status <Badge>New</Badge></TableHead>',
+    '<div className="rounded-2xl border border-l-4 border-l-brand">Note</div>',
+    '<button className="rounded-full" onClick={() => setFilter("paid")}>Paid</button>',
+    '<div className="transition-all hover:scale-105">x</div>',
+  ].join("\n") + "\n", "src/good.tsx": [
+    '<time className="text-xs text-muted-foreground">{post.date}</time>',
+    "<h2>Release notes</h2>",
+    '<span className="text-xs">{i + 1}</span>',
+    '<blockquote className="border-l-2 pl-4">Quote</blockquote>',
+    '<p>Tan Wei Ming</p><span>{String(t.m).padStart(2, "0")}</span>',
+  ].join("\n") + "\n" });
+  let r; try { r = JSON.parse(run(d, "check", "src", "--json", "--all")); } catch (e) { r = JSON.parse(e.stdout); }
+  const rules = (f) => new Set(r.hits.filter((h) => h.file === f).map((h) => h.rule));
+  for (const id of ["eyebrow", "numbered-label", "section-sign", "badge-in-header", "accent-border", "pill-filter", "transition-all", "hover-zoom"])
+    assert.ok(rules("src/bad.tsx").has(id), `slop: ${id} caught`);
+  assert.deepEqual([...rules("src/good.tsx")], [], `slop: dates, step numbers, quotes, names and clocks pass (${[...rules("src/good.tsx")]})`);
+  assert.match(run(d, "slop", "--list"), /01, 02, 03[\s\S]*Tabs/, "slop --list prints the list");
+  console.log("✓ AI-slop list: caught and not over-caught");
+}

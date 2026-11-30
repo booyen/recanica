@@ -15,7 +15,7 @@ export function CatalogGrid({ items, base }: { items: CatalogItem[]; base: strin
               <Link key={i.slug} href={`${base}/${i.slug}`} className="group flex flex-col gap-1 bg-panel p-5 transition-colors hover:bg-accent">
                 <span className="flex items-center justify-between">
                   {i.title}
-                  <ArrowRightIcon className="size-3.5 text-muted-foreground opacity-0 transition-all group-hover:translate-x-0.5 group-hover:opacity-100" />
+                  <ArrowRightIcon className="size-3.5 text-muted-foreground opacity-0 transition-[opacity,transform] group-hover:translate-x-0.5 group-hover:opacity-100" />
                 </span>
                 <span className="text-sm text-muted-foreground">{i.description}</span>
               </Link>

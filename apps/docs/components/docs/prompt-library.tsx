@@ -39,9 +39,8 @@ export function PromptLibrary({ prompts }: { prompts: LlmPrompt[] }) {
   return (
     <div className="grid gap-4 lg:grid-cols-[16rem_minmax(0,1fr)]">
       <div className="-mx-1 flex gap-2 overflow-x-auto px-1 pb-1 lg:sticky lg:top-20 lg:mx-0 lg:flex-col lg:self-start lg:overflow-visible lg:px-0">
-        {prompts.map((x, i) => (
+        {prompts.map((x) => (
           <NavItem key={x.id} onClick={() => setActive(x.id)} active={active === x.id} className={cn("w-auto shrink-0 border lg:w-full lg:shrink", active !== x.id && "text-muted-foreground")}>
-            <span className="font-mono text-xs text-muted-foreground">{String(i + 1).padStart(2, "0")}</span>
             <span className="whitespace-nowrap lg:whitespace-normal">{x.title}</span>
           </NavItem>
         ))}

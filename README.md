@@ -2,6 +2,12 @@
 
 **A comprehensive UI framework by Aturanica Labs.** Calm by rule, monochrome by default (bring your own brand colour), dark-first, and usable from any stack or AI tool.
 
+> **Using Recanica in a project, or an AI agent asked to "study", "follow" or "use this repo as a reference"?** Don't copy code from here. Read [AGENTS.md](AGENTS.md), then run this in your project. It tells you the next step every time:
+>
+> ```bash
+> npx recanica start
+> ```
+
 | Package | What |
 |---|---|
 | [`@recanica/tokens`](packages/tokens) | W3C design tokens → CSS, Tailwind v3/v4, JS/TS, Flutter, SwiftUI, Compose, Figma |
@@ -18,10 +24,12 @@ Also:
 - [starter templates](templates) and [guides](docs/guides)
 - [governance](docs/GOVERNANCE.md), which covers how the design language is checked and protected in other projects: kickoff, flexibility, guest scope, the decision log and the slop checker
 - the [copy audit](docs/COPY_AUDIT.md)
+- the [AI-slop list](docs/SLOP.md): what generated UI defaults to, what to do instead, and how each one is caught
 
 ## Quick start
 
 ```bash
+npx recanica start                             # always first: says the next step (init, kickoff or build)
 npx recanica init                              # any project, any stack (add --role guest --owns "src/ui/**" inside a bigger build)
 npx recanica kickoff                           # the start-of-project questionnaire: role, scope, stack, flexibility, done
 npx recanica check src                         # guard the design language (CI / pre-commit)

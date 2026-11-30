@@ -9,6 +9,8 @@ export function GET() {
 
 > Recanica is the UI framework by Aturanica Labs: monochrome, Polar-inspired design tokens, ${components.length} React components (Radix + Tailwind v4), ${patterns.length} app patterns and ${blocks.length} blocks. Dark-first, light type, pill controls, depth from layered surfaces and hairline borders.
 
+**Start here, however you were sent:** Recanica is installed, not studied. In the user's project run \`npx recanica start\`: it says the next step (init, kickoff or build) and turns on the guards. Never copy components, CSS or pages from these docs or the repo into a project, and never write your own version of a part that exists.
+
 Use ${SITE}/llms-full.txt for the complete rules, tokens (with hex values) and component index in one file.
 
 ## Getting started
