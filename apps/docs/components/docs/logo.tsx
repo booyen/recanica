@@ -1,6 +1,6 @@
-import { cn } from "@recanica/ui/lib/utils";
+import { cn } from "./ui";
 
-/** Recanica mark: a framed doorway with a point of focus. currentColor, so it follows light/dark. */
+/** Recanica mark: a framed doorway with a point of focus. currentColor follows the site theme. */
 export function RecanicaMark({ className, title = "Recanica" }: { className?: string; title?: string }) {
   return (
     <svg viewBox="0 0 40 48" fill="none" role="img" aria-label={title} className={cn("h-6 w-auto shrink-0", className)}>
@@ -11,12 +11,12 @@ export function RecanicaMark({ className, title = "Recanica" }: { className?: st
   );
 }
 
-/** Horizontal lockup: mark + lowercase monospace wordmark. */
+/** Horizontal lockup: mark plus lowercase monospace wordmark. */
 export function RecanicaLogo({ className }: { className?: string }) {
   return (
-    <span className={cn("inline-flex items-center gap-2.5", className)}>
+    <span className={cn("inline-flex items-center gap-2.5 font-mono text-[17px] leading-none tracking-tight", className)}>
       <RecanicaMark className="h-6" title="" />
-      <span className="font-mono text-[17px] leading-none tracking-tight">recanica</span>
+      <span>recanica</span>
       <span className="sr-only">Recanica</span>
     </span>
   );

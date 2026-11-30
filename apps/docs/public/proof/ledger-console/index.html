@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Ledger Console — reference fixture</title>
+  <link rel="stylesheet" href="theme.css">
+</head>
+<body>
+  <header>
+    <strong>Ledger Console</strong>
+    <nav aria-label="Primary">
+      <a href="#rows">Payouts</a>
+      <a href="#method">Method</a>
+    </nav>
+  </header>
+  <main id="main">
+    <section id="method" aria-labelledby="console-title">
+      <h1 id="console-title">Reconcile payouts</h1>
+      <p class="lede">Three payouts need a match before the books close.</p>
+      <a class="action" href="#rows">Review payouts</a>
+    </section>
+    <section id="rows" aria-labelledby="rows-title">
+      <h2 id="rows-title">Payouts waiting</h2>
+      <table>
+        <thead>
+          <tr><th scope="col">Merchant</th><th scope="col">Amount</th><th scope="col">State</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Kopitiam Ordering</td><td>RM 1,240.00</td><td>Unmatched</td></tr>
+          <tr><td>Mont Kiara Property</td><td>RM 880.50</td><td>Unmatched</td></tr>
+          <tr><td>E invoice Clinic</td><td>RM 390.00</td><td>Unmatched</td></tr>
+        </tbody>
+      </table>
+    </section>
+  </main>
+</body>
+</html>

@@ -1,6 +1,6 @@
 # @recanica/mcp
 
-MCP server that gives AI coding tools live access to the Recanica working method and its optional reference material.
+MCP server that gives AI coding tools the Recanica working method: rules, start and checks, kickoff questions, copy checks and setup. It serves no kit, token formats, components, patterns or recipes.
 
 ```bash
 claude mcp add recanica -- npx -y @recanica/mcp
@@ -12,15 +12,13 @@ claude mcp add recanica -- npx -y @recanica/mcp
 
 | Tool | Returns |
 |---|---|
-| `get_rules` | Full brand + UI rules with hex color table |
-| `get_tokens(format)` | json · css · tailwind-v4 · tailwind-v3 · flutter · swiftui · compose · figma · plain-css |
-| `list_components(category?)` / `get_component(name)` | 60 React components: description, import, example, source |
-| `list_patterns(kind?, category?)` / `get_pattern(name)` | 18 app patterns, 3 app blocks, 49 web sections (42 categories) with source, install command and when-to-use |
-| `get_recipe(page?)` | Section order for 20 website page types (landing, shop, product, property, careers…) |
-| `get_page_library` | 23 dashboard / customer-portal page types and what implements each |
-| `search(query)` | Keyword search across everything |
-| `get_setup(stack)` | nextjs · vite-react · tailwind-v3 · html · flutter · swiftui · compose · figma · ai |
+| `get_rules` | The working rules from `docs/ai/rules.template.md` |
+| `get_start` | First steps and a stack-neutral hint |
+| `get_checks` | What each CLI check does and how to record an accepted deviation |
+| `get_kickoff_questions` | Plain-language project brief questions with fixed options |
+| `check_copy` | Generic phrasing and placeholder text in a piece of copy |
+| `get_setup` | How to add the method without installing reference packages |
 
-Prompt: `apply-recanica` restyles the current project.
+Prompts: `apply-recanica` (brief-first rework) and `recanica-page` (page brief and rendered checks).
 
-Data is a snapshot built from the monorepo (`pnpm --filter @recanica/mcp build`); no network access needed.
+The snapshot is built from this repo with `pnpm --filter @recanica/mcp build`; no network access is needed at runtime.

@@ -11,12 +11,11 @@
   },
   "keywords": [
     "recanica",
-    "design-system",
+    "ui-method",
     "cli",
-    "tailwindcss",
-    "flutter",
-    "swiftui",
-    "jetpack-compose"
+    "design-decisions",
+    "ui-checks",
+    "ai-tools"
   ],
   "type": "module",
   "bin": {

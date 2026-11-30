@@ -64,7 +64,7 @@ export function auditPage() {
       if (hasOwnText && isBlockish && el.scrollWidth > el.clientWidth + 2 && !insideScroller(el)) {
         const clipped = cs.overflowX === "hidden" || cs.overflowX === "clip";
         if (clipped && cs.textOverflow !== "ellipsis") issues.push({ rule: "clipped-text", detail: describe(el) });
-        else if (clipped && el.closest("[data-slot=nav-item], .rc-nav-item, [role=tab], button")) issues.push({ rule: "truncated-label", detail: `${describe(el)} ends in … (${el.scrollWidth}px of text in ${el.clientWidth}px)` });
+        else if (clipped && el.closest("[data-slot=nav-item], [role=tab], button")) issues.push({ rule: "truncated-label", detail: `${describe(el)} ends in … (${el.scrollWidth}px of text in ${el.clientWidth}px)` });
         else if (!clipped) issues.push({ rule: "text-overflow", detail: `${describe(el)} (${el.scrollWidth}px in ${el.clientWidth}px)` });
       }
 
@@ -423,7 +423,7 @@ export function auditQuality() {
   // Ragged sections: a page section whose content is narrower than the page column and sits
   // against the left edge, leaving an empty strip on the right next to full-width sections.
   // A narrow block is fine when it is centred (title, content and note together) or fills the column.
-  const sections = [...main.querySelectorAll(":scope > section, :scope > [data-slot=web-section], :scope > .rc-web-section, :scope > * > section")].filter((el) => visible(el) && !skip(el));
+  const sections = [...main.querySelectorAll(":scope > section, :scope > * > section")].filter((el) => visible(el) && !skip(el));
   const contentBox = (sec) => {
     const kids = [...sec.querySelectorAll(":scope > *, :scope > * > *")].filter((k) => visible(k) && getComputedStyle(k).position !== "absolute" && getComputedStyle(k).position !== "fixed" && k.getBoundingClientRect().width > 40);
     if (!kids.length) return null;

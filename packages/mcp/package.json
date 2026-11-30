@@ -1,7 +1,7 @@
 {
   "name": "@recanica/mcp",
   "version": "0.1.0",
-  "description": "MCP server for Recanica: gives AI tools the design rules, tokens, component source, patterns and setup guides.",
+  "description": "MCP server for the Recanica working method: rules, start, checks, kickoff questions, copy checks and setup.",
   "license": "MIT",
   "author": "Aturanica Labs",
   "repository": {
@@ -12,7 +12,7 @@
   "keywords": [
     "mcp",
     "model-context-protocol",
-    "design-system",
+    "ui-method",
     "recanica",
     "claude",
     "cursor"
@@ -43,9 +43,5 @@
   },
   "publishConfig": {
     "access": "public"
-  },
-  "devDependencies": {
-    "@recanica/tokens": "workspace:*",
-    "@recanica/css": "workspace:*"
   }
 }

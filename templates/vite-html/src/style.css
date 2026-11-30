@@ -1,9 +1,0 @@
-/* The whole design system for a stack without a framework: tokens + rc-* parts in one import. */
-@import "@recanica/css";
-
-:root {
-  --font-sans: system-ui, sans-serif;
-  --font-mono: ui-monospace, monospace;
-  --rc-font-sans: var(--font-sans);
-  --rc-font-mono: var(--font-mono);
-}

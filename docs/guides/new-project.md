@@ -1,65 +1,57 @@
 # Starting a new project with Recanica
 
-The same order every time, for people and AI tools. Don't ask an AI to copy the reference kit into your project. Install the parts you choose, record your project's decisions, and let the checks hold the line.
+The same order every time, for people and AI tools. Recanica is a method: use the project's own system, record decisions, and check the result.
 
 ## 1. Create the app
 
-Use the stack's own starter (`npx create-next-app@latest`, `npm create vite@latest`, `flutter create`, …), or copy one from [templates](../../templates). Commit once so the guards have a baseline.
+Use the stack's own starter (`npx create-next-app@latest`, `npm create vite@latest`, `flutter create`, or the equivalent). Commit once so the checks have a baseline. There is no Recanica template to copy.
 
-## 2. Install Recanica
+## 2. Add the method
 
 ```bash
-npx recanica init --yes
+npx recanica start
 ```
 
-This installs the parts for the stack and writes:
+On a project that is not set up yet, `start` points to:
+
+```bash
+npx recanica init
+```
+
+`init` detects the stack and writes:
 
 | File | What it does |
 |---|---|
-| `AGENTS.md`, `CLAUDE.md` | The rules every AI tool reads, kept short |
-| `recanica.config.json` | How strict the checks are; kickoff answers; accepted exceptions |
-| `.claude/settings.json` | SessionStart hook (`recanica start`) and Stop hook (`recanica guard`): Claude can't finish a turn while the files it changed break the rules |
-| `.githooks/pre-commit` | Must-fix findings stop the commit, for any tool or person |
+| `AGENTS.md`, `CLAUDE.md` | Short working rules for every AI tool |
+| `.claude/skills/recanica-page`, `.claude/skills/recanica-kickoff` | Page and kickoff skills |
+| `recanica.config.json` | Rule levels, scope and accepted exceptions |
+| `.claude/settings.json` | SessionStart (`recanica start`) and Stop (`recanica guard`) hooks |
+| `.githooks/pre-commit` or `.husky/pre-commit` | Must-fix findings stop a commit |
 | `.github/workflows/recanica.yml` | The same checks in CI |
-| `.claude/skills/` | The kickoff and page skills |
 
-Connect the MCP server so the AI can look up rules, components and page types:
+It installs only `recanica` itself. No token package, component set, theme, CSS file or template is added. Inside a bigger build, use `npx recanica init --role guest --owns "src/ui/**"` so findings outside the UI scope stay advisory.
+
+## 3. Capture the brief
+
+Ask only what changes the next decision: purpose, readers, the main action, brand direction, stack, scope and done condition. `npx recanica kickoff` is an optional helper; it writes config, a readable record and the first decisions.
+
+## 4. Build in the project's system
+
+Before the first page, name the repeated elements and decide which become shared parts. Record that as a decision. Reuse a part; if one is missing, add one shared part and use it where it applies. Name parts after what they are. Visual values come from the project's brief and tokens, not from Recanica.
+
+## 5. Do the work page by page
+
+For each page: write the brief from `docs/pages/<route>.md`, show it, agree it, then build. Look at the rendered page at 1280px and 375px, and in a narrow container where it applies. Check against the brief before moving on.
+
+## 6. Check and record
 
 ```bash
-claude mcp add recanica -- npx -y @recanica/mcp
+npx recanica check <files>
+npx recanica audit <url>
+npx recanica slop <files>
+npx recanica decisions brief
 ```
 
-## 3. Kickoff
+Fix must-findings. Accept a should-finding only with a written reason in `recanica.config.json` "allow". Record new decisions and traps with `npx recanica decisions new`; give each a guard so it can be checked later.
 
-```bash
-npx recanica kickoff
-```
-
-The start-of-project questions: who it's for, your role (owner, or guest in someone else's build), how strict, which surfaces, what "done" means. The answers are saved in `recanica.config.json` and `docs/ui/KICKOFF.md`. No pages before this.
-
-## 4. Hand it to the AI
-
-Open the project in Claude Code (or any AI tool) and start with this:
-
-> This project uses Recanica. Run `npx recanica start` and follow what it says. Use the project's parts and decisions; reuse before adding something new, and record any new decision. For each page, write the brief first (the recanica-page skill), build it, then look at it at 375 and 1280px. Before you finish, `npx recanica check` and `npx recanica slop` must pass.
-
-You don't need to repeat it: the SessionStart hook runs `recanica start` in every new session, and the Stop hook checks every turn.
-
-## 5. While building
-
-- `npx recanica decisions brief`: the UI decisions in force. Record new ones with `npx recanica decisions new --title "…"`.
-- `npx recanica slop --list`: the AI-slop list and what to do instead ([docs/SLOP.md](../SLOP.md)).
-- `npx recanica audit http://localhost:3000`: the rendered page at 375 / 900 / 1280px (dead links, overflow, unreadable labels, unnamed controls).
-- A deliberate exception gets `recanica-ignore: <reason>` on the line, so the reason shows in review.
-
-## Staying consistent
-
-- **Every AI session** starts with `recanica start`, which also says when a newer Recanica is out.
-- **Every AI turn** ends with `recanica guard`: the changed files are checked, and when the dev server is running the changed pages are opened at 375 and 1280px too. Set `"devUrl": "http://localhost:3000"` in `recanica.config.json` if your server isn't on the usual port. Needs Playwright in the project (`npm i -D playwright && npx playwright install chromium`).
-- **Every commit and push**: the pre-commit hook and CI.
-- **New Recanica version**: `npx recanica upgrade` updates the packages and refreshes `AGENTS.md`, skills and hooks. Your own config is kept.
-- **Once a week, or in CI**: `npx recanica report --url http://localhost:3000` gives the project's status (on track, needs attention, off track) and what to fix next.
-
-## Mobile
-
-Flutter, SwiftUI and Compose get the tokens and theme today (`init` detects them). Mobile components, patterns and mobile slop checks are the next piece of work; see [docs/research/2026-11-30-ai-slop-and-mobile.md](../research/2026-11-30-ai-slop-and-mobile.md).
+See the [AI guide](ai.md) and [adopting an existing site](migrate-existing.md).

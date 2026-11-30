@@ -1,0 +1,11 @@
+{
+  "$comment": "Fixture: a dense dark console. Its own brief owns every visual value.",
+  "project": {
+    "name": "Ledger Console",
+    "brief": "Dense back-office console for finance operations. The main action is matching a payout. Dark, compact, monospace tokens; done when rows scan at narrow widths and focus is visible.",
+    "role": "owner",
+    "flexibility": "guided",
+    "stack": "html",
+    "surfaces": ["web"]
+  }
+}

@@ -1,16 +1,13 @@
 import Link from "next/link";
-import { ArrowRightIcon, CheckIcon } from "lucide-react";
+import { ArrowRightIcon } from "lucide-react";
 
-import { Badge } from "@recanica/ui/components/badge";
-import { Button } from "@recanica/ui/components/button";
-import { BarRow } from "@recanica/ui/components/stat";
-import { Surface, SurfaceGrid } from "@recanica/ui/components/surface";
-import { WebHeroTitle, WebSectionTitle } from "@recanica/ui/components/web-section";
-import { cn } from "@recanica/ui/lib/utils";
+import { Badge, HeroTitle, SectionTitle, Surface, buttonClass, cn } from "./ui";
+
+export { SectionTitle } from "./ui";
 
 /**
- * The Recanica site's own frame. It deliberately uses the full available width
- * for sections and keeps readable measures only on text blocks. See D-001.
+ * The Recanica site’s own frame. Sections span the widest container (D-001);
+ * readable measures apply to text blocks only.
  */
 export function HomeFrame({ children, className, dense = false }: { children: React.ReactNode; className?: string; dense?: boolean }) {
   return (
@@ -34,9 +31,9 @@ export function HomeHero({
   return (
     <HomeFrame className="border-b">
       <div className="space-y-6">
-        {badge && <Badge variant="outline">{badge}</Badge>}
-        <WebHeroTitle size="lg" className="text-brand">{title}</WebHeroTitle>
-        <p className="max-w-2xl text-base text-balance text-muted-foreground sm:text-lg">{description}</p>
+        {badge ? <Badge>{badge}</Badge> : null}
+        <HeroTitle>{title}</HeroTitle>
+        <p className="max-w-prose text-base text-muted-foreground sm:text-lg">{description}</p>
         <div className="flex flex-col gap-3 sm:flex-row">{actions}</div>
       </div>
     </HomeFrame>
@@ -46,64 +43,42 @@ export function HomeHero({
 export function HomeStats({ items }: { items: [string | number, string][] }) {
   return (
     <HomeFrame className="border-b" dense>
-      <SurfaceGrid as="dl" className="grid-cols-2 lg:grid-cols-4">
+      <dl className="grid grid-cols-2 border-t border-l lg:grid-cols-4">
         {items.map(([value, label]) => (
-          <div key={label} className="bg-background p-panel">
-            <dd className="text-[2rem] leading-none font-light tracking-tight sm:text-display-sm">{value}</dd>
-            <dt className="mt-2 text-sm text-muted-foreground">{label}</dt>
+          <div key={label} className="flex flex-col-reverse gap-2 border-b border-r bg-panel p-panel">
+            <dt className="text-sm text-muted-foreground">{label}</dt>
+            <dd className="text-metric font-medium tabular-nums">{value}</dd>
           </div>
         ))}
-      </SurfaceGrid>
+      </dl>
     </HomeFrame>
   );
 }
 
-function ProofTile({ className, title, body, children }: { className?: string; title: string; body: string; children?: React.ReactNode }) {
+function MethodTile({ title, body }: { title: string; body: string }) {
   return (
-    <div className={cn("flex flex-col overflow-hidden rounded-2xl border bg-card", className)}>
-      <div className="p-panel pb-0">
-        <h2 className="text-lg font-medium">{title}</h2>
-        <p className="mt-1 text-sm text-muted-foreground">{body}</p>
-      </div>
-      <div className="mt-6 flex-1 p-panel pt-0">{children}</div>
-    </div>
+    <Surface className="flex h-full flex-col gap-3">
+      <h3 className="text-lg font-medium">{title}</h3>
+      <p className="max-w-prose text-sm text-muted-foreground">{body}</p>
+    </Surface>
   );
 }
 
 export function HomeProof() {
+  const items = [
+    { title: "Write the brief", body: "Purpose, readers, one action, brand direction, stack and done condition. Only what changes the next decision." },
+    { title: "Reuse before adding", body: "Read the project’s component index. Add one shared part when none fits, then use it everywhere it applies." },
+    { title: "Check with evidence", body: "A finding carries a rule ID, a reproducible problem and one concrete fix. Advice warns; defects block." },
+    { title: "Prove the opposite", body: "A dense dark console and an airy editorial page run the same check and both pass, with their own tokens." },
+  ];
   return (
     <HomeFrame>
-      <WebSectionTitle className="max-w-2xl">Four things you will use every day</WebSectionTitle>
-      <div className="mt-12 grid gap-4 md:grid-cols-6">
-        <ProofTile className="md:col-span-4" title="Revenue at a glance" body="Revenue, refunds and payouts on one page.">
-          <Surface size="sm" tone="panel" inset="sm">
-            <p className="text-metric font-light text-brand">$48,210</p>
-            <div className="mt-2">
-              <BarRow label="Nov" value="$48k" percent={100} active />
-              <BarRow label="Oct" value="$39k" percent={81} />
-              <BarRow label="Sep" value="$34k" percent={71} />
-            </div>
-          </Surface>
-        </ProofTile>
-        <ProofTile className="md:col-span-2" title="Merchant of record" body="Tax handled in 100+ jurisdictions.">
-          <div className="flex flex-wrap gap-2">
-            {["VAT", "GST", "Sales tax", "JCT", "SST"].map((t) => <Badge key={t} variant="outline">{t}</Badge>)}
-          </div>
-        </ProofTile>
-        <ProofTile className="md:col-span-2" title="Benefits delivered automatically" body="Sent as soon as the payment clears.">
-          <ul className="space-y-2 text-sm">
-            {["License key issued", "Discord role granted", "Repo invite sent"].map((b) => (
-              <li key={b} className="flex items-center gap-2"><CheckIcon className="size-4" /> {b}</li>
-            ))}
-          </ul>
-        </ProofTile>
-        <ProofTile className="md:col-span-4" title="A short, fast checkout" body="Three fields, works on phones, matches your brand.">
-          <Surface size="sm" tone="panel" inset="sm" className="mx-auto max-w-xs space-y-3" data-preview aria-hidden>
-            <div className="flex justify-between text-sm"><span>Pro Yearly</span><span className="tabular-nums">$480</span></div>
-            <div className="h-9 rounded-lg border" />
-            <div className="flex h-9 items-center justify-center rounded-full bg-brand text-brand-foreground text-sm">Pay $480</div>
-          </Surface>
-        </ProofTile>
+      <SectionTitle>A working method, not a starter look</SectionTitle>
+      <div className="mt-12 grid gap-4 md:grid-cols-2">
+        {items.map((item) => <MethodTile key={item.title} {...item} />)}
+      </div>
+      <div className="mt-flow">
+        <Link href="/proof" className={buttonClass("outline")}>See the release proof <ArrowRightIcon className="size-4" /></Link>
       </div>
     </HomeFrame>
   );
@@ -122,13 +97,11 @@ export function HomeCta({
 }) {
   return (
     <HomeFrame dense>
-      <div className="overflow-hidden rounded-3xl border bg-card px-6 py-16 sm:px-12 sm:py-20">
-        <div className="max-w-2xl space-y-6">
-          <WebHeroTitle as="h2">{title}</WebHeroTitle>
+      <div className="overflow-hidden rounded-2xl border bg-card px-6 py-12 sm:px-12 sm:py-16">
+        <div className="max-w-prose space-y-6">
+          <HeroTitle as="h2">{title}</HeroTitle>
           <p className="text-muted-foreground sm:text-lg">{description}</p>
-          <Button size="lg" variant="brand" asChild>
-            <Link href={href}>{label} <ArrowRightIcon /></Link>
-          </Button>
+          <Link href={href} className={buttonClass("primary", "lg")}>{label} <ArrowRightIcon className="size-4" /></Link>
         </div>
       </div>
     </HomeFrame>

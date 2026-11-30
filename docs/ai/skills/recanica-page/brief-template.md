@@ -13,7 +13,7 @@ Status: draft | agreed | built | explained · Updated: YYYY-MM-DD
 
 **Main action:** … (or "none: reference page")
 
-**Page type → pattern:** … → Recanica pattern/recipe …
+**Project-owned parts:** repeated elements on this page and the parts the project already has for them; name any new shared part.
 
 **Structure**
 | # | Section | Answers | Why here |
@@ -30,4 +30,4 @@ Status: draft | agreed | built | explained · Updated: YYYY-MM-DD
 
 **Deviations (should-rules not followed):** rule · reason · or "none"
 
-**Check:** review findings … · audit … · screenshots 1280/375 looked at ✓
+**Checks:** review findings … · audit … · check … · slop … · screenshots 1280/375 looked at ✓

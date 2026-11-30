@@ -2,38 +2,32 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { cn } from "@recanica/ui/lib/utils";
+
 import { nav } from "@/lib/docs";
+import { cn } from "./ui";
 
 export function DocsNav({ onNavigate }: { onNavigate?: () => void }) {
   const pathname = usePathname();
   return (
-    <nav className="space-y-6 pb-10 text-sm">
+    <nav aria-label="Documentation" className="space-y-6 pb-10 text-sm">
       {nav.map((section) => (
         <div key={section.title} className="space-y-2">
-          {section.href ? (
-            <Link href={section.href} onClick={onNavigate} aria-current={pathname === section.href ? "page" : undefined} className={cn("block px-3 font-medium", pathname === section.href ? "text-foreground" : "text-foreground/90 hover:text-foreground")}>
-              {section.title}
-            </Link>
-          ) : (
-            <p className="px-3 font-medium">{section.title}</p>
-          )}
-          {section.groups.map((g, gi) => (
-            <div key={g.title ?? gi} className="space-y-0.5">
-              {g.title && <p className="px-3 pt-2 pb-1 text-xs text-muted-foreground/70">{g.title}</p>}
-              {g.items.map((l) => (
+          <p className="px-3 font-mono text-xs tracking-wide text-muted-foreground">{section.title}</p>
+          {section.groups.map((group, index) => (
+            <div key={group.title ?? index} className="space-y-0.5">
+              {group.title ? <p className="px-3 pt-2 pb-1 text-xs text-muted-foreground">{group.title}</p> : null}
+              {group.items.map((link) => (
                 <Link
-                  key={l.href}
-                  href={l.href}
-                  title={l.title}
-                  aria-current={pathname === l.href ? "page" : undefined}
+                  key={link.href}
+                  href={link.href}
+                  aria-current={pathname === link.href ? "page" : undefined}
                   onClick={onNavigate}
                   className={cn(
-                    "block truncate rounded-lg px-3 py-1.5 text-muted-foreground transition-colors hover:text-foreground",
-                    pathname === l.href && "bg-accent text-foreground"
+                    "block truncate rounded-lg px-3 py-1.5 text-muted-foreground transition-colors hover:bg-accent hover:text-accent-foreground",
+                    pathname === link.href && "bg-accent font-medium text-accent-foreground"
                   )}
                 >
-                  {l.title}
+                  {link.title}
                 </Link>
               ))}
             </div>

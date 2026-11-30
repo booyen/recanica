@@ -25,7 +25,7 @@ export const SLOP = [
     slop: "Legal-style section signs in headings and subtitles: §3, § 4",
     instead: "Use the heading itself. People don't navigate a product page by section number." },
   { id: "badge-in-header", group: "Headers and labels", level: "warn", check: "code",
-    re: /<(?:TableHead|th|h[1-6]|CardTitle|Heading|PageHeader|WebSectionTitle|WebHeroTitle)\b[^>]*>(?:(?!<\/).)*<Badge\b|<(?:th|h[1-6])\b[^>]*>(?:(?!<\/).)*\brc-badge\b/,
+    re: /<(?:TableHead|th|h[1-6]|CardTitle|Heading|PageHeader|SectionTitle|HeroTitle)\b[^>]*>(?:(?!<\/).)*<(?:Badge|Pill|Tag)\b/,
     slop: "Pills and labels inside headings and table headers (“New”, “Beta”, “Pro”, counts)",
     instead: "Remove it. A heading names the thing; a table header names the column. Put real status in the row it belongs to." },
   { id: "too-many-badges", group: "Headers and labels", level: "warn", check: "code", file: true,
@@ -124,7 +124,7 @@ export const SLOP = [
 export const SLOP_LINE_RULES = SLOP.filter((s) => s.re).map((s) => [s.id, s.level, s.re, s.slop, s.instead]);
 
 const PAGE_FILE = /(?:^|\/)(?:page\.(?:tsx|jsx)|\+page\.svelte|index\.(?:html|astro|vue)|[^/]+\.(?:html|astro))$|\/(?:pages|routes|views)\/[^/]+\.(?:tsx|jsx|vue|svelte|astro)$/;
-const HEADING = /<(?:h[1-3]|Heading|PageHeader|WebSectionTitle|WebHeroTitle|SectionTitle|CardTitle)\b/;
+const HEADING = /<(?:h[1-3]|Heading|PageHeader|HeroTitle|SectionTitle|CardTitle)\b/;
 const SMALL_LABEL = /\bclass(?:Name)?=["'`{][^"'`]*\b(?:text-(?:xs|2xs|\[1[0-2]px\])|eyebrow|overline|kicker)\b|\buppercase\b[^"'`]*\btracking-/;
 // Small text that carries a fact (a date, a step number) is information, not an eyebrow.
 const FACT = /<time\b|\bdate\b|\bmonth\b|\b\d{4}\b|\{\s*\w+\s*\+\s*1\s*\}/i;
@@ -149,12 +149,12 @@ export function fileSlop(rel, lines) {
     }
   });
   const count = (re) => lines.reduce((n, l) => n + (l.includes("recanica-ignore") ? 0 : (l.match(re) ?? []).length), 0);
-  const badges = count(/<Badge\b|\brc-badge\b(?!-)/g);
+  const badges = count(/<(?:Badge|Pill|Tag)\b/g);
   if (badges > 8) add("too-many-badges", 1, `${badges} badges in this file`);
   const centred = count(/\btext-center\b/g);
   if (centred > 6) add("centered-everything", 1, `${centred}× text-center`);
   if (PAGE_FILE.test(rel)) {
-    const sections = count(/<(?:h2|Section|WebSection|SectionTitle|WebSectionTitle)\b/g);
+    const sections = count(/<(?:h2|Section|SectionTitle)\b/g);
     if (sections > 7) add("crowded-page", 1, `${sections} sections on one page`);
   }
   return out;

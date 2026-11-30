@@ -4,9 +4,9 @@
  *   npx recanica review http://localhost:3000 [--paths /,/dashboard] [--crawl] [--out recanica-review.md] [--json]
  *
  * Visits each page, measures what makes it busy (competing primary actions, too many sizes/colours/borders,
- * nested cards, crowded first screen, wide tables, long unsectioned forms, long nav), matches the page to the
- * closest Recanica page type / pattern, and writes a rework plan per page: findings with the Recanica fix,
- * the pattern to rebuild it as, and a keep / change / remove table for the user to fill in BEFORE any code changes.
+ * nested cards, crowded first screen, wide tables, long unsectioned forms, long nav), suggests a plain page
+ * structure, and writes a rework plan per page: findings with a concrete fix, the structure to consider, and
+ * a keep / change / remove table for the user to fill in BEFORE any code changes.
  * Needs Playwright in the project (same as `recanica audit`).
  */
 import { writeFileSync } from "node:fs";
@@ -33,7 +33,7 @@ export const DIMENSIONS = {
   clarity: "Clarity: a title, one dominant element, the main action visible without scrolling",
   hierarchy: "Hierarchy: a clear step from title to body; one focal point",
   calm: "Calm: one primary action, few sizes/colours/borders, no nested cards, short lists",
-  consistency: "Consistency: Recanica tokens, shapes and weights; same component looks the same",
+  consistency: "Consistency: the project's own tokens and parts; the same thing looks the same",
   readability: "Readability: AA contrast, 45–90 character lines, nothing under 12px",
   layout: "Layout: few alignment edges, 4px spacing rhythm, no overlap, sensible width",
   usability: "Usability: verb labels, current nav marked, errors tied to fields, visible focus, named controls, real links",
@@ -45,8 +45,8 @@ const FIXES = {
   "page-overflow": "The page scrolls sideways: find the element wider than the screen (a table, a long word, a fixed width) and let it wrap, scroll inside its own box, or shrink.",
   "text-overflow": "Text runs out of its box: let it wrap, or give the box room; don't fix widths on text.",
   "clipped-text": "Text is cut off without an ellipsis: let it wrap, or add text-overflow: ellipsis with the full text in a title.",
-  "sideways-scroll": "A column scrolls sideways (usually a sidebar or panel with overflow-y: auto, which turns overflow-x to auto too). Use the Recanica sidebar part, or set overflow-x: hidden and let menu labels wrap. Mark a deliberate sideways strip with data-scroll=\"x\".",
-  "truncated-label": "A menu or button label is cut off with …: menu labels wrap onto the next line (the Recanica sidebar part does); a button label that doesn't fit needs fewer words.",
+  "sideways-scroll": "A column scrolls sideways (usually a sidebar or panel with overflow-y: auto, which turns overflow-x to auto too). Let the labels wrap or give the column more room. Mark a deliberate sideways strip with data-scroll=\"x\".",
+  "truncated-label": "A menu or button label is cut off with …: give the label room to wrap, or use fewer words for a button.",
   "wrapped-label": "A short label breaks onto two lines: keep labels on one line (shorter words, white-space: nowrap, or more room).",
   "overlap": "One item paints into the next: give the row room, let items wrap, or truncate the long one.",
   "table-edges": "The first and last cells sit at different distances from the table edge: use equal padding on both ends.",
@@ -68,7 +68,7 @@ export function scorePage(p, config = { rules: {}, allow: [] }) {
   for (const i of p.spec) all.push({ d: i.rule === "spec-copy" ? "readability" : "consistency", ...i });
   for (const i of p.desktop) all.push({ d: LAYOUT_RULES.has(i.rule) ? "layout" : "usability", fix: FIXES[i.rule], ...i });
   for (const i of p.mobile) if (LAYOUT_RULES.has(i.rule)) all.push({ d: "responsiveness", fix: FIXES[i.rule], ...i });
-  if (!p.focusVisible) all.push({ d: "usability", rule: "focus-visible", detail: "keyboard focus isn't visible on some controls", fix: "Every focusable element shows a focus ring (focus-visible:ring-[3px] ring-ring/50). Never remove outlines." });
+  if (!p.focusVisible) all.push({ d: "usability", rule: "focus-visible", detail: "keyboard focus isn't visible on some controls", fix: "Every focusable element shows a visible focus indicator. Never remove outlines." });
   const path = p.url ? new URL(p.url).pathname : "/";
   const { must, should, accepted } = classify(all, path, config, levelOf);
   for (const f of must) by[f.d].push({ ...f, level: "must" });
@@ -79,23 +79,23 @@ export function scorePage(p, config = { rules: {}, allow: [] }) {
   return { scores, overall, by, accepted, mustCount: must.length };
 }
 
-/** Closest Recanica page types for a page, from its path, title and what's on it. */
-export function suggestPatterns(signals, appLibrary) {
-  const words = `${signals.path} ${signals.title}`.toLowerCase().replace(/[^a-z0-9]+/g, " ").split(" ").filter((w) => w.length > 2);
-  const scored = [];
-  for (const cat of appLibrary) {
-    for (const item of cat.items) {
-      if (item.kind === "demo") continue;
-      const hay = `${cat.category} ${item.label}`.toLowerCase();
-      let score = words.filter((w) => hay.includes(w) || hay.includes(w.replace(/s$/, ""))).length * 2;
-      if (signals.tables && /table|list|detail|customers|invoices|orders/.test(hay)) score += 2;
-      if (signals.formFields > 6 && /settings|form|onboarding|create/.test(hay)) score += 2;
-      if (signals.bigNumbers >= 3 && /overview|stat|dashboard|report/.test(hay)) score += 2;
-      if (score > 0) scored.push({ score, label: `${item.label} (${cat.category})`, href: item.href, kind: item.kind });
-    }
+/** Plain page structures to consider, derived from the measured page rather than a part catalog. */
+export function suggestPatterns(signals = {}) {
+  const out = [];
+  const label = `${signals.path ?? ""} ${signals.title ?? ""}`.toLowerCase();
+  if (signals.formFields > 6 || /settings|preferences|billing|onboard/.test(label)) {
+    out.push({ label: "Form page", why: "Group fields by the reader's questions, tie errors to fields, and keep one save action visible." });
   }
-  const seen = new Set();
-  return scored.sort((a, b) => b.score - a.score).filter((s) => !seen.has(s.label) && seen.add(s.label)).slice(0, 3);
+  if (signals.tables || /list|orders|invoices|customers|report/.test(label)) {
+    out.push({ label: "Table with detail", why: "Keep the comparison on one page; move long content and secondary facts to a detail view." });
+  }
+  if (signals.bigNumbers >= 3 || /overview|dashboard|summary/.test(label)) {
+    out.push({ label: "Overview", why: "Lead with the decision the numbers support; group related metrics instead of stacking them." });
+  }
+  if (!out.length) {
+    out.push({ label: "Reading page", why: "State the purpose, answer the reader's questions in order, and keep one primary action." });
+  }
+  return out.slice(0, 3);
 }
 
 export async function runReview(args, flags, log, data) {
@@ -145,7 +145,7 @@ export async function runReview(args, flags, log, data) {
       const mobile = await page.evaluate(auditPage);
       await page.setViewportSize({ width: 1280, height: 800 });
       await page.reload({ waitUntil: "networkidle" }).catch(() => {});
-      const entry = { url, ...result, quality: quality.findings, qualityMeasures: quality.measures, spec, desktop, mobile, focusVisible, suggestions: suggestPatterns(result.signals, data.appLibrary ?? []) };
+      const entry = { url, ...result, quality: quality.findings, qualityMeasures: quality.measures, spec, desktop, mobile, focusVisible, suggestions: suggestPatterns(result.signals) };
       Object.assign(entry, scorePage(entry, config));
       pages.push(entry);
       if (flags.crawl) {
@@ -163,7 +163,6 @@ export async function runReview(args, flags, log, data) {
   pages.sort((a, b) => a.overall - b.overall);
   if (flags.json) { process.stdout.write(JSON.stringify(pages, null, 2) + "\n"); return 0; }
 
-  const site = data.site ?? "https://recanica.aturanica.com";
   const dims = Object.keys(DIMENSIONS);
   const short = { clarity: "Clar", hierarchy: "Hier", calm: "Calm", consistency: "Cons", readability: "Read", layout: "Layout", usability: "Use", responsiveness: "Resp" };
   const avg = pages.length ? Math.round(pages.reduce((n, p) => n + p.overall, 0) / pages.length) : 0;
@@ -171,9 +170,9 @@ export async function runReview(args, flags, log, data) {
     "# Recanica rework plan",
     "",
     "Adopting Recanica is a rework, not a reskin. Each page is scored on what makes a good Recanica page (below), lowest first.",
-    "For each page: answer the two questions, fill in keep / change / remove, agree it, then rebuild from the suggested pattern.",
+    "For each page: answer the two questions, fill in keep / change / remove, agree it, then rebuild from the agreed structure.",
     "Target: 85+ overall and no dimension under 70. Re-run `npx recanica review` after each page.",
-    "**must** findings are always fixed (accessibility, broken layout, tokens, honest copy). **should** findings are the strong default:",
+    "**must** findings are always fixed (accessibility, broken layout, project tokens, honest copy). **should** findings are the strong default:",
     "fix them, or keep the deviation and write the reason in recanica.config.json \"allow\", so it's a decision, not an accident.",
     "",
     `Pages: ${pages.length} · average score ${avg} · generated ${new Date().toISOString().slice(0, 10)}`,
@@ -204,8 +203,8 @@ export async function runReview(args, flags, log, data) {
       md.push("");
     }
     if (p.suggestions.length) {
-      md.push("**Rebuild it as**", "");
-      for (const s of p.suggestions) md.push(`- ${s.label}: ${s.href.startsWith("http") ? s.href : site + s.href}`);
+      md.push("**Structure to consider**", "");
+      for (const s of p.suggestions) md.push(`- **${s.label}:** ${s.why}`);
       md.push("");
     }
     md.push("| Element | Keep / change / remove | Note |", "|---|---|---|", "| | | |", "");
@@ -217,6 +216,6 @@ export async function runReview(args, flags, log, data) {
     log(`${p.overall >= 85 ? "✓" : "✗"} ${String(p.overall).padStart(3)}  ${new URL(p.url).pathname}  ${weak.join(", ")}`);
   }
   log(`\nrecanica review: ${pages.length} pages · average ${avg}/100 · plan written to ${out}`);
-  log("Next: fill in keep / change / remove per page, agree it, then rebuild from the suggested patterns.");
+  log("Next: fill in keep / change / remove per page, agree it, then rebuild from the agreed structures.");
   return 0;
 }

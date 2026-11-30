@@ -1,8 +1,7 @@
-<!-- Source of the Recanica working rules used by the docs (/docs/ai, llms.txt), the MCP server and the CLI.
-     {{COLOR_TABLE}} is replaced with the reference token table generated from packages/tokens. -->
+<!-- Source of the Recanica working rules used by the docs (/docs/ai, llms.txt), the MCP server and the CLI. -->
 # Recanica — working rules
 
-Recanica is a way of doing UI work, not a look. It supplies a method, checks and optional reference material. The project owns its brand, stack, components, layout and visual language. Two visually opposite projects can both satisfy Recanica.
+Recanica is a way of doing UI work, not a look. It supplies a method and checks. The project owns its brand, stack, components, layout and visual language. Two visually opposite projects can both satisfy Recanica. The old UI kit is archived outside this product and is not part of the method.
 
 Recanica does not ship a required font, palette, radius, spacing scale, button shape, page anatomy, hero, section library or component set. Any stack and any platform are valid.
 
@@ -13,7 +12,6 @@ Decide in this order:
 1. **User intent and the project brief.** Explicit intent wins.
 2. **Project tokens, components and decision log.** They are the source of truth inside that project.
 3. **Reproducible evidence.** A check only blocks when it can show a concrete problem and a concrete fix.
-4. **Optional Recanica reference material.** Useful when chosen; never mandatory.
 
 Modes: `open`, `guided` (default), `strict`. Advisory findings can be overridden by explicit intent. Blocking findings need a recorded reason when suppressed. Never silently choose between conflicting instructions: ask.
 
@@ -31,16 +29,12 @@ Keep it in a project-owned file. If it is missing, ask only the questions that w
 
 ## Tokens
 
-Use the project's semantic tokens. If none exist, define them from the project's brand and content; do not borrow Recanica's defaults as a identity.
+Use the project's semantic tokens. If none exist, define them from the project's brand and content; Recanica ships no default palette or token set to borrow.
 
-- Do not redefine a semantic name (`--background`, `--muted`, `--border`, `--ring`, `--card`) with a different meaning.
+- Do not give a semantic name (`--background`, `--muted`, `--border`, `--ring`, `--card`) a different meaning.
 - Do not define a variable from itself (`--ring: var(--ring)` is invalid and silently disables what uses it).
 - Prefer tokens over literal values. A literal is acceptable when evidence shows no token fits; then add the token instead of repeating the literal.
 - Check contrast, focus visibility and readable sizes in both themes the project supports.
-
-{{COLOR_TABLE}}
-
-The table above is a reference set of defaults. It is not a required palette. A project overrides it wholesale or ignores it.
 
 ## Visual decisions
 
@@ -73,8 +67,7 @@ Grounding: proximity and similarity (gestalt perception), target size and distan
 - Name a part after what it is, never where it happens to be used.
 - Containers own spacing and width; blocks do not set their own block margins to space a page.
 - Prefer one source for a repeated decision (a part, token or rule) over scattered overrides.
-- The optional Recanica UI kit is reference material. A project may use it, adapt it, or ignore it.
-- When a project uses the kit, change the shared part rather than overriding it on every page.
+- Do not import a Recanica component kit. The historical kit lives in `booyen/recanica-kit`; it is not part of this method.
 
 ## Responsive behaviour and content
 

@@ -8,8 +8,6 @@
  *   npx recanica kickoff [--questions [--json]] [--answers a.json] [--yes]
  *   npx recanica decisions [brief|lint|list|new] [--trap] [--title "…"]
  *   npx recanica slop [paths…] | --text "…" | -
- *   npx recanica add <pattern-or-block>
- *   npx recanica tokens <format> [--out <file>]
  *   npx recanica check [paths…] [--all] [--json] [--warn]
  *   npx recanica review <url> [--crawl] [--out recanica-review.md]
  *   npx recanica audit <url> [--paths /,/pricing] [--widths 375,900,1280] [--crawl] [--json]
@@ -35,7 +33,7 @@ import { runGuard } from "./guard.js";
 import { runReport } from "./report.js";
 
 const require = createRequire(import.meta.url);
-// The rules/tokens data ships with @recanica/mcp. Run from a clone of this repo (e.g. a git
+// The rules/skills data ships with @recanica/mcp. Run from a clone of this repo (e.g. a git
 // submodule), it isn't built yet: build it once from the repo's own files (plain Node).
 const loadData = () => {
   try {
@@ -88,9 +86,9 @@ function detectStack() {
     const tw = deps.tailwindcss ? parseInt(String(deps.tailwindcss).replace(/[^\d]/, "")) : 0;
     if (tw && tw < 4) return "tailwind-v3";
     if (deps.next) return "nextjs";
-    // React on anything else (Vite, React Router, Remix, Gatsby, Expo web): the React components work on React 19 + Tailwind v4.
+    // React on anything else (Vite, React Router, Remix, Gatsby, Expo web).
     if (deps.react) return "vite-react";
-    // Non-React web frameworks: the framework-free rc-* parts are the contract (docs/STACKS.md).
+    // Other web frameworks get stack-neutral hints; all visual values stay project-owned.
     if (deps.astro) return "astro";
     if (deps.vue || deps.nuxt) return "vue";
     if (deps.svelte || deps["@sveltejs/kit"]) return "svelte";
@@ -108,17 +106,6 @@ function write(rel, content, { onlyIfMissing = false } = {}) {
   changes.push(`${existsSync(p) ? "update" : "create"} ${rel}`);
   if (!dry) { mkdirSync(dirname(p), { recursive: true }); writeFileSync(p, content); }
 }
-function findFirst(cands) { return cands.find((f) => existsSync(join(cwd, f))); }
-function patchCss(rel, lines) {
-  const p = join(cwd, rel);
-  let css = readFileSync(p, "utf8");
-  const missing = lines.filter((l) => !css.includes(l));
-  if (!missing.length) { log(c.dim(`  ${rel} already wired`)); return; }
-  const anchor = css.match(/@import\s+["']tailwindcss["'];?\n?/);
-  css = anchor ? css.replace(anchor[0], anchor[0] + missing.join("\n") + "\n") : missing.join("\n") + "\n" + css;
-  changes.push(`update ${rel}`);
-  if (!dry) writeFileSync(p, css);
-}
 function install(pm, pkgs, dev = false) {
   if (flags["skip-install"]) { changes.push(`(skipped) install ${pkgs.join(" ")}`); return; }
   const verb = pm === "npm" ? "install" : "add";
@@ -131,27 +118,18 @@ function install(pm, pkgs, dev = false) {
 
 /* ---------- AGENTS.md ---------- */
 const USAGE = {
-  nextjs: "Use @recanica/ui components only if the project chose that kit; otherwise style with the project's own tokens and classes.",
-  "vite-react": "Use @recanica/ui components only if the project chose that kit; otherwise style with the project's own tokens and classes.",
-  "tailwind-v3": "The @recanica/tokens preset is optional reference. Use the project's Tailwind theme and tokens as the source of truth.",
-  html: "The @recanica/css rc-* classes are optional reference. Use the project's own classes when it has a system.",
-  vue: "The rc-* classes are optional reference. Wrap a chosen part in a .vue component only to add behaviour; change the shared part, not one page.",
-  svelte: "The rc-* classes are optional reference. Wrap a chosen part in a .svelte component only to add behaviour; change the shared part, not one page.",
-  astro: "The rc-* classes are optional reference. React islands may use @recanica/ui when the project chose it.",
-  angular: "The rc-* classes are optional reference. Wrap a chosen part in a component only to add behaviour; change the shared part, not one page.",
-  flutter: "Generated tokens are a reference base. Override RecanicaColors / RecanicaSpacing / RecanicaRadius / RecanicaText with the project's values.",
-  swiftui: "Generated tokens are a reference base. Override Recanica.Colors / Spacing / Radius / Typography with the project's values.",
-  compose: "Generated tokens are a reference base. Override the color scheme and sizes with the project's values.",
+  nextjs: "Build with the project's own tokens, components and classes.",
+  "vite-react": "Build with the project's own tokens, components and classes.",
+  "tailwind-v3": "Use the project's Tailwind theme and tokens as the source of truth.",
+  html: "Use the project's own classes and token values.",
+  vue: "Use the project's own components and token values.",
+  svelte: "Use the project's own components and token values.",
+  astro: "Use the project's own components and token values.",
+  angular: "Use the project's own components and token values.",
+  flutter: "Use the project's own Flutter theme and token values.",
+  swiftui: "Use the project's own SwiftUI theme and token values.",
+  compose: "Use the project's own Compose theme and token values.",
 };
-const REACT_STACKS = new Set(["nextjs", "vite-react"]);
-const NATIVE_STACKS = new Set(["flutter", "swiftui", "compose"]);
-function partsLine(stack) {
-  // Name optional reference parts the way this stack writes them: React components, or their rc-* twins elsewhere.
-  const want = ["Page", "PageHeader", "Section", "Heading", "Stack", "Surface", "SurfaceGrid", "ReferenceTable", "WebSection", "WebSectionTitle", "WebHeroTitle"];
-  const parts = (data.parts ?? []).filter((p) => want.includes(p.react));
-  if (REACT_STACKS.has(stack)) return parts.map((p) => `\`${p.react}\``).join(", ") + " from `@recanica/ui`";
-  return parts.map((p) => `\`${p.css}\``).join(", ") + " from `@recanica/css`";
-}
 function agentsMd(stack, role = "owner") {
   // Short on purpose: this file is read on every request. Full rules load on demand (npx recanica rules / MCP get_rules);
   // the build enforces the rest (npx recanica check), so nothing here relies on being remembered.
@@ -168,12 +146,12 @@ This project uses **Recanica** as a working method (stack: ${stack}). ${USAGE[st
 ${guest}
 **Start here:** \`npx recanica start\`. It reads the project and says what to do next.
 
-**Authority:** the project's brief, tokens, components and decision log win. Recanica supplies checks and optional reference material, not a house style. Do not copy components, CSS or pages from the Recanica repo as a default.
+**Authority:** the project's brief, tokens, components and decision log win. Recanica supplies checks, not a house style. Do not copy components, CSS or pages from this repo; the old kit is archived outside the product.
 
 **Build in the project's system:**
 - Reuse an existing part. If one is missing, add one shared part in the project's system, then use it where it applies.
 - Use the project's tokens and scales. Literal values are fine when recorded; do not create a second hidden system.
-${NATIVE_STACKS.has(stack) ? "- Override the generated token values with the project's brand values before shipping." : `- **Optional reference parts:** ${partsLine(stack)}.`}
+- Recanica ships no required palette, font, radius, spacing scale or component set.
 - Arrange by meaning: one title, one primary action, related facts grouped, details revealed progressively.
 - Check readable text, visible focus, real links, overflow, and small/large containers.
 - Use plain copy: name what happens, with real numbers.
@@ -297,9 +275,9 @@ function upgrade() {
   const pkg = readJson(pkgPath);
   const before = projectVersion();
   if (pkg) {
-    const deps = Object.keys(pkg.dependencies ?? {}).filter((n) => /^(@recanica\/|recanica$)/.test(n));
-    const dev = Object.keys(pkg.devDependencies ?? {}).filter((n) => /^(@recanica\/|recanica$)/.test(n));
-    if (!dev.includes("recanica") && !deps.includes("recanica")) dev.push("recanica");
+    const deps = pkg.dependencies?.recanica ? ["recanica"] : [];
+    const dev = pkg.devDependencies?.recanica ? ["recanica"] : [];
+    if (!dev.length && !deps.length) dev.push("recanica");
     if (deps.length) install(pm, deps.map((n) => `${n}@latest`));
     install(pm, dev.map((n) => `${n}@latest`), true);
   }
@@ -312,8 +290,8 @@ function upgrade() {
 
 /* ---------- start: the one place every project and agent begins ---------- */
 const START_RULES = `Rules that matter most (full set: npx recanica rules):
-- The project brief, tokens, components and decision log win. Recanica supplies checks and optional reference material, not a house style.
-- Reuse a project part; if one is missing, add one shared part and use it where it applies. Don't copy code out of the Recanica repo as a default.
+- The project brief, tokens, components and decision log win. Recanica supplies checks, not a house style; the old kit is archived outside the product.
+- Reuse a project part; if one is missing, add one shared part in the project's system and use it where it applies. Don't copy code out of the Recanica repo as a default.
 - Arrange by meaning: one title, one primary action, related facts grouped, details revealed progressively. Use contrast and scale to show role, not to decorate.
 - Use the project's tokens and scales. Literal values are fine when recorded; check readable text, visible focus, real links and overflow at small and large widths.
 - Plain, specific copy. Check generic phrasing with npx recanica slop --text "…" when useful.
@@ -328,7 +306,7 @@ function start() {
   if (!cfg.exists) {
     out.push("", "Recanica is not set up in this project yet. Step 1, before any UI work:",
       "  npx recanica init            (inside a bigger build: --role guest --owns \"src/ui/**\")",
-      "That installs the parts, writes AGENTS.md and turns on the guards. Then run npx recanica start again.");
+      "That installs the CLI and guards, writes AGENTS.md and skills, and turns on the checks. Then run npx recanica start again.");
   } else if (!cfg.project) {
     out.push("", "Step 2: no project brief is recorded. Capture only what changes the next decision:",
       "  purpose and readers · main action · brand direction · stack · scope · done condition",
@@ -344,63 +322,37 @@ function start() {
 }
 
 /* ---------- stacks ---------- */
-const CSS_CANDIDATES = ["app/globals.css", "src/app/globals.css", "src/styles/globals.css", "styles/globals.css", "src/index.css", "src/main.css", "src/styles.css", "app/app.css"];
 const STACKS = {
-  async nextjs(pm) {
-    install(pm, ["@recanica/ui", "@recanica/tokens", "next-themes"]);
-    const css = findFirst(CSS_CANDIDATES);
-    if (css) patchCss(css, ['@import "@recanica/tokens/theme.css";', '@source "../node_modules/@recanica/ui";']);
-    else log(c.warn("  No global CSS found. Add the imports from the Next.js guide manually."));
-    return ["Load the project's chosen font with next/font and set --font-sans / --font-mono.", "Choose the project's default theme explicitly; don't start dark-first by default."];
+  async nextjs() {
+    return ["Load the project's chosen font with next/font and set the project's font tokens.", "Choose the project's default theme explicitly; don't start dark-first by default.", "Define the project's tokens and components in its own system."];
   },
-  async "vite-react"(pm) {
-    install(pm, ["@recanica/ui", "@recanica/tokens"]);
-    const css = findFirst(CSS_CANDIDATES);
-    if (css) patchCss(css, ['@import "@recanica/tokens/theme.css";', '@source "../node_modules/@recanica/ui";']);
-    return ['Make sure Tailwind v4 is set up (@tailwindcss/vite) and @import "tailwindcss" comes first.', "Load the project's font and set --font-sans; choose the theme explicitly."];
+  async "vite-react"() {
+    return ['Make sure Tailwind v4 is set up (@tailwindcss/vite) and @import "tailwindcss" comes first.', "Load the project's font and define its tokens in the project's own system."];
   },
-  async "tailwind-v3"(pm) {
-    install(pm, ["@recanica/tokens"]);
-    const css = findFirst([...CSS_CANDIDATES, "resources/css/app.css", "assets/css/main.css"]);
-    if (css) {
-      const p = join(cwd, css);
-      const cur = readFileSync(p, "utf8");
-      if (!cur.includes("@recanica/tokens/variables.css")) { changes.push(`update ${css}`); if (!dry) writeFileSync(p, '@import "@recanica/tokens/variables.css";\n' + cur); }
-    }
-    return ['Add to tailwind.config: presets: [require("@recanica/tokens/tailwind-preset")]'];
+  async "tailwind-v3"() {
+    return ["Use the project's Tailwind theme and tokens as the source of truth.", "Do not add a Recanica preset; Recanica ships no token values."];
   },
-  // Non-React web frameworks: the rc-* classes are the contract; the framework only adds behaviour.
-  async vue(pm) { return webCss(pm, ["src/assets/main.css", "src/style.css", "assets/css/main.css", "src/styles.css"], "In main.ts: import \"./assets/main.css\" (Nuxt: add it to css in nuxt.config)."); },
-  async svelte(pm) { return webCss(pm, ["src/app.css", "src/styles.css"], "Import src/app.css in your root +layout.svelte."); },
-  async astro(pm) { return webCss(pm, ["src/styles/global.css", "src/styles.css"], "Import src/styles/global.css in your base layout."); },
-  async angular(pm) { return webCss(pm, ["src/styles.css", "src/styles.scss"], "src/styles.css is already global in angular.json."); },
+  // Non-React web frameworks: the framework only adds behaviour; values stay project-owned.
+  async vue() { return webCss("In main.ts: import \"./assets/main.css\" (Nuxt: add it to css in nuxt.config)."); },
+  async svelte() { return webCss("Import src/app.css in your root +layout.svelte."); },
+  async astro() { return webCss("Import src/styles/global.css in your base layout."); },
+  async angular() { return webCss("src/styles.css is already global in angular.json."); },
   async html() {
-    write("recanica/recanica.css", data.tokens["plain-css"] ?? "");
-    return ['Link it if chosen: <link rel="stylesheet" href="/recanica/recanica.css" />', "Load the project's font and set --font-sans; choose the theme explicitly."];
+    return ["Define the project's token values in its own CSS.", "Load the project's font and choose its theme explicitly."];
   },
   async flutter() {
-    write("lib/theme/recanica_tokens.dart", data.tokens.flutter);
-    return ["Use recanicaTheme as a reference base; override its values with the project's tokens.", "Add the project's font files to pubspec.yaml."];
+    return ["Define the project's theme values in its own Flutter code.", "Add the project's font files to pubspec.yaml."];
   },
   async swiftui() {
-    write("Recanica/RecanicaTokens.swift", data.tokens.swiftui);
-    return ["Add Recanica/RecanicaTokens.swift to your Xcode target as a reference base, then override the values.", "Add the project's fonts under UIAppFonts in Info.plist."];
+    return ["Define the project's theme values in its own SwiftUI code.", "Add the project's fonts under UIAppFonts in Info.plist."];
   },
   async compose() {
-    write("app/src/main/java/com/aturanica/recanica/RecanicaTokens.kt", data.tokens.compose);
-    return ["Wrap your app: MaterialTheme(colorScheme = recanicaColorScheme(isSystemInDarkTheme())) { … }"];
+    return ["Define the project's color scheme and sizes in its own Compose theme.", "Add the project's fonts to the app's resources."];
   },
 };
 
-async function webCss(pm, candidates, hint) {
-  install(pm, ["@recanica/css", "@recanica/tokens"]);
-  const css = findFirst(candidates);
-  const line = '@import "@recanica/css";';
-  if (css) {
-    const p = join(cwd, css), cur = readFileSync(p, "utf8");
-    if (!cur.includes(line)) { changes.push(`update ${css}`); if (!dry) writeFileSync(p, line + "\n" + cur); }
-  } else write(candidates[0], line + "\n");
-  return [hint, "Load the project's font and set --font-sans; choose the theme explicitly.", "Interactive parts (dialog, menu, tabs) use native HTML first (<dialog>, <details>, popover); see docs/STACKS.md."];
+async function webCss(hint) {
+  return [hint, "Define the project's token values in its own CSS.", "Interactive parts (dialog, menu, tabs) use native HTML first (<dialog>, <details>, popover)."];
 }
 
 /* ---------- commands ---------- */
@@ -429,7 +381,7 @@ async function init() {
   log(c.bold("\nNext steps"));
   for (const n of next) log(`  → ${n}`);
   log(`  → AI tools: ${c.dim("claude mcp add recanica -- npx -y @recanica/mcp")}`);
-  log(`  → Guide: ${data.site}/docs/installation`);
+  log(`  → Guide: ${data.site}/method`);
   log(`  → ${c.bold("Kickoff:")} npx recanica kickoff ${c.dim("(the start-of-project questionnaire: role, flexibility, scope, stack, done)")}\n`);
   if (!flags.yes && !dry && process.stdin.isTTY) {
     const rl = createInterface({ input: process.stdin, output: process.stdout });
@@ -478,28 +430,6 @@ Format and guard syntax: packages/cli/src/decisions.js (top comment) or docs/GOV
   return 0;
 }
 
-function add() {
-  const name = flags._[0];
-  const p = data.patterns.find((x) => x.slug === name);
-  if (!p) {
-    console.error(name ? `No pattern or block "${name}".` : "Usage: recanica add <name>");
-    log("Available:\n" + data.patterns.map((x) => `  ${x.slug.padEnd(20)} ${c.dim(x.kind)}  ${x.description}`).join("\n"));
-    process.exit(name ? 1 : 0);
-  }
-  const url = `${data.site}/r/${p.slug}.json`;
-  log(`Adding ${p.title} from ${url}`);
-  if (dry) return;
-  spawnSync("npx", ["shadcn@latest", "add", url], { cwd, stdio: "inherit", shell: process.platform === "win32" });
-}
-
-function tokens() {
-  const format = flags._[0];
-  const v = data.tokens[format];
-  if (!v) { console.error(`Formats: ${Object.keys(data.tokens).join(", ")}`); process.exit(1); }
-  const out = typeof v === "string" ? v : JSON.stringify(v, null, 2);
-  if (flags.out) { write(flags.out, out); log(`Wrote ${flags.out}`); } else process.stdout.write(out + "\n");
-}
-
 const help = `recanica v${VERSION} · project-owned UI working method
 
 Usage
@@ -508,9 +438,7 @@ Usage
   npx recanica upgrade                     update the Recanica packages and refresh AGENTS.md, skills and hooks
   npx recanica report [--url <dev url>]    how closely this project follows Recanica: score, must-fix, slop, pages
   npx recanica init [--stack <s>] [--role guest --owns "src/ui/**"] [--yes] [--dry-run] [--skip-install] [--pm <pm>]
-      stacks: ${Object.keys(STACKS).join(", ")} (auto-detected)
-  npx recanica add <pattern-or-block>      copy a pattern/block into your app (shadcn registry)
-  npx recanica tokens <format> [--out f]   ${Object.keys(data.tokens).join(" | ")}
+      stacks: ${Object.keys(STACKS).join(", ")} (auto-detected); installs only the CLI and guards
   npx recanica check [paths] [--all]       objective blockers plus advisory project-relative checks
   npx recanica review <url> [--crawl]      existing project: measure what makes each page busy and write a
                                            rework plan (recanica-review.md): fixes, patterns, keep/change/remove
@@ -530,8 +458,6 @@ switch (cmd) {
     knownRules: new Set([...CHECK_RULES.map((r) => r[0]), "repeated-classes", "brief", ...RULE_LEVELS.must, ...RULE_LEVELS.should]) }); break;
   case "guard": process.exitCode = await runGuard(cwd, flags, log); break;
   case "init": await init(); break;
-  case "add": add(); break;
-  case "tokens": tokens(); break;
   case "check": process.exitCode = runCheck(cwd, flags._, flags, log); break;
   case "audit": process.exitCode = await runAudit(flags._, flags, log); break;
   case "review": process.exitCode = await runReview(flags._, flags, log, data); break;

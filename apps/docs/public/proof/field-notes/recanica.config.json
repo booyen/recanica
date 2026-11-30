@@ -1,0 +1,11 @@
+{
+  "$comment": "Fixture: an airy editorial page. Its own brief owns every visual value.",
+  "project": {
+    "name": "Field Notes",
+    "brief": "Quiet editorial notes for a kopitiam research project. The main action is reading one entry. Warm paper, serif text, wide margins; done when a long entry stays readable on a phone.",
+    "role": "owner",
+    "flexibility": "open",
+    "stack": "html",
+    "surfaces": ["web"]
+  }
+}

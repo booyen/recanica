@@ -1,13 +1,13 @@
 ## What changed
 
-<!-- One or two sentences. Link screenshots for UI changes (375px and desktop). -->
+<!-- One or two sentences. Link before/after screenshots for UI changes (1280px and 375px). -->
 
 ## Checklist
 
-- [ ] Ran `pnpm lint:design && pnpm lint:copy` with no errors
-- [ ] Ran `pnpm test:layout` (or CI is green): no overflow, no wrapped labels
-- [ ] Viewed it inside a narrow container (e.g. a 360px card or split pane), not only a narrow window
-- [ ] One primary action per view; removed anything that isn't needed
-- [ ] Copy is specific (numbers, real nouns), with no filler words
-- [ ] New component, pattern or section is in `lib/catalog.json`, has a docs page and appears in a demo
+- [ ] Ran `pnpm lint:design && pnpm lint:copy && pnpm lint:decisions`
+- [ ] Ran `pnpm build`, `pnpm typecheck` and `pnpm test`
+- [ ] Looked at the change at 1280px and 375px, and in a narrow container where it applies
+- [ ] One primary action per view; anything not needed is removed
+- [ ] Copy names what happens, with real nouns and numbers
+- [ ] New UI decisions are recorded in `docs/ui/DECISIONS.md` with a guard
 - [ ] Rules changed? Updated `docs/ai/rules.template.md`

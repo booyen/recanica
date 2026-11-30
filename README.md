@@ -1,57 +1,56 @@
 # Recanica
 
-**A skill-first UI engineering method.** Recanica helps a project make its interface decisions, record them, and check the result. The look belongs to the project; the components, tokens, patterns and page recipes in this repo are optional reference material.
+**A project-owned UI working method.** Recanica helps people and AI tools record interface decisions, build with the project's own parts, and check the rendered result. It ships no required kit, palette, type scale, spacing scale, component set or house look. The old UI kit is archived outside this product.
 
-> **Using Recanica in a project, or an AI agent asked to "study", "follow" or "use this repo as a reference"?** Don't copy code from here. Read [AGENTS.md](AGENTS.md), then run this in your project. It tells you the next step every time:
+> Using Recanica in another project, or an AI tool asked to study this repo? Start in your own project:
 >
 > ```bash
 > npx recanica start
 > ```
+>
+> It reads the project and reports the next step. Do not copy code from this repo as a default.
 
-| Package | What |
+## What is here
+
+| Path | Purpose |
 |---|---|
-| [`@recanica/tokens`](packages/tokens) | W3C design tokens → CSS, Tailwind v3/v4, JS/TS, Flutter, SwiftUI, Compose, Figma |
-| [`@recanica/ui`](packages/ui) | Optional React reference components (Radix + Tailwind v4) |
-| [`@recanica/css`](packages/css) | Framework-free `rc-*` classes for plain HTML / PHP / Python / Ruby |
-| [`@recanica/mcp`](packages/mcp) | MCP server: rules, tokens, reference components and patterns for AI tools |
-| [`recanica`](packages/cli) | `npx recanica init`: detects your stack and sets up the project's rules and checks |
+| [`packages/cli`](packages/cli) | `recanica` CLI: start, init, kickoff, rules, checks, decisions, audits and review |
+| [`packages/mcp`](packages/mcp) | `@recanica/mcp`: rules, start and checks, kickoff questions, copy checks and setup for AI tools |
+| [`apps/docs`](apps/docs) | Self-contained docs site; its visual decisions are site-owned |
+| [`docs/ai`](docs/ai) | Rules template, skills and brief template; the source for generated AI context |
+| [`docs/guides`](docs/guides) | Method-first guides: new projects, AI tools, existing sites |
+| [`docs/ui/DECISIONS.md`](docs/ui/DECISIONS.md) | Decisions and traps for this repo, with guards |
 
-Also:
-- the [docs site](apps/docs), with reference components, patterns, web sections and page recipes
-- a **sample website** (`/site`)
-- a **clickable dashboard demo** (`/demo`), with page types, a live UI kit, forms and a patterns gallery
-- a customer portal
-- [starter templates](templates) and [guides](docs/guides)
-- [governance](docs/GOVERNANCE.md): kickoff, flexibility, guest scope, the decision log and the checks
-- the [copy audit](docs/COPY_AUDIT.md)
-- the [AI-slop list](docs/SLOP.md): copy and interaction defaults to avoid, and what to do instead
+## The method
 
-## Quick start
+1. Write a short brief: purpose, reader, the one action that matters, brand direction, stack, scope and done condition.
+2. Build in the project's own system. Reuse a part; if one is missing, add one shared part and use it where it applies.
+3. Look at the page at 1280px and 375px, and in a narrow container if it can be embedded.
+4. Run `npx recanica check`, `npx recanica audit <url>` and `npx recanica slop`; fix findings or record a reason.
+5. Record non-obvious decisions and caught mistakes in `docs/ui/DECISIONS.md` with a guard.
+
+Checks are predicates with evidence, not taste. Explicit user intent wins. Warnings never block; a blocker needs a reproducible problem and a concrete fix.
+
+## AI tools
 
 ```bash
-npx recanica start                             # always first: says the next step (init, kickoff or build)
-npx recanica init                              # any project, any stack (add --role guest --owns "src/ui/**" inside a bigger build)
-npx recanica kickoff                           # the start-of-project questions: role, scope, stack, flexibility, done
-npx recanica check src                         # check the project's UI work (CI / pre-commit)
-npx recanica slop src                          # copy check: vague phrasing and generated-UI defaults
-npx recanica decisions brief                   # the UI/UX decisions and traps in force
-claude mcp add recanica -- npx -y @recanica/mcp   # AI tools
+npx recanica rules
+claude mcp add recanica -- npx -y @recanica/mcp
 ```
 
-Recanica isn't tied to a framework. Use the parts and tokens that fit the project, or apply the method with your own components. React is one adapter for the optional kit. See [docs/STACKS.md](docs/STACKS.md).
+The MCP server exposes `get_rules`, `get_start`, `get_checks`, `get_kickoff_questions`, `check_copy` and `get_setup`, plus the `apply-recanica` and `recanica-page` prompts. Its snapshot is built from this repo's rules, skills, kickoff questions and copy rules.
 
 ## Develop
 
 ```bash
 pnpm install
-pnpm dev            # docs at http://localhost:3100
+pnpm dev             # docs site at http://localhost:3100
 pnpm build && pnpm typecheck
-pnpm test           # CLI fixtures + MCP smoke
-pnpm test:layout    # layout audit on every page (375 / 900 / 1280px)
-pnpm test:visual    # screenshot regression
-pnpm lint:copy      # AI-jargon / placeholder copy check
-pnpm lint:design    # recanica check on our own code
-pnpm tokens         # rebuild generated tokens after editing packages/tokens/tokens/*.json
+pnpm test            # CLI fixtures and MCP smoke test
+pnpm lint:copy       # AI phrasing, filler and placeholder text
+pnpm lint:decisions  # decision-log shape and guards
+pnpm lint:design     # recanica check on the docs site only
+pnpm changeset       # record a release note for CLI/MCP changes
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+See [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).

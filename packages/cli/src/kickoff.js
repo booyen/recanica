@@ -126,7 +126,7 @@ export const QUESTIONS = [
       { value: "later", label: "Later" },
       { value: "", label: "Yes (name them, with a few words on why)", free: true },
     ], default: "later" },
-  { id: "scale", group: "When it's done", q: "Roughly how big will it be?", why: "A small project can rely on checking each page; a big one needs templates.", type: "text",
+  { id: "scale", group: "When it's done", q: "Roughly how big will it be?", why: "A small project can rely on checking each page; a big one needs shared parts and a brief for each page.", type: "text",
     options: [
       { value: "small: up to 10 pages or screens", label: "Small: up to 10 pages or screens" },
       { value: "medium: 10 to 50 pages or screens", label: "Medium: 10 to 50" },
@@ -144,8 +144,12 @@ const optLabel = (o) => (typeof o === "string" ? o : o.label);
 const optValue = (o) => (typeof o === "string" ? o : o.value);
 
 const SURFACE_CHECKS = {
-  app: "page anatomy + recanica-page briefs", site: "web recipes + WebSection parts", docs: "reading column + reference tables",
-  email: "table-based HTML (inline hex is an accepted deviation)", mobile: "tokens for Flutter / SwiftUI / Compose", "marketing assets": "open zone + slop check on every headline",
+  app: "recanica-page briefs and checks on the app's pages",
+  site: "a brief and rendered checks for each route",
+  docs: "a clear reading order and links that work",
+  email: "table-based HTML (inline hex is an accepted deviation)",
+  mobile: "theme and typography from the project's own system",
+  "marketing assets": "open zone + slop check on every headline",
 };
 
 export function questionsFor(answers = {}) { return QUESTIONS.filter((q) => !q.when || q.when(answers)); }
@@ -224,7 +228,7 @@ Recorded ${date} by \`recanica kickoff\`. Re-run it when one of these answers ch
 **Purpose and reader:** ${a.purpose || "_to fill in_"}
 
 **Surfaces:** ${list(a.surfaces)}
-${(a.surfaces ?? []).map((s) => `- ${s}: ${SURFACE_CHECKS[s] ?? "agree its patterns before the first page"}`).join("\n")}
+${(a.surfaces ?? []).map((s) => `- ${s}: ${SURFACE_CHECKS[s] ?? "agree its structure before the first page"}`).join("\n")}
 
 **Locale:** ${a.locale}
 
@@ -238,12 +242,12 @@ ${a.role === "guest"
     : `**Owner** (${{ solo: "just you, with AI helping", small: "you and a few others", team: "a bigger team" }[a.team] ?? "you"}). The checks apply to the whole project.`}
 
 ## Stack
-**${a.stack}.** ${a.stack === "unknown" ? "Start CSS-first: tokens + `@recanica/css` (`rc-*` classes) in plain HTML or Vite. The classes are the contract, so moving to React, Vue or Svelte later swaps the adapter, not the design. See docs/STACKS.md." : "See docs/STACKS.md for what Recanica ships for this stack."}
+**${a.stack}.** ${a.stack === "unknown" ? "Use the stack's own CSS-first setup and the project's tokens; nothing is borrowed from Recanica. See docs/STACKS.md." : "Use the project's own conventions for this stack; Recanica adds briefs and checks. See docs/STACKS.md."}
 
 ## Flexibility
-**${a.flexibility}.** Fixed in every mode: tokens only (no raw colours, no palette hues), valid CSS variables, no placeholder copy.
+**${a.flexibility}.** Fixed in every mode: use the project's semantic values, no placeholder copy, and evidence before overriding advice.
 Must in this mode: ${Object.entries(strict).filter(([, v]) => v === "must").map(([k]) => `\`${k}\``).join(", ")}.
-${(a.openZones ?? []).length ? `Open zones (tokens fixed, composition free): ${a.openZones.map((z) => `\`${z}\``).join(", ")}.` : "No open zones."}
+${(a.openZones ?? []).length ? `Open zones (composition free inside the project's system): ${a.openZones.map((z) => `\`${z}\``).join(", ")}.` : "No open zones."}
 
 **Brand:** ${a.brand}
 
@@ -336,8 +340,8 @@ export async function runKickoff(root, flags, log, { detectStack }) {
   seed("flexibility", `Flexibility is ${a.flexibility}`, `Run Recanica in ${a.flexibility} mode${(a.openZones ?? []).length ? `, with open zones ${a.openZones.join(", ")}` : ""}.`,
     a.flexibility === "locked" ? "Many contributors and agents build pages; every deviation needs to be a visible, reviewable decision." : a.flexibility === "open" ? "The work is art-directed per piece; composition has to be free while tokens keep it on brand." : "Reuse and structure must hold from day one; style deviations happen and need a reason, not a fight.",
     ["locked", "guided", "open"].filter((x) => x !== a.flexibility).map((x) => `${x} mode`).join("; ") + " (see KICKOFF.md).", "rule:hand-built");
-  seed("stack", `Stack: ${a.stack}`, a.stack === "unknown" ? "Build CSS-first with tokens + rc-* classes until the stack is chosen." : `Use Recanica's ${a.stack} path (docs/STACKS.md).`,
-    a.stack === "unknown" ? "The stack isn't chosen yet; the rc-* classes are the contract every adapter renders, so CSS-first work carries over." : "Chosen at kickoff; the adapter maps Recanica's parts onto this stack.",
+  seed("stack", `Stack: ${a.stack}`, a.stack === "unknown" ? "Build in the stack's own CSS-first setup with the project's tokens until the stack is chosen." : `Use the project's ${a.stack} conventions (docs/STACKS.md).`,
+    a.stack === "unknown" ? "The stack isn't chosen yet; the method and the project's tokens carry across stacks." : "Chosen by the project; the method applies with this stack's own parts and checks.",
     a.stack === "unknown" ? "Defaulting to Next.js (locks the project in before the decision is made)." : "Starting framework-free and porting later (slower for this team).");
   if (seeds.length && !dry) {
     const ids = appendEntries(conf, seeds.map(({ prev, ...s }) => s));
