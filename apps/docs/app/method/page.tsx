@@ -22,7 +22,6 @@ export default function MethodPage() {
     <>
       <SiteHeader />
       <HomeHero
-        badge="The method"
         title="Brief, index, build, check, verify, hand off"
         description="A sequence for making interface decisions with evidence. The project owns every visual decision."
         actions={

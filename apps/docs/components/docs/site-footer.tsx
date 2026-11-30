@@ -3,7 +3,7 @@ import Link from "next/link";
 import { RecanicaLogo } from "./logo";
 
 const columns = [
-  { title: "Method", links: [["How it works", "/method"], ["Working rules", "/docs"], ["Installation", "/docs/installation"], ["Use with AI", "/docs/ai"]] },
+  { title: "Method", links: [["How it works", "/method"], ["Working rules", "/docs#rules"], ["Checks", "/docs#checks"], ["Installation", "/docs/installation"], ["Use with AI", "/docs/ai"]] },
   { title: "Proof", links: [["Release proof", "/proof"], ["Limits", "/limits"], ["Dark console fixture", "/proof/ledger-console/"], ["Editorial fixture", "/proof/field-notes/"]] },
   { title: "Resources", links: [["GitHub", "https://github.com/booyen/recanica"], ["llms.txt", "/llms.txt"]] },
 ] as const;

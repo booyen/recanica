@@ -2,13 +2,11 @@ import Link from "next/link";
 import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 
 import { pager } from "@/lib/docs";
-import { Badge } from "./ui";
 
-export function DocsPageHeader({ eyebrow, title, description, children }: { eyebrow?: string; title: string; description?: string; children?: React.ReactNode }) {
+export function DocsPageHeader({ title, description, children }: { title: string; description?: string; children?: React.ReactNode }) {
   return (
     <header className="mb-flow border-b pb-flow">
-      {eyebrow ? <Badge>{eyebrow}</Badge> : null}
-      <h1 className="mt-4 text-display-sm font-semibold tracking-tight">{title}</h1>
+      <h1 className="text-display-sm font-semibold tracking-tight">{title}</h1>
       {description ? <p className="mt-4 max-w-prose text-lg text-muted-foreground">{description}</p> : null}
       {children}
     </header>

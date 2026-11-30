@@ -316,6 +316,10 @@ function start() {
     const p = cfg.project;
     out.push("", `Set up${p.role ? ` · role ${p.role}` : ""}${p.flexibility ? ` · flexibility ${p.flexibility}` : ""}${p.stack ? ` · stack ${p.stack}` : ""}. Step 3: build, following the decisions below.`);
     out.push("", briefDecisions(cfg));
+    out.push("", "Before handoff, judge the result with evidence:",
+      "  npx recanica check              code: objective blockers with a reproducible problem and a fix",
+      "  npx recanica audit <dev url>    rendered pages at 375 / 900 / 1280px (needs Playwright)",
+      "  npx recanica slop               copy and generated-UI advice");
   }
   out.push("", START_RULES);
   log(out.join("\n"));

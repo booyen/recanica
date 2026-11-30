@@ -22,14 +22,6 @@ export function buttonClass(variant: ButtonVariant = "primary", size: ButtonSize
   );
 }
 
-export function Badge({ children, className }: { children: React.ReactNode; className?: string }) {
-  return (
-    <span className={cn("inline-flex items-center rounded-md border border-border bg-panel px-2 py-1 font-mono text-xs tracking-wide text-muted-foreground", className)}>
-      {children}
-    </span>
-  );
-}
-
 export function Surface({ children, className }: { children: React.ReactNode; className?: string }) {
   return <div className={cn("rounded-xl border border-border bg-panel p-panel", className)}>{children}</div>;
 }

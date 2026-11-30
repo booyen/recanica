@@ -1,42 +1,39 @@
 import Link from "next/link";
-import { ArrowRightIcon } from "lucide-react";
 
-import { HomeCta, HomeHero, HomeStats } from "@/components/docs/home-sections";
+import { HomeFrame } from "@/components/docs/home-sections";
 import { SiteFooter } from "@/components/docs/site-footer";
 import { SiteHeader } from "@/components/docs/site-header";
-import { buttonClass } from "@/components/docs/ui";
 
-// The Recanica site’s own homepage: method first, kit nowhere in the centre.
 export default function Home() {
   return (
     <>
       <SiteHeader />
-      <HomeHero
-        badge="A project-owned UI working method"
-        title="Recanica"
-        description="Working rules, checks and evidence. The project owns the look, the stack and the parts."
-        actions={
-          <>
-            <Link href="/method" className={buttonClass("primary", "lg")}>Read the method <ArrowRightIcon className="size-4" /></Link>
-            <Link href="/proof" className={buttonClass("outline", "lg")}>See the proof</Link>
-            <Link href="/docs/ai" className={buttonClass("outline", "lg")}>Use with AI</Link>
-          </>
-        }
-      />
-      <HomeStats
-        items={[
-          [2, "opposite projects"],
-          [0, "required colors"],
-          [0, "required fonts"],
-          [0, "required components"],
-        ]}
-      />
-      <HomeCta
-        title="Start with the method"
-        description="Recanica ships no required palette, font, radius, spacing scale or component set. Take the checks and keep your decisions."
-        href="/method"
-        label="Read the working method"
-      />
+      <HomeFrame className="border-b">
+        <div className="max-w-prose">
+          <h1 className="text-display-sm font-semibold tracking-tight sm:text-[3.25rem]">Recanica</h1>
+          <p className="mt-4 text-lg text-muted-foreground">
+            A working method for UI decisions: brief, reuse, build, check, verify, hand off.
+          </p>
+          <p className="mt-4 text-muted-foreground">
+            The project owns its palette, type, spacing, components and layout. Recanica supplies the method and the checks.
+          </p>
+          <nav aria-label="Start here" className="mt-8 flex flex-wrap gap-x-6 gap-y-2 text-sm">
+            <Link href="/method" className="font-medium underline underline-offset-4">How it works</Link>
+            <Link href="/docs#rules" className="font-medium underline underline-offset-4">Working rules</Link>
+            <Link href="/docs#checks" className="font-medium underline underline-offset-4">Checks</Link>
+            <Link href="/proof" className="font-medium underline underline-offset-4">Proof</Link>
+          </nav>
+        </div>
+      </HomeFrame>
+      <HomeFrame dense>
+        <div className="max-w-prose">
+          <h2 className="font-mono text-sm">Start</h2>
+          <pre className="mt-3 overflow-x-auto border bg-panel p-4 font-mono text-sm"><code>npx recanica start</code></pre>
+          <p className="mt-3 text-sm text-muted-foreground">
+            Reports setup status, the decisions in force and the next step. It does not generate UI or judge design quality.
+          </p>
+        </div>
+      </HomeFrame>
       <SiteFooter />
     </>
   );
