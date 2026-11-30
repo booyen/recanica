@@ -1,6 +1,6 @@
 ---
 name: recanica-kickoff
-description: Use at the start of any new project, design system, or major redesign that uses Recanica — before the first page is built. Runs the start-of-project questionnaire with the human (role in the wider build, UI scope, stack, flexibility, definition of done), records it with `npx recanica kickoff` (config, docs/ui/KICKOFF.md, the first entries of the decision log), then settles which shared parts exist before any page. Trigger on "new project", "start a project", "set up the design system", "kickoff", "redesign the whole app".
+description: Use at the start of any new project, design system, or major redesign that uses Recanica — before the first page is built. Runs the start-of-project questions with the person, in plain words with fixed options (who's building it, what it is, how it's built, how strict, when a page is done), records it with `npx recanica kickoff` (config, docs/ui/KICKOFF.md, the first entries of the decision log), then settles which shared parts exist before any page. Trigger on "new project", "start a project", "set up the design system", "kickoff", "redesign the whole app".
 ---
 
 # Recanica kickoff
@@ -9,52 +9,64 @@ Projects drift into inconsistency when the look is defined but the *decisions* a
 headers, sections and emphasis, and every re-decision is a new chance for the same mistake. This skill makes those decisions
 once, at the start, with the human, and turns them into config, a decision log and shared parts before any page exists.
 
-## 1. Run the questionnaire with the human (required, before any page)
+## 1. Ask the start-of-project questions (required, before any page)
 
-1. Get the questions: `npx recanica kickoff --questions` (or MCP `get_kickoff_questions`). Each has a default and a one-line why.
-2. Ask the human **one group at a time** (Project, Role, Stack, Flexibility, Done, Scale). Show the default and the why.
-   Use your multiple-choice question tool where you have one. Never answer for the human.
-3. If the human isn't available, use the defaults, list the ids you assumed under `"_assumed"` in the answers, and say so in
+1. Get them: `npx recanica kickoff --questions` (or MCP `get_kickoff_questions`). Each has plain wording, a one-line why and fixed options.
+2. Ask **in those exact words**, one group at a time, starting with "Who's building this?". Offer **exactly the options given**,
+   using your multiple-choice tool where you have one. Skip a question whose "ask only if" doesn't hold:
+   someone building alone isn't asked about approvers or relaxed areas.
+3. **Never invent options, people, teams or roles**, and never guess names from the codebase, git history or the client's
+   name. If an option says "type …", the person types it. Never answer for the person.
+4. Don't add jargon to the questions (globs, tokens, flexibility, owner/guest). The words are written for someone who isn't a developer.
+5. If the person isn't available, use the defaults, list the ids you assumed under `"_assumed"` in the answers, and say so in
    the first line of your reply. Assumed answers are marked in KICKOFF.md until someone confirms them.
-4. Save the answers as JSON keyed by question id (e.g. `kickoff-answers.json`, not committed) and run
+6. Save the answers as JSON keyed by question id, using each option's value (e.g. `kickoff-answers.json`, not committed), and run
    `npx recanica kickoff --answers kickoff-answers.json`.
 
 That writes:
-- `recanica.config.json`: `project` (role, flexibility, stack, surfaces), `scope` for guests, `zones` for looser areas.
+- `recanica.config.json`: `project` (who's building it, role, how strict, stack, surfaces), `scope` when it's someone else's project, `zones` for relaxed areas.
 - `docs/ui/KICKOFF.md`: the answers, readable.
-- `docs/ui/DECISIONS.md`: D-001… for role, flexibility and stack. Re-running with a changed answer supersedes the old entry.
-- `docs/ui/PROPOSALS.md` for guest projects.
+- `docs/ui/DECISIONS.md`: D-001… for role, how strict and stack. Re-running with a changed answer supersedes the old entry.
+- `docs/ui/PROPOSALS.md` when it's someone else's project.
 
-Things to get right while asking:
-- **Role.** If the UI work is one part of a bigger build (another team owns the app, the backend, the build), the answer is
-  *guest*. Ask which paths the UI work owns. Outside them, Recanica's checks only advise, and you propose instead of changing.
-- **Stack.** "Unknown" is a good answer. Don't default to Next.js because it has the most examples: unknown means CSS-first
-  (see docs/STACKS.md), which carries over to any stack.
-- **Flexibility.** Locked, guided or open. Tokens are fixed in every mode. Open zones let a campaign area be art-directed
-  while the app stays strict.
+Behind the plain answers:
+- **"I'm doing the design part of someone else's project"** makes the project a *guest*: Recanica's checks only block inside the
+  folders they named; elsewhere you propose instead of changing.
+- **"Not decided yet"** for the stack is a good answer. Don't default to Next.js because it has the most examples: it means
+  CSS-first (see docs/STACKS.md), which carries over to any stack.
+- **How strict:** Balanced = guided, Very strict = locked (suggested for a bigger team), Relaxed = open. Colours and type are
+  fixed in every mode.
+- **Who checks a page:** "Me" is the right answer for someone building alone with AI: the AI builds, the person judges.
 
-## 2. Then settle the system's decisions
+## 2. Then set up the shared parts (rules, not questions)
 
-The questionnaire sets the frame. These need a conversation; record each outcome with `npx recanica decisions new`.
+Everything after the questionnaire is how a design system works, not a choice for the person. **Don't turn any of it into a
+question or a pick-list.** Apply it, record it with `npx recanica decisions new`, and tell the person what you did.
 
-### Reuse is the point
+### Everything is a shared part
 
-A design system is decisions made once and reused. Before any page exists, agree with the user:
-- Pages are built only from shared parts.
-- A missing part is added to the system, not improvised on a page.
-- `recanica check` enforces this in CI from day one (`hand-built` and `structure` set to must).
+A design system is decisions made once and reused:
+- Pages are built only from shared parts. **Anything that appears twice** (on two pages, or twice on one page) **is a shared
+  part.** There is no list to choose from and nothing is left out: a status chip, a filters bar, a record header, a timeline,
+  a member card are all parts the moment they repeat.
+- Before the first page, list every repeated thing you can see (from the purpose, the page list, existing screens and
+  mockups) and build each one as a shared part on top of Recanica's parts (React and its `rc-*` twin). Record the list as one
+  decision: `npx recanica decisions new --title "Shared parts"`.
+- Show the person the list as information, not a choice: "These repeat, so they're shared parts: …". Ask only when you
+  can't tell whether two things are the same thing (is a member card the same part as an invoice card?).
+- A repeat found later becomes a part then, and every copy is replaced with it. A missing part is added to the system,
+  never improvised on a page.
+- `recanica check` enforces this from day one (`hand-built` and `structure` are must; repeated class strings are reported).
 
-### Which decisions belong to the system, not to pages?
+### The parts every project has
 
-Default: all of these are system decisions, built as shared parts before the first page (React names shown; other stacks use the `rc-*` twins from `packages/ui/parts.json`):
+Built before the first page (React names shown; other stacks use the `rc-*` twins from `packages/ui/parts.json`):
 - **Rhythm by role** (tokens): inset · group · flow · stack · section.
 - **Page structure**: page column (`Page`), header (`PageHeader`), sections (`Section`, `Heading`), stacks (`Stack`).
 - **Sites**: section shell (`WebSection`), section title (`WebSectionTitle`), hero headline (`WebHeroTitle`).
 - **Tables**: data table and reference table, with what each column holds decided by the author (`keys="label" | "code"`).
 - **Emphasis by role**: main content in foreground, supporting text muted.
 - **Width per column**: reading, content or full.
-
-Ask: anything else this product repeats on many pages (filters bar, empty states, detail panels)? Those become parts too.
 
 ### What content will each part hold?
 
@@ -64,8 +76,8 @@ For every shared part, list its content extremes: shortest and longest text, sin
 
 ### What does "right" look like?
 
-The questionnaire asks for 3 pages that feel right and 3 that feel wrong, with one sentence on why for each. If the human
-said "later", come back to it before the first page. Add them to `docs/ui/KICKOFF.md`. Visual inspiration alone isn't enough; the "why" is what transfers.
+The kickoff already asked for apps or websites the person likes and doesn't. If they said "later", ask that one question
+again before the first page (it's theirs to answer), and add the answer to `docs/ui/KICKOFF.md`. The "why" is what transfers.
 
 ### What happens when a bug is found?
 
@@ -78,6 +90,6 @@ Default, agreed up front:
 
 ## 3. Then
 
-1. Build or adopt the shared parts (Recanica ships most of them), with the content cases above.
+1. Build the shared parts (on Recanica's parts), with the content cases above.
 2. Only then start pages, each with the `recanica-page` skill.
 3. Re-run `npx recanica kickoff` whenever an answer changes (new stack, the UI work becomes a guest, flexibility changes).

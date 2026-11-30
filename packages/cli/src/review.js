@@ -45,6 +45,8 @@ const FIXES = {
   "page-overflow": "The page scrolls sideways: find the element wider than the screen (a table, a long word, a fixed width) and let it wrap, scroll inside its own box, or shrink.",
   "text-overflow": "Text runs out of its box: let it wrap, or give the box room; don't fix widths on text.",
   "clipped-text": "Text is cut off without an ellipsis: let it wrap, or add text-overflow: ellipsis with the full text in a title.",
+  "sideways-scroll": "A column scrolls sideways (usually a sidebar or panel with overflow-y: auto, which turns overflow-x to auto too). Use the Recanica sidebar part, or set overflow-x: hidden and let menu labels wrap. Mark a deliberate sideways strip with data-scroll=\"x\".",
+  "truncated-label": "A menu or button label is cut off with …: menu labels wrap onto the next line (the Recanica sidebar part does); a button label that doesn't fit needs fewer words.",
   "wrapped-label": "A short label breaks onto two lines: keep labels on one line (shorter words, white-space: nowrap, or more room).",
   "overlap": "One item paints into the next: give the row room, let items wrap, or truncate the long one.",
   "table-edges": "The first and last cells sit at different distances from the table edge: use equal padding on both ends.",
@@ -56,7 +58,7 @@ const FIXES = {
   "unlabelled-field": "A field has no label: add a <label for> (or aria-label), not just a placeholder.",
   "duplicate-id": "Two elements share an id: ids must be unique, or labels and links point at the wrong one.",
 };
-const LAYOUT_RULES = new Set(["overlap", "table-edges", "surface-padding", "stretched-rows", "text-overflow", "clipped-text", "page-overflow", "wrapped-label"]);
+const LAYOUT_RULES = new Set(["sideways-scroll", "truncated-label", "overlap", "table-edges", "surface-padding", "stretched-rows", "text-overflow", "clipped-text", "page-overflow", "wrapped-label"]);
 
 export function scorePage(p, config = { rules: {}, allow: [] }) {
   const by = Object.fromEntries(Object.keys(DIMENSIONS).map((d) => [d, []]));

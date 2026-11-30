@@ -18,6 +18,7 @@
  */
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, readFileSync, readdirSync, writeFileSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { createRequire } from "node:module";
 import { dirname, join, relative } from "node:path";
 import { createInterface } from "node:readline/promises";
@@ -31,6 +32,7 @@ import { appendEntries, briefDecisions, lintDecisions, loadDecisions } from "./d
 import { runKickoff } from "./kickoff.js";
 import { runSlop } from "./slop.js";
 import { runGuard } from "./guard.js";
+import { runReport } from "./report.js";
 
 const require = createRequire(import.meta.url);
 // The rules/tokens data ships with @recanica/mcp. Run from a clone of this repo (e.g. a git
@@ -171,7 +173,7 @@ Install Recanica's parts; never copy components, CSS or pages out of the Recanic
 **Build from the parts, never by hand:**
 ${NATIVE_STACKS.has(stack) ? "- Every colour, radius, spacing and text size comes from the generated Recanica tokens. No literal values in widgets." : `- **Page structure:** ${partsLine(stack)}.
 - **Controls:** ${react ? "`Button`, `NavItem`, `ChoiceCard`, `Input`, `NativeSelect`, `Table`" : "`rc-btn`, `rc-nav-item`, `rc-choice`, `rc-input`, `rc-table`"}. No hand-styled buttons, inputs, selects or cards.`}
-- **Missing part:** extend or add the part first (both React and rc-* forms). Never patch a part on one page.
+- **Anything used twice is a shared part.** Don't ask which things to share: all of them. A missing part is added first (React and rc-* forms), never patched on one page.
 - **Spacing and width:** owned by the container. Blocks carry no margins. Rhythm tokens by role: group · flow · stack · section · inset. No pixel values.
 - **Only what the reader needs:** no badge, pill, label, eyebrow or button unless it carries information or an action the reader needs here. No status, request or report framing on a page that isn't a report.
 
@@ -226,6 +228,7 @@ jobs:
       - run: npx -y recanica check
       - run: npx -y recanica slop
       - run: npx -y recanica decisions lint
+      - run: npx -y recanica report --offline
 `, { onlyIfMissing: true });
   const pkgPath = join(cwd, "package.json");
   const pkg = readJson(pkgPath);
@@ -274,9 +277,44 @@ function writeGuards() {
   if (target === ".githooks/pre-commit") { spawnSync("git", ["config", "core.hooksPath", ".githooks"], { cwd }); changes.push("git config core.hooksPath .githooks"); }
 }
 
+/* ---------- versions: projects keep up with Recanica ---------- */
+const newer = (a, b) => { const p = (v) => String(v).split("-")[0].split(".").map(Number); const [x, y] = [p(a), p(b)]; for (let i = 0; i < 3; i++) if ((x[i] ?? 0) !== (y[i] ?? 0)) return (x[i] ?? 0) > (y[i] ?? 0); return false; };
+/** The latest published version, cached for a day so start stays fast and works offline. */
+function latestVersion() {
+  const cache = join(tmpdir(), "recanica-latest.json");
+  const c = readJson(cache);
+  if (c && Date.now() - c.at < 86_400_000) return c.version;
+  const r = spawnSync("npm", ["view", "recanica", "version"], { encoding: "utf8", timeout: 4000, shell: process.platform === "win32" });
+  const v = r.status === 0 ? r.stdout.trim() : null;
+  if (v) try { writeFileSync(cache, JSON.stringify({ at: Date.now(), version: v })); } catch {}
+  return v;
+}
+/** The version this project has installed (falls back to the running CLI). */
+function projectVersion() { return readJson(join(cwd, "node_modules/recanica/package.json"))?.version ?? VERSION; }
+
+function upgrade() {
+  const pm = detectPm();
+  const pkgPath = join(cwd, "package.json");
+  const pkg = readJson(pkgPath);
+  const before = projectVersion();
+  if (pkg) {
+    const deps = Object.keys(pkg.dependencies ?? {}).filter((n) => /^(@recanica\/|recanica$)/.test(n));
+    const dev = Object.keys(pkg.devDependencies ?? {}).filter((n) => /^(@recanica\/|recanica$)/.test(n));
+    if (!dev.includes("recanica") && !deps.includes("recanica")) dev.push("recanica");
+    if (deps.length) install(pm, deps.map((n) => `${n}@latest`));
+    install(pm, dev.map((n) => `${n}@latest`), true);
+  }
+  // Re-run init with the new version so AGENTS.md, skills, hooks and CI pick up the new rules. Your own config is kept.
+  const args = ["-y", "recanica@latest", "init", "--yes", "--skip-install", ...(flags.stack ? ["--stack", flags.stack] : [])];
+  log(c.dim(`  npx ${args.join(" ")}`));
+  if (!dry) spawnSync("npx", args, { cwd, stdio: "inherit", shell: process.platform === "win32" });
+  log(`\n${c.bold("Recanica upgraded")} ${before} → ${projectVersion()}. Run ${c.bold("npx recanica report")} to see what the new rules find.`);
+}
+
 /* ---------- start: the one place every project and agent begins ---------- */
 const START_RULES = `Rules that matter most (full set: npx recanica rules):
 - Use the installed Recanica parts and tokens. Never hand-build a button, input, table or card, never copy code from the Recanica repo, never write your own version of a part that exists.
+- Anything used twice is a shared part, built once and reused. Don't ask the person which things to share: all of them.
 - No gradients, glass, glows, emoji icons or hard-coded colours. One brand colour; status colours only for status. Light/regular type.
 - Spacing comes from the container and the rhythm tokens, never pixel values or margins on blocks.
 - Show only what the reader needs: no badge, pill, label, eyebrow or extra button that carries no information or action. No status/request/report framing unless the page is a report.
@@ -288,6 +326,8 @@ const START_RULES = `Rules that matter most (full set: npx recanica rules):
 function start() {
   const cfg = loadConfig(cwd);
   const out = [`Recanica · ${relative(process.env.HOME ?? "", cwd) || cwd}`];
+  const latest = flags.offline ? null : latestVersion();
+  if (latest && newer(latest, projectVersion())) out.push(`Recanica ${latest} is out (this project has ${projectVersion()}). Tell the human; with their OK run: npx recanica upgrade`);
   if (!cfg.exists) {
     out.push("", "Recanica is not set up in this project yet. Step 1, before any UI work:",
       "  npx recanica init            (inside a bigger build: --role guest --owns \"src/ui/**\")",
@@ -468,6 +508,8 @@ const help = `recanica v${VERSION} · UI framework by Aturanica Labs
 Usage
   npx recanica start                       where every project and agent begins: says the next step (init, kickoff, build)
   npx recanica guard [--staged]            check the files you changed (pre-commit; --hook claude for the Stop hook)
+  npx recanica upgrade                     update the Recanica packages and refresh AGENTS.md, skills and hooks
+  npx recanica report [--url <dev url>]    how closely this project follows Recanica: score, must-fix, slop, pages
   npx recanica init [--stack <s>] [--role guest --owns "src/ui/**"] [--yes] [--dry-run] [--skip-install] [--pm <pm>]
       stacks: ${Object.keys(STACKS).join(", ")} (auto-detected)
   npx recanica add <pattern-or-block>      copy a pattern/block into your app (shadcn registry)
@@ -486,7 +528,10 @@ Usage
 
 switch (cmd) {
   case "start": start(); break;
-  case "guard": process.exitCode = runGuard(cwd, flags, log); break;
+  case "upgrade": upgrade(); break;
+  case "report": process.exitCode = await runReport(cwd, flags, log, { version: projectVersion(), latest: flags.offline ? null : latestVersion(),
+    knownRules: new Set([...CHECK_RULES.map((r) => r[0]), "repeated-classes", "kickoff", ...RULE_LEVELS.must, ...RULE_LEVELS.should]) }); break;
+  case "guard": process.exitCode = await runGuard(cwd, flags, log); break;
   case "init": await init(); break;
   case "add": add(); break;
   case "tokens": tokens(); break;

@@ -16,6 +16,8 @@ It looks at the project and tells you the next step, every time:
 2. **No kickoff yet:** ask the human the kickoff questions (`npx recanica kickoff --questions`), then record them with `npx recanica kickoff --answers <file>`. No pages before this.
 3. **Set up:** build pages from the installed parts, following the decisions it prints and the project's `AGENTS.md`.
 
+Keeping up: `npx recanica upgrade` when `start` says a newer Recanica is out, and `npx recanica report` for the project's status.
+
 Then, for any AI tool: `claude mcp add recanica -- npx -y @recanica/mcp` gives you the rules, components, patterns and page anatomy on demand.
 
 Rules for the work itself:

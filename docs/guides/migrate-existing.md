@@ -6,13 +6,30 @@ a base layer across every page in one pass, then the checks, then page-by-page r
 
 ## 1. Bring Recanica in
 
-- **Git submodule** (keeps the design system linked to its repo):
-  `git submodule add https://github.com/booyen/recanica vendor/recanica`, then build your
-  stylesheet from it (tokens `packages/tokens/generated/css/variables.css` + `packages/css/src/components.css`)
-  instead of copying a file by hand.
-- The CLI runs straight from the clone: `node vendor/recanica/packages/cli/src/index.js check src`.
+Recanica is on npm (`recanica`, `@recanica/*`). In the project's root:
+
+```bash
+npx recanica init --yes
+npx recanica start
+```
+
+- `init` detects the stack, installs `@recanica/*`, adds `recanica` as a dev dependency, wires the CSS,
+  writes the Recanica section of `AGENTS.md` (the rest of the file is kept), `CLAUDE.md` and `recanica.config.json`,
+  and turns on the guards: Claude Code Stop and SessionStart hooks, a git pre-commit hook and CI.
+- **The UI is only part of the build** (someone else owns routing, data, the backend):
+  `npx recanica init --yes --role guest --owns "src/ui/**,src/styles/**"`. Findings outside those paths are advice, never failures.
+- `start` says what's still missing, usually the kickoff questions. Answer them once.
+- AI tools: `claude mcp add recanica -- npx -y @recanica/mcp`.
 - **React components need React 19.** On React 18, start with the framework-free `rc-*`
-  classes and the tokens, and upgrade React before swapping components.
+  classes and the tokens (`--stack html`), and upgrade React before swapping components.
+- **Moving off the old git submodule** (`vendor/recanica`): run `init` as above, change imports and stylesheet
+  paths to `@recanica/...`, then `git rm vendor/recanica`.
+
+The guard checks only the files you change, so existing slop doesn't block you all at once: old pages get flagged as
+you touch them. To see it all up front: `npx recanica check src` and `npx recanica slop src`
+(the list is [docs/SLOP.md](../SLOP.md)). For the whole picture in one page: `npx recanica report --url http://localhost:3000`.
+
+Already on Recanica and a new version is out? `npx recanica upgrade`, then `npx recanica report` to see what the new rules find.
 
 ## 2. Map the old variables (base layer)
 

@@ -138,9 +138,9 @@ server.registerTool("get_setup", {
 
 server.registerTool("get_kickoff_questions", {
   title: "Kickoff questionnaire",
-  description: "The questions to ask the human at the start of every new project (role, scope, stack, flexibility, definition of done), with defaults and the reason for each. Ask them one group at a time, then save the answers as JSON and run `npx recanica kickoff --answers <file>`.",
+  description: "The plain-language questions to ask the person at the start of every new project (who is building it, what it is, how it is built, how strict, when a page is done), each with fixed options. Ask them in these exact words, one group at a time, offer only the given options (never invent people or teams), then save the answers as JSON and run `npx recanica kickoff --answers <file>`.",
   inputSchema: {},
-}, async () => text((data.kickoff ?? []).map((q) => `- ${q.id} [${q.group}] ${q.q}${q.options ? `\n  options: ${q.options.map((o) => (typeof o === "string" ? o : o.value)).join(" | ")}` : ""}\n  default: ${JSON.stringify(q.default)} · why: ${q.why}${q.askIf ? ` · ask only if ${q.askIf}` : ""}`).join("\n")));
+}, async () => text([data.kickoffHowToAsk ?? "", ...(data.kickoff ?? []).map((q) => `\n- ${q.id} [${q.group}] ${q.q}${q.askIf ? `  (ask only if ${q.askIf})` : ""}\n  why: ${q.why}${q.example ? `\n  e.g. ${q.example}` : ""}${(q.options ?? []).map((o) => `\n  · ${o.label}${o.free ? "" : `  → ${JSON.stringify(o.value)}`}`).join("")}\n  default: ${JSON.stringify(q.default)}`)].join("\n")));
 
 server.registerTool("check_copy", {
   title: "Check copy for AI slop",

@@ -20,13 +20,24 @@ export function auditPage() {
       const r = el.getBoundingClientRect();
       return cs.display !== "none" && cs.visibility !== "hidden" && r.width > 0 && r.height > 0;
     };
+    // A deliberate sideways scroller: a table or code wrapper, a carousel, a tab strip, a row of chips, or one marked
+    // data-scroll="x". Anything else that scrolls sideways is a bug: usually overflow-y:auto (a sidebar, a panel) quietly
+    // turning overflow-x to auto too, so one long label scrolls the whole column.
+    const scrollsX = (p) => { const o = getComputedStyle(p).overflowX; return o === "auto" || o === "scroll"; };
+    const intendedScroller = (p) => {
+      if (p.matches("pre, code, [data-scroll=x], [role=tablist], [data-slot*=carousel], [data-slot*=scroll-area], [data-slot=table-container]") || p.querySelector(":scope > table, :scope > * > table")) return true;
+      const cs = getComputedStyle(p);
+      if (/mono/i.test(cs.fontFamily)) return true; // a code block
+      return /flex/.test(cs.display) && cs.flexDirection.startsWith("row") && cs.flexWrap === "nowrap";
+    };
     const insideScroller = (el) => {
-      for (let p = el.parentElement; p; p = p.parentElement) {
-        const o = getComputedStyle(p).overflowX;
-        if (o === "auto" || o === "scroll") return true;
-      }
+      for (let p = el.parentElement; p; p = p.parentElement) if (scrollsX(p) && intendedScroller(p)) return true;
       return false;
     };
+    for (const p of Array.from(document.querySelectorAll("body *"))) {
+      if (!visible(p) || p.closest("svg, [data-audit-ignore], nextjs-portal") || !scrollsX(p) || intendedScroller(p)) continue;
+      if (p.scrollWidth > p.clientWidth + 2) issues.push({ rule: "sideways-scroll", detail: `${describe(p)} scrolls sideways (${p.scrollWidth}px of content in ${p.clientWidth}px)` });
+    }
 
     if (document.documentElement.scrollWidth > window.innerWidth + 1) {
       issues.push({ rule: "page-overflow", detail: `${document.documentElement.scrollWidth}px wide in a ${window.innerWidth}px viewport` });
@@ -53,6 +64,7 @@ export function auditPage() {
       if (hasOwnText && isBlockish && el.scrollWidth > el.clientWidth + 2 && !insideScroller(el)) {
         const clipped = cs.overflowX === "hidden" || cs.overflowX === "clip";
         if (clipped && cs.textOverflow !== "ellipsis") issues.push({ rule: "clipped-text", detail: describe(el) });
+        else if (clipped && el.closest("[data-slot=nav-item], .rc-nav-item, [role=tab], button")) issues.push({ rule: "truncated-label", detail: `${describe(el)} ends in … (${el.scrollWidth}px of text in ${el.clientWidth}px)` });
         else if (!clipped) issues.push({ rule: "text-overflow", detail: `${describe(el)} (${el.scrollWidth}px in ${el.clientWidth}px)` });
       }
 
@@ -164,7 +176,7 @@ export function auditPage() {
   return [...layout, ...ux, ...surfaces];
 }
 
-export const LAYOUT_RULES = ["page-overflow", "text-overflow", "clipped-text", "wrapped-label", "overlap", "table-edges", "surface-padding", "stretched-rows"];
+export const LAYOUT_RULES = ["page-overflow", "sideways-scroll", "truncated-label", "text-overflow", "clipped-text", "wrapped-label", "overlap", "table-edges", "surface-padding", "stretched-rows"];
 export const UX_RULES = ["unnamed-control", "small-target", "dead-link", "unlabelled-field", "duplicate-id"];
 
 /**
@@ -590,7 +602,7 @@ export function auditQuality() {
  * Everything else (brand colour, font, locale, density, thresholds) is a project choice, set in tokens or config.
  */
 export const RULE_LEVELS = {
-  must: ["page-overflow", "text-overflow", "clipped-text", "overlap", "wrapped-label", "contrast", "unnamed-control", "unlabelled-field",
+  must: ["page-overflow", "sideways-scroll", "truncated-label", "text-overflow", "clipped-text", "overlap", "wrapped-label", "contrast", "unnamed-control", "unlabelled-field",
     "small-target", "dead-link", "duplicate-id", "focus-visible", "spec-copy", "tiny-text", "no-title", "error-wiring", "broken-page", "runtime-error"],
   should: ["spec-color", "spec-weight", "spec-font", "spec-button", "spec-radius", "inconsistent", "table-edges", "surface-padding", "stretched-rows",
     "busy-primary", "busy-actions", "busy-type", "busy-surfaces", "busy-lines", "busy-nesting", "busy-badges", "busy-icons", "busy-text",
