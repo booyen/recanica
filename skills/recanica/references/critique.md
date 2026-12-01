@@ -1,43 +1,24 @@
-# Screenshot-First Visual Critique & Redesign
+# Screenshot-First Critique & Redesign
 
-A page that passes lint checks and typechecks can still look generic, unbalanced, or broken to a human eye. Treat rendered screenshots as the real source of truth.
+## 1. Capture
+Use any available browser tool (Playwright, headless Chrome, Chrome MCP, browser subagent):
+- Desktop `1280×800` (above-the-fold + full page)
+- Mobile `375×812` (above-the-fold + full page)
+- **Honesty Rule:** If no browser tool is available, state plainly that visual inspection was not performed and ask the user to inspect. Never fake sign-off from code.
 
----
+## 2. 7-Point Pixel Rubric
+1. **Above-the-fold clarity:** Purpose, reader, and primary CTA obvious in 2 seconds.
+2. **Hierarchy:** One unmistakable focal point; clear scale/weight separation.
+3. **Anti-monotony:** Varied section structures, not repeated identical cards.
+4. **Alignment & proximity:** Clean shared edges; tighter gaps inside groups than between sections.
+5. **Contrast & legibility:** Crisp text, buttons, captions, and code blocks.
+6. **Mobile (`375px`):** Zero horizontal overflow, no crushed columns or wrapped short buttons.
+7. **Brief & Identity fidelity:** Matches `DESIGN.md` dials (and any reference DNA) without drifting to generic AI defaults.
 
-## 1. Capture Protocol
-
-Using whatever browser tool is available (Playwright, headless Chrome `--screenshot`, browser subagent, Chrome MCP):
-
-1. Capture **Desktop** at `1280×800` (above-the-fold) + full-page scroll.
-2. Capture **Mobile** at `375×812` (above-the-fold) + full-page scroll.
-3. Inspect the actual images directly before reporting completion.
-
-> **Honesty Rule:** If no browser or screenshot capability is available in your environment, say so plainly in your reply ("I could not render screenshots in this environment — please inspect at 1280px and 375px"). Never invent visual sign-off from reading code.
-
----
-
-## 2. Visual Critique Rubric (Inspect the Pixels)
-
-Grade the rendered screenshots honestly against these 7 checks:
-
-1. **First-screen clarity (Above the fold):** Within 2 seconds, is it obvious what this is, who it's for, and what the primary action is?
-2. **Focal point & hierarchy:** Is there one unmistakable visual anchor per screen, with clear scale/weight separation between headline, subhead, body, and metadata?
-3. **Composition & anti-monotony:** Do sections vary in rhythm and layout to fit their content, or is it a monotonous stack of identical bordered boxes?
-4. **Alignment & spacing rhythm:** Do content edges share clean vertical alignment lines? Is spacing tighter inside related groups than between sections?
-5. **Contrast, legibility & states:** Is every label, muted caption, button, and code block crisp and easy to read in both desktop and mobile screenshots?
-6. **Mobile (`375px`) integrity:** Zero horizontal overflow, no crushed columns, no awkward 2-line button labels, comfortable vertical rhythm.
-7. **Brief & Identity fidelity:** Does the rendered page match the locked `DESIGN.md` dials (and any reference DNA like Polar.sh) without drifting back into generic AI defaults?
-
-If any check feels weak, **fix the structure or layout** (not just a 2px margin tweak) and re-capture.
-
----
+Fix structural/visual defects and re-screenshot until clean.
 
 ## 3. Redesigning an Existing Page
-
-When asked to rework or critique an existing site:
-
-1. **Screenshot the current page first** at `1280px` and `375px`.
-2. **Diagnose honestly:** List the top 3–5 structural, content, and visual problems visible in the pixels (not nitpicks).
-3. **Propose Keep / Change / Cut:** Name which sections stay, which get restructured, and which template fluff gets cut.
-4. **Lock `DESIGN.md`** (dials, surface polarity, typography, accent, reference DNA if any).
-5. **Rebuild cleanly** instead of piling patches on top of broken layout markup, then re-screenshot and compare before vs. after.
+1. Screenshot current page at `1280px` & `375px`.
+2. Diagnose top 3–5 real problems visible in the pixels.
+3. Propose **Keep / Change / Cut** per section.
+4. Lock `DESIGN.md` (≤ 30 lines), rebuild cleanly, then re-screenshot before vs. after.
