@@ -14,9 +14,10 @@ When building 2–3 mockups (or a new site), pick **genuinely different Layout T
 6. **50/50 Full-Height Contrast Split:** Stark full-viewport vertical split pairing crisp editorial narrative on one half with an atmospheric dark/light visual showcase on the other.
 
 ## 2. Positive Visual Craft Recipes (Replace Flat Boxes)
-- **Atmospheric depth:** Subtle radial top-light (`radial-gradient(ellipse 60% 40% at 50% 0%, rgba(255,255,255,0.06), transparent)` on dark, or warm subtle paper texture on light), fine architectural grid/dot backgrounds (`background-size: 32px 32px`).
+- **Polarity diversity (not dark-mode by default):** Choose crisp light, warm archival paper, high-contrast daylight, dark obsidian, or alternating light/dark bands from the product's personality and `WARMTH` dial — never default to dark mode out of habit.
+- **Atmospheric depth:** Subtle radial top-light or architectural grid/dot backgrounds on dark themes; subtle paper/grain texture, crisp soft elevation, or bold full-bleed color bands on light themes.
 - **Tactile surfaces:** `1px` specular top-edge highlight on elevated dark cards (`box-shadow: inset 0 1px 0 rgba(255,255,255,0.08)`), clean multi-tier elevation (`canvas → surface → inset`).
-- **Real visual centerpieces:** Custom inline **SVG architecture/workflow diagrams** (connected nodes, arrows, crisp icons showing how the system works), layered multi-window UI frames, or interactive state switchers — never a plain `<pre>` terminal dump as the sole hero visual.
+- **Real visual centerpieces & interactive scenarios:** Build custom inline **SVG architecture/workflow diagrams**, layered multi-window UI frames, or **living interactive scenario demos / micro-tools** (showing a real end-to-end user flow right on the page instead of static feature lists). Never use a plain `<pre>` terminal dump as the sole hero visual.
 
 ## 3. Anti-LLM Copy Voice
 - **Ban section numbering clichés:** No `01 / WORKING MEMORY`, `02 / CLI`, `03 / LIMITS`. Use natural, direct headings.
