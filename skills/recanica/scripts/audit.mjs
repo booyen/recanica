@@ -13,7 +13,7 @@ import { extname, join, relative, resolve } from "node:path";
 
 const EXTS = new Set([".html", ".astro", ".tsx", ".jsx", ".vue", ".svelte", ".css"]);
 const IGNORE_DIRS = new Set(["node_modules", "dist", ".next", ".astro", ".git", ".turbo", "build", "coverage"]);
-const WAIVABLE = new Set(["ai-numbering", "eyebrow-above-headline", "border-stripe-slop"]);
+const WAIVABLE = new Set(["ai-numbering", "eyebrow-above-headline", "border-stripe-slop", "ai-hype-copy"]);
 
 function collectFiles(target) {
   const stat = statSync(target);
