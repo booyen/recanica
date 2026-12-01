@@ -1,0 +1,755 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Recanica — Tactile Daylight</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #f6f4ef;
+      --surface: #ffffff;
+      --surface-soft: #eeeae1;
+      --ink: #161513;
+      --muted: #5a564f;
+      --border: rgba(22, 21, 19, 0.1);
+      --border-strong: rgba(22, 21, 19, 0.2);
+      --accent: #d94e2a;
+      --accent-hover: #bd3f1f;
+      --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, sans-serif;
+      --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, monospace;
+      --container: 1120px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html { background: var(--bg); color: var(--ink); scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      font-family: var(--font-sans);
+      font-size: 16px;
+      line-height: 1.6;
+      background: var(--bg);
+      color: var(--ink);
+      -webkit-font-smoothing: antialiased;
+      overflow-x: clip;
+    }
+    a { color: inherit; }
+    code { font-family: var(--font-mono); font-size: 0.88em; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+
+    .container { width: 100%; max-width: var(--container); margin: 0 auto; padding: 0 24px; }
+
+    /* Header */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(246, 244, 239, 0.88);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 68px;
+      gap: 16px;
+    }
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 16px;
+      letter-spacing: -0.02em;
+    }
+    .brand-dot {
+      width: 26px;
+      height: 26px;
+      border-radius: 7px;
+      background: var(--ink);
+      color: var(--bg);
+      display: inline-grid;
+      place-items: center;
+    }
+    .desktop-nav {
+      display: flex;
+      align-items: center;
+      gap: 28px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+    .desktop-nav a { text-decoration: none; transition: color 150ms var(--ease); }
+    .desktop-nav a:hover { color: var(--ink); }
+    .header-actions { display: flex; align-items: center; gap: 10px; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 42px;
+      padding: 0 18px;
+      border-radius: 9px;
+      font-family: var(--font-sans);
+      font-size: 14px;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+      white-space: nowrap;
+      border: 1px solid transparent;
+      transition: background 150ms var(--ease), border-color 150ms var(--ease);
+    }
+    .btn-primary { background: var(--accent); color: #fffaf8; }
+    .btn-primary:hover { background: var(--accent-hover); }
+    .btn-secondary { background: var(--surface); color: var(--ink); border-color: var(--border-strong); }
+    .btn-secondary:hover { border-color: var(--ink); }
+
+    .menu-toggle {
+      display: none;
+      width: 44px;
+      height: 44px;
+      border-radius: 9px;
+      border: 1px solid var(--border-strong);
+      background: var(--surface);
+      color: var(--ink);
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .mobile-drawer {
+      display: none;
+      position: fixed;
+      inset: 68px 0 0 0;
+      z-index: 40;
+      background: var(--bg);
+      padding: 24px;
+      border-top: 1px solid var(--border);
+    }
+    .mobile-drawer.is-open { display: flex; flex-direction: column; gap: 8px; }
+    .mobile-drawer .drawer-link {
+      display: flex;
+      align-items: center;
+      min-height: 48px;
+      padding: 0 12px;
+      border-radius: 8px;
+      text-decoration: none;
+      font-size: 16px;
+      color: var(--ink);
+    }
+    .mobile-drawer .drawer-link:hover { background: var(--surface-soft); }
+    .mobile-drawer .btn-primary { margin-top: 12px; height: 46px; color: #fffaf8; }
+
+    /* Hero Split */
+    .hero {
+      padding: 76px 0 88px;
+    }
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 0.92fr);
+      gap: 44px;
+      align-items: center;
+    }
+    .hero-grid > * { min-width: 0; }
+    h1 {
+      margin: 0;
+      font-size: clamp(2.6rem, 5vw, 4.1rem);
+      font-weight: 700;
+      line-height: 1.04;
+      letter-spacing: -0.04em;
+    }
+    .hero-lead {
+      margin: 20px 0 0;
+      max-width: 52ch;
+      font-size: 18px;
+      color: var(--muted);
+    }
+    .install-row {
+      margin-top: 30px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      align-items: center;
+    }
+    .cmd-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      height: 46px;
+      padding: 0 6px 0 16px;
+      border-radius: 10px;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.04);
+      max-width: 100%;
+    }
+    .cmd-box code { color: var(--ink); white-space: nowrap; overflow-x: auto; }
+    .cmd-box .btn { height: 34px; padding: 0 12px; font-size: 13px; border-radius: 7px; }
+    .install-row .btn-secondary { height: 46px; }
+    .hero-meta {
+      margin-top: 24px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 20px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    /* Procedural Tier-3 Daylight Fluted Glass Stage */
+    .daylight-stage {
+      position: relative;
+      border-radius: 20px;
+      padding: 28px;
+      border: 1px solid var(--border);
+      background:
+        repeating-linear-gradient(90deg, rgba(255,255,255,0.45) 0 1px, rgba(217,78,42,0.03) 1px 18px, rgba(22,21,19,0.03) 18px 20px),
+        radial-gradient(ellipse 80% 70% at 80% 10%, rgba(217, 78, 42, 0.14), transparent 65%),
+        linear-gradient(160deg, #ede7db 0%, #e4ddd0 100%);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 18px 40px rgba(22, 21, 19, 0.07);
+    }
+    .studio-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 22px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 12px 32px rgba(22, 21, 19, 0.06);
+    }
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 18px;
+    }
+    .preset-btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--bg);
+      color: var(--muted);
+      font-family: var(--font-sans);
+      font-size: 12px;
+      font-weight: 600;
+      padding: 6px 11px;
+      border-radius: 7px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 150ms var(--ease), color 150ms var(--ease), border-color 150ms var(--ease);
+    }
+    .preset-btn.is-active {
+      background: var(--ink);
+      border-color: var(--ink);
+      color: var(--bg);
+    }
+    .dial-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 14px;
+    }
+    .dial-item label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--ink);
+      margin-bottom: 4px;
+    }
+    .dial-item output {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+    }
+    .dial-item input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent);
+      cursor: pointer;
+      margin: 0;
+    }
+    .live-specimen {
+      margin-top: 18px;
+      border-radius: 11px;
+      padding: 18px;
+      border: 1px solid var(--border);
+      transition: background 200ms var(--ease), color 200ms var(--ease), border-color 200ms var(--ease);
+    }
+    .live-specimen h3 { margin: 0; font-size: 17px; font-weight: 600; letter-spacing: -0.02em; }
+    .live-specimen p { margin: 6px 0 0; font-size: 13px; opacity: 0.78; }
+    .specimen-foot {
+      margin-top: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+    }
+
+    /* Sections */
+    .section {
+      padding: 96px 0;
+      border-top: 1px solid var(--border);
+    }
+    .section-head {
+      max-width: 68ch;
+      margin-bottom: 44px;
+    }
+    h2 {
+      margin: 0;
+      font-size: clamp(1.9rem, 3.4vw, 2.7rem);
+      font-weight: 700;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+    }
+    .section-sub {
+      margin: 14px 0 0;
+      font-size: 16px;
+      color: var(--muted);
+    }
+
+    /* Split Proof */
+    .guard-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr);
+      gap: 32px;
+      align-items: start;
+    }
+    .guard-points {
+      display: grid;
+      gap: 20px;
+    }
+    .guard-point {
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+    }
+    .guard-point:last-child { border-bottom: 0; padding-bottom: 0; }
+    .guard-point h3 {
+      margin: 0 0 6px;
+      font-size: 17px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .guard-point p { margin: 0; font-size: 15px; color: var(--muted); }
+    .guard-console {
+      background: #161513;
+      color: #f3f1ec;
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 18px 40px rgba(22, 21, 19, 0.14);
+      min-width: 0;
+    }
+    .guard-console pre {
+      margin: 0;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      line-height: 1.65;
+      overflow-x: auto;
+    }
+    .c-ok { color: #4ade80; }
+    .c-dim { color: #9c968b; }
+
+    /* Reference File Tabs */
+    .ref-shell {
+      display: grid;
+      grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      background: var(--surface);
+      overflow: hidden;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04);
+    }
+    .ref-tabs {
+      display: flex;
+      flex-direction: column;
+      background: var(--surface-soft);
+      border-right: 1px solid var(--border);
+    }
+    .ref-tab {
+      appearance: none;
+      border: 0;
+      border-bottom: 1px solid var(--border);
+      background: transparent;
+      text-align: left;
+      padding: 16px 20px;
+      cursor: pointer;
+      display: grid;
+      gap: 2px;
+      transition: background 150ms var(--ease);
+    }
+    .ref-tab:last-child { border-bottom: 0; }
+    .ref-tab.is-active { background: var(--surface); }
+    .ref-tab strong { font-size: 14px; font-weight: 600; color: var(--ink); }
+    .ref-tab span { font-size: 12px; color: var(--muted); }
+    .ref-panel { padding: 28px 32px; }
+    .ref-panel code { color: var(--accent); font-size: 13px; }
+    .ref-panel h3 { margin: 8px 0 10px; font-size: 22px; letter-spacing: -0.02em; }
+    .ref-panel p { margin: 0 0 16px; color: var(--muted); }
+    .ref-panel ul { margin: 0; padding-left: 18px; display: grid; gap: 8px; font-size: 15px; }
+
+    /* Dark Contrast Closing Band */
+    .closing-band {
+      background: var(--ink);
+      color: var(--bg);
+      padding: 84px 0;
+    }
+    .closing-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 28px;
+    }
+    .closing-band h2 { color: var(--bg); max-width: 20ch; }
+    .closing-band p { margin: 10px 0 0; color: #b5afa4; max-width: 48ch; }
+    .closing-band .cmd-box { background: #23211e; border-color: rgba(255, 255, 255, 0.16); }
+    .closing-band .cmd-box code { color: #f6f4ef; }
+
+    .site-footer {
+      border-top: 1px solid var(--border);
+      padding: 28px 0 40px;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    .footer-links { display: flex; gap: 20px; }
+    .footer-links a { text-decoration: none; }
+    .footer-links a:hover { color: var(--ink); }
+
+    @media (max-width: 920px) {
+      .hero-grid, .guard-grid, .ref-shell { grid-template-columns: 1fr; }
+      .ref-tabs { border-right: 0; border-bottom: 1px solid var(--border); }
+    }
+    @media (max-width: 720px) {
+      .desktop-nav, .header-actions { display: none; }
+      .menu-toggle { display: inline-flex; }
+      .container { padding: 0 18px; }
+      .hero { padding: 48px 0 60px; }
+      .section { padding: 64px 0; }
+      .daylight-stage { padding: 16px; }
+      .dial-grid { grid-template-columns: 1fr; }
+      .cmd-box { width: 100%; height: auto; flex-direction: column; align-items: stretch; padding: 12px; gap: 10px; }
+      .cmd-box code { font-size: 12px; text-align: center; scrollbar-width: none; }
+      .cmd-box .btn { width: 100%; height: 38px; }
+      .install-row .btn-secondary { width: 100%; }
+      .ref-panel { padding: 22px 18px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand">
+        <span class="brand-dot" aria-hidden="true">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V4h9a5 5 0 0 1 0 10H4"/><path d="m13 14 6 6"/></svg>
+        </span>
+        <span>Recanica</span>
+      </a>
+      <nav class="desktop-nav" aria-label="Primary">
+        <a href="#studio">Dial Studio</a>
+        <a href="#guard">Under-the-rack guard</a>
+        <a href="#references">Skill files</a>
+        <a href="./obsidian-stage.html">Compare Direction 1</a>
+      </nav>
+      <div class="header-actions">
+        <a class="btn btn-secondary" href="https://github.com/booyen/recanica" target="_blank" rel="noreferrer">GitHub</a>
+        <a class="btn btn-primary" href="#install">Install skill</a>
+      </div>
+      <button type="button" class="menu-toggle" id="menu-toggle" aria-label="Open menu" aria-expanded="false" aria-controls="mobile-drawer">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+    </div>
+  </header>
+
+  <div class="mobile-drawer" id="mobile-drawer" aria-label="Mobile navigation">
+    <a class="drawer-link" href="#studio">Dial Studio</a>
+    <a class="drawer-link" href="#guard">Under-the-rack guard</a>
+    <a class="drawer-link" href="#references">Skill files</a>
+    <a class="drawer-link" href="./obsidian-stage.html">Compare Direction 1</a>
+    <a class="drawer-link" href="https://github.com/booyen/recanica" target="_blank" rel="noreferrer">GitHub</a>
+    <a class="btn btn-primary" href="#install">Install skill</a>
+  </div>
+
+  <main id="top">
+    <section class="hero" id="studio">
+      <div class="container hero-grid">
+        <div>
+          <h1>Interfaces your AI agent designs like a senior studio.</h1>
+          <p class="hero-lead">
+            Recanica replaces generic AI templates with domain-fit visual languages, plain human copy, a zero-dependency quality guard, and mandatory desktop &amp; mobile screenshot review.
+          </p>
+          <div class="install-row" id="install">
+            <div class="cmd-box">
+              <code>npx skills add booyen/recanica -g -y</code>
+              <button type="button" class="btn btn-primary copy-btn" data-copy="npx skills add booyen/recanica -g -y">Copy</button>
+            </div>
+            <a class="btn btn-secondary" href="https://github.com/booyen/recanica" target="_blank" rel="noreferrer">View on GitHub</a>
+          </div>
+          <div class="hero-meta">
+            <span>53-line core skill</span>
+            <span>Zero npm dependencies</span>
+            <span>Works in Claude, Cursor, Codex &amp; Antigravity</span>
+          </div>
+        </div>
+
+        <div class="daylight-stage">
+          <div class="studio-card">
+            <div class="preset-bar" role="group" aria-label="Visual language presets">
+              <button type="button" class="preset-btn is-active" data-preset="daylight">Tactile Daylight</button>
+              <button type="button" class="preset-btn" data-preset="obsidian">Obsidian Stage</button>
+              <button type="button" class="preset-btn" data-preset="enterprise">Luminous Enterprise</button>
+            </div>
+            <div class="dial-grid">
+              <div class="dial-item">
+                <label for="d-var">Variance <output id="o-var">6</output></label>
+                <input id="d-var" type="range" min="1" max="10" value="6" />
+              </div>
+              <div class="dial-item">
+                <label for="d-den">Density <output id="o-den">5</output></label>
+                <input id="d-den" type="range" min="1" max="10" value="5" />
+              </div>
+              <div class="dial-item">
+                <label for="d-mot">Motion <output id="o-mot">4</output></label>
+                <input id="d-mot" type="range" min="1" max="10" value="4" />
+              </div>
+              <div class="dial-item">
+                <label for="d-war">Warmth <output id="o-war">7</output></label>
+                <input id="d-war" type="range" min="1" max="10" value="7" />
+              </div>
+            </div>
+            <div class="live-specimen" id="live-specimen">
+              <h3>Checkout settled · #4821</h3>
+              <p>Funds cleared to your primary business account with zero manual reconciliation.</p>
+              <div class="specimen-foot">
+                <span id="spec-dials">6 / 5 / 4 / 7</span>
+                <strong>RM 14,800.00</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="guard">
+      <div class="container">
+        <div class="section-head">
+          <h2>Creativity stays free. Quality defects get blocked.</h2>
+          <p class="section-sub">
+            Recanica separates artistic direction from objective bugs. Your agent stays free to match the brand, while a bundled Node script catches slop and broken HTML before you ever look at a screen.
+          </p>
+        </div>
+
+        <div class="guard-grid">
+          <div class="guard-points">
+            <div class="guard-point">
+              <h3>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3 4 7v6c0 5 3.4 7.8 8 9 4.6-1.2 8-4 8-9V7l-8-4Z"/><path d="m9 12 2 2 4-4"/></svg>
+                Automated under-the-rack guard
+              </h3>
+              <p>Catches dead links, duplicate IDs, stripped focus rings, missing image alt text, reduced-motion gaps, and AI copy clichés in under a second.</p>
+            </div>
+            <div class="guard-point">
+              <h3>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7Z"/><circle cx="12" cy="12" r="3"/></svg>
+                Mandatory screenshot roast
+              </h3>
+              <p>Agents must inspect real 1280px and 375px screenshots — including open mobile drawers — name three weaknesses, and fix them before replying.</p>
+            </div>
+            <div class="guard-point">
+              <h3>
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/></svg>
+                Native library reuse
+              </h3>
+              <p>Follows the Component Ladder: uses your existing shadcn, Radix, or MUI components instead of hand-rolling fragile dropdowns or modals.</p>
+            </div>
+          </div>
+
+          <div class="guard-console">
+            <pre><code><span class="c-dim">$ node skills/recanica/scripts/audit.mjs ./src</span>
+<span class="c-ok">recanica audit · 6 file(s) · 0 FAIL · 0 WARN</span>
+
+<span class="c-dim">Checked:</span>
+  <span class="c-ok">✓</span> Copy &amp; numbering slop
+  <span class="c-ok">✓</span> Dead links, alt text, duplicate IDs
+  <span class="c-ok">✓</span> Focus-visible &amp; prefers-reduced-motion
+  <span class="c-ok">✓</span> Cross-mockup topology diversity</code></pre>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section" id="references">
+      <div class="container">
+        <div class="section-head">
+          <h2>On-demand playbooks that protect your token budget.</h2>
+          <p class="section-sub">
+            Only the 53-line core loads by default. Specialized guides stay out of context until a task actually needs them.
+          </p>
+        </div>
+
+        <div class="ref-shell">
+          <div class="ref-tabs" role="tablist" aria-label="Recanica reference files">
+            <button type="button" role="tab" aria-selected="true" class="ref-tab is-active" data-ref="craft">
+              <strong>craft.md</strong>
+              <span>6 visual languages, typography fit &amp; polish</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" class="ref-tab" data-ref="media">
+              <strong>media.md</strong>
+              <span>Backdrop plates, photography &amp; SVG fallbacks</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" class="ref-tab" data-ref="components">
+              <strong>components.md</strong>
+              <span>shadcn, Radix, MUI &amp; custom component harmony</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" class="ref-tab" data-ref="dashboard">
+              <strong>dashboard.md</strong>
+              <span>App shells, KPI strips, data tables &amp; drawers</span>
+            </button>
+          </div>
+          <div class="ref-panel" role="tabpanel" id="ref-panel" aria-live="polite">
+            <code id="ref-path">skills/recanica/references/craft.md</code>
+            <h3 id="ref-title">Six industry-neutral visual languages</h3>
+            <p id="ref-desc">Matches visual tone to the product's real audience and trust level — from Obsidian Stage and Luminous Enterprise to Tactile Daylight and Editorial Craft.</p>
+            <ul id="ref-bullets">
+              <li>Earned interactivity only — zero gimmicky widgets.</li>
+              <li>One refined sans family by default for SaaS, fintech, and web apps.</li>
+              <li>Flexible content-to-section layout heuristics instead of rigid templates.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="closing-band">
+      <div class="container closing-inner">
+        <div>
+          <h2>Ready for your next UI build.</h2>
+          <p>Install globally once and use Recanica across landing pages, dashboards, docs, and design systems.</p>
+        </div>
+        <div class="cmd-box">
+          <code>npx skills add booyen/recanica -g -y</code>
+          <button type="button" class="btn btn-primary copy-btn" data-copy="npx skills add booyen/recanica -g -y">Copy</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <span>Recanica v3 · MIT License</span>
+      <div class="footer-links">
+        <a href="https://github.com/booyen/recanica" target="_blank" rel="noreferrer">GitHub</a>
+        <a href="https://github.com/booyen/recanica/blob/main/skills/recanica/SKILL.md" target="_blank" rel="noreferrer">SKILL.md</a>
+        <a href="./obsidian-stage.html">Compare Direction 1</a>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    (() => {
+      // Mobile drawer
+      const toggle = document.getElementById("menu-toggle");
+      const drawer = document.getElementById("mobile-drawer");
+      function setDrawer(open) {
+        drawer.classList.toggle("is-open", open);
+        toggle.setAttribute("aria-expanded", String(open));
+      }
+      toggle.addEventListener("click", () => setDrawer(!drawer.classList.contains("is-open")));
+      drawer.querySelectorAll("a").forEach((a) => a.addEventListener("click", () => setDrawer(false)));
+      document.addEventListener("keydown", (e) => { if (e.key === "Escape") setDrawer(false); });
+
+      // Copy buttons
+      document.querySelectorAll(".copy-btn").forEach((btn) => {
+        btn.addEventListener("click", async () => {
+          const prev = btn.textContent;
+          try { await navigator.clipboard.writeText(btn.dataset.copy); btn.textContent = "Copied"; }
+          catch { btn.textContent = "Select & copy"; }
+          setTimeout(() => { btn.textContent = prev; }, 1600);
+        });
+      });
+
+      // Dial Studio
+      const PRESETS = {
+        daylight: { v: 6, d: 5, m: 4, w: 7 },
+        obsidian: { v: 6, d: 5, m: 4, w: 2 },
+        enterprise: { v: 4, d: 6, m: 3, w: 5 },
+      };
+      const el = { v: document.getElementById("d-var"), d: document.getElementById("d-den"), m: document.getElementById("d-mot"), w: document.getElementById("d-war") };
+      const out = { v: document.getElementById("o-var"), d: document.getElementById("o-den"), m: document.getElementById("o-mot"), w: document.getElementById("o-war") };
+      const spec = document.getElementById("live-specimen");
+      const specDials = document.getElementById("spec-dials");
+      const pBtns = document.querySelectorAll(".preset-btn");
+
+      function updateDials() {
+        const v = +el.v.value, d = +el.d.value, m = +el.m.value, w = +el.w.value;
+        out.v.textContent = v; out.d.textContent = d; out.m.textContent = m; out.w.textContent = w;
+        specDials.textContent = `${v} / ${d} / ${m} / ${w}`;
+        if (w <= 3) {
+          spec.style.background = "#111318"; spec.style.color = "#f3f5f8"; spec.style.borderColor = "rgba(255,255,255,0.12)";
+        } else if (w <= 6) {
+          spec.style.background = "#ffffff"; spec.style.color = "#0f172a"; spec.style.borderColor = "rgba(15,23,42,0.14)";
+        } else {
+          spec.style.background = "#f6f4ef"; spec.style.color = "#161513"; spec.style.borderColor = "rgba(22,21,19,0.14)";
+        }
+        spec.style.padding = `${Math.round(24 - d * 1.1)}px`;
+      }
+      Object.values(el).forEach((i) => i.addEventListener("input", () => { pBtns.forEach((b) => b.classList.remove("is-active")); updateDials(); }));
+      pBtns.forEach((btn) => btn.addEventListener("click", () => {
+        const p = PRESETS[btn.dataset.preset];
+        pBtns.forEach((b) => b.classList.toggle("is-active", b === btn));
+        el.v.value = p.v; el.d.value = p.d; el.m.value = p.m; el.w.value = p.w;
+        updateDials();
+      }));
+      updateDials();
+
+      // Reference inspector
+      const REFS = {
+        craft: {
+          path: "skills/recanica/references/craft.md",
+          title: "Six industry-neutral visual languages",
+          desc: "Matches visual tone to the product's real audience and trust level — from Obsidian Stage and Luminous Enterprise to Tactile Daylight and Editorial Craft.",
+          bullets: ["Earned interactivity only — zero gimmicky widgets.", "One refined sans family by default for SaaS, fintech, and web apps.", "Flexible content-to-section layout heuristics instead of rigid templates."],
+        },
+        media: {
+          path: "skills/recanica/references/media.md",
+          title: "4-Tier Visual Media & Stage Craft",
+          desc: "Eliminates flat empty voids by framing product UI inside real assets, bespoke generated backdrop plates, or procedural SVG lighting fallbacks.",
+          bullets: ["Uses existing project images & logos first.", "Generates canvas-matched backdrop plates when an image tool is available.", "Gracefully falls back to procedural fluted glass, grids, and SVG grain."],
+        },
+        components: {
+          path: "skills/recanica/references/components.md",
+          title: "Component Ladder & Library Harmony",
+          desc: "Stops agents from hand-rolling broken selects, popovers, or modals when shadcn, Radix, Base UI, or MUI is already installed.",
+          bullets: ["Themes library tokens from DESIGN.md to avoid stock library slop.", "Enforces shared token contracts & control geometry for custom parts."],
+        },
+        dashboard: {
+          path: "skills/recanica/references/dashboard.md",
+          title: "Dashboards, Admin Panels & App Workspaces",
+          desc: "Skips marketing drama inside authenticated apps in favor of persistent shells, crisp tabular data, filterable tables, and slide-over detail drawers.",
+          bullets: ["Ships populated, empty, skeleton loading, error+retry, and no-filter-matches states.", "Uses mobile drawer navigation and horizontal table scroll frames."],
+        },
+      };
+      const rTabs = document.querySelectorAll(".ref-tab");
+      rTabs.forEach((t) => t.addEventListener("click", () => {
+        const r = REFS[t.dataset.ref];
+        rTabs.forEach((b) => { const on = b === t; b.classList.toggle("is-active", on); b.setAttribute("aria-selected", String(on)); });
+        document.getElementById("ref-path").textContent = r.path;
+        document.getElementById("ref-title").textContent = r.title;
+        document.getElementById("ref-desc").textContent = r.desc;
+        document.getElementById("ref-bullets").innerHTML = r.bullets.map((b) => `<li>${b}</li>`).join("");
+      }));
+    })();
+  </script>
+</body>
+</html>
