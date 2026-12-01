@@ -22,3 +22,13 @@ When building 2–3 mockups (or a new site), pick **genuinely different Layout T
 - **Ban section numbering clichés:** No `01 / WORKING MEMORY`, `02 / CLI`, `03 / LIMITS`. Use natural, direct headings.
 - **Ban LLM headline formulas:** No `X, Y, zero Z` (*"Six commands, three skills, zero bloat"*), no `"The X owns the Y"`, no `"Built/Engineered for..."`, no `"Not just X, it's Y"`.
 - **Write like a real founder/engineer:** Short, direct, specific, occasionally opinionated — say what the tool actually fixes in plain speech.
+
+## 4. Section Layout Heuristics (Guide, Not Rigid Rules)
+Let the **shape of the content** suggest the section pattern — adapt or break these whenever a stronger composition fits the story:
+- **Unequal-weight visual proofs** (1 flagship + 2–3 supporting UI/diagrams) → consider an **Asymmetric Bento Grid** (skip bento for equal text-only blurbs).
+- **3–5 parallel modes, editors, or workflows** → consider **Interactive Tabs + 1 Shared Visual Stage** so deep proof stays compact.
+- **Causal sequence (`A → B → C`)** → consider a **Visual Flow Diagram or Sticky Split** rather than disconnected cards.
+- **5+ scannable commands, specs, or limits** → consider a **Hairline Table or Key-Value Matrix** for fast comparison.
+- **One strong idea + one visual artifact** → consider a **40/60 Split** or **Framed Stage**.
+- **Secondary Q&A / objections** → consider a **Compact Accordion**.
+- **Rhythm:** Order sections by the reader's decision flow and avoid repeating the exact same pattern back-to-back so the page breathes visually.
