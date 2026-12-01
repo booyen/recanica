@@ -49,6 +49,7 @@ skills/recanica/
 │   └── audit.mjs                 # Zero-dep under-the-rack guard (slop, a11y, focus, sameness)
 └── references/
     ├── craft.md                  # 6 Layout Topologies, positive visual craft recipes, anti-LLM copy
+    ├── media.md                  # 4-Tier Visual Media Ladder, bespoke backdrop plates, Stage + Frame
     ├── content.md                # Decide real content by project archetype + 3-Question Cut Test
     ├── inspiration.md            # Live reference inspection & 6-layer DNA extraction
     ├── components.md             # Component Ladder, UI libraries (shadcn/Radix/MUI), custom + library mix

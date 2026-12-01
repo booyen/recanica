@@ -23,7 +23,7 @@ Override from `DESIGN.md` or prompt; defaults:
 
 ## 2. Build With Positive Visual Craft (Kill AI Slop)
 - **Reject the AI Default Skeleton:** NEVER ship `sticky navbar → H1 + gray subhead + [cmd | Copy] → <pre> box → 01/02/03 sections`.
-- **Visual Substance Mandatory:** Every hero and proof section needs a real visual centerpiece — custom SVG architecture/flow diagram, layered interactive UI canvas, atmospheric surface depth (`inset 0 1px 0` specular hairlines, subtle lighting/grid), or dramatic typographic scale — never flat text boxes.
+- **Visual Substance & Media Stage (Kill "Styled README" Pages):** Never float plain text/code boxes on a flat empty background. Frame product UI inside atmospheric backdrop plates, cinematic lighting, overlapping multi-window compositions, or crisp custom SVG diagrams. Load `references/media.md` to use existing assets or **generate bespoke art-directed visuals** (when an image tool like `generate_image` is available).
 - **Hard Bans (Always Active):** Zero `01`/`02`/`03` numbering on sections, nav, or cards; zero small eyebrow/version text stacked above `<h1>`/`<h2>` (let headlines stand alone); reserve monospace strictly for actual code/CLI commands (never nav links, eyebrows, or card labels); zero `Built for…`/`Engineered for…`/`zero bloat` clichés; zero `border-l-4` stripes; zero 3-identical-card rows; zero fake metrics/testimonials.
 - **Components & Reuse:** Component Ladder: existing project part → installed UI library (never hand-roll `Select`, `Dialog`, `Popover`, `DropdownMenu`, `Tooltip`) → native HTML → custom part sharing the exact same tokens & geometry.
 - **Complete States:** Populated, empty, loading, error, hover/active, disabled, `:focus-visible`, zero horizontal overflow at `1280px` & `375px`, `>= 44px` mobile targets, `prefers-reduced-motion`.
@@ -42,6 +42,7 @@ node <path-to-this-skill>/scripts/audit.mjs <target-dir>
 
 ## On-Demand References
 - `references/craft.md` — 6 Layout Topologies, positive CSS/SVG visual craft recipes, anti-LLM copy voice.
+- `references/media.md` — 4-Tier Visual Media Ladder, bespoke `generate_image` backdrop plates, Stage + Frame composition.
 - `references/content.md` — Content blueprints by project archetype + 3-Question Cut Test.
 - `references/inspiration.md` — Live reference inspection & 6-layer DNA extraction.
 - `references/components.md` — Component Ladder, UI libraries (shadcn/Radix/MUI), custom + library mix.
