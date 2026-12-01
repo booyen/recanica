@@ -14,3 +14,8 @@
 3. **Technical README copy instead of non-technical clarity** → Added Outcome-First Plain-English copy rule in `SKILL.md` and `references/content.md` (human outcome in headlines, `.json`/CLI details inside interactive proofs/specs).
 4. **SVG `<text>` clipping, right-aligned orphan words, misaligned section widths, lazy 5-box rows** → Required HTML/CSS flex/grid diagram nodes + SVG connectors, shared inner `max-width` edges, left-aligned 2-col grids, and Iconoir as the default icon library.
 5. **Inline `<style>` bypassed `missing-reduced-motion`, coarse `mockup-sameness`, reference motif friction, and missing mobile nav drawer** → Fixed `audit.mjs` to scan `<style>` blocks, added stylistic-only `recanica-allow: <rule> (<reason>)`, refined sameness cues, and added the Mobile Navigation Decision Rule + 3 recurring mobile traps (`minmax(0, 1fr)` + `min-width: 0`, vertical diagram stack at `<= 640px`, 2-col CSS Grid over ASCII trees) to `references/states.md`.
+
+## 2026-12-01 · Zero-Reference 6-Direction Validation Run
+- **Result:** All 6 original topologies (50/50 split, frosted sage sandbox, obsidian+amber bento, sticky-left warm editorial, daylight relay, vermilion poster + dark band) passed `audit.mjs` (`0 FAIL · 0 WARN`, zero false positives) with zero external reference sites given.
+- **Guard proof:** `audit.mjs` caught a real `duplicate-id` (`id="bp-copy"`) before it broke JS tab switching; Tier 3 procedural SVG grain/lighting gracefully handled an image-gen HTTP 429 quota.
+- **Polish added:** Clarified inline `1.5px`-stroke Iconoir-style SVGs for zero-dep static HTML (`craft.md`), plus avoiding double-nested mobile padding (`>= 280px` inner width) and keeping dark-mode muted/inactive tabs at AA contrast (`states.md`).

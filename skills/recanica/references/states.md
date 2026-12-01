@@ -16,7 +16,7 @@
 - **Mobile navigation decision:**
   - *1–2 short links + 1 CTA* that fit comfortably at `375px` without wrapping or clipping → keep inline cleanly (no unnecessary hamburger).
   - *3+ links or multi-page navigation* → render a **real mobile menu button** (Iconoir menu icon, `>= 44×44px`, `aria-expanded`, `aria-controls`) opening a clean slide-over drawer, sheet, or full-width dropdown panel with `>= 44px` tap rows and Escape-to-close. **Never** silently hide nav links with `display: none` or let labels clip.
-- **Zero horizontal overflow:** Always use `minmax(0, 1fr)` + `min-width: 0` on CSS Grid columns holding `<pre>` or code blocks so they scroll inside their frame instead of blowing out `375px`.
+- **Zero horizontal overflow & mobile width:** Always use `minmax(0, 1fr)` + `min-width: 0` on CSS Grid columns holding `<pre>` or code blocks so they scroll inside their frame instead of blowing out `375px`. Avoid double-nested horizontal padding inside mobile cards/stages (keep inner content `>= 280px` wide), and keep dark-mode muted/inactive tab text at readable WCAG AA contrast.
 - **Diagrams & trees on mobile:** Switch wide horizontal diagrams to a vertical stacked layout at `<= 640px` (never shrink text to unreadable 5px). Use a 2-column CSS Grid instead of space-padded ASCII trees/tables so wrapping never zig-zags.
 - **Tables:** Drop secondary columns or scroll horizontally inside their own framed container.
 
