@@ -163,7 +163,7 @@ ${guest}
 **Workflow:**
 - Capture a short brief when direction is undecided: purpose, readers, main action, brand direction, stack, scope, done. \`npx recanica kickoff\` is an optional helper, not a required ceremony.
 - Before UI work: \`npx recanica decisions brief\`. Follow the decisions in force; change one by adding an entry that supersedes it.
-- Every page: brief → build → look at it at small and large widths (the recanica-page skill can guide this).
+- Every page: brief → build → \`npx recanica verify --url <url>\` at small and large widths. It checks measurable defects; a person still approves the look. If you cannot view the page, say so instead of claiming a visual review.
 - Made a UI/UX decision? \`npx recanica decisions new --title "…"\`. Caught a mistake? \`npx recanica decisions new --trap\`, with a guard so it can't come back.
 
 **Guards:** a Claude Code Stop hook runs \`npx recanica guard --hook claude\`; a pre-commit hook and CI run the same check. Only objective blockers fail. A deliberate override gets \`recanica-ignore: <reason>\` on the line.

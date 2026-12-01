@@ -104,7 +104,7 @@ Check copy with `npx recanica slop --text "…"` when useful. The checker finds 
 1. Read the brief, tokens and decision log.
 2. Choose the smallest change that answers the purpose.
 3. Implement in the project's own system.
-4. Verify with `npx recanica verify --url <url>`: source, copy, the decision log and the rendered pages. It reports DONE only when every stage passes.
+4. Verify with `npx recanica verify --url <url>`: source, copy, the decision log and the rendered pages. It reports DONE only when every stage passes. The audit is a browser measuring defects, not a person approving the look; if you cannot view the page, say so and ask for that review.
 5. Record non-obvious decisions and update the handoff file.
 
 A throwaway prototype is useful when uncertainty is high. It is not mandatory for every page. Do not start in production code when the direction is still undecided and the user wants to review options.

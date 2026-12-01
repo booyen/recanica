@@ -119,6 +119,25 @@ export function auditPage() {
         }
       }
     }
+
+    // A row of three or four equal surfaced boxes with the same shape: the generic feature/card row.
+    // Stat strips (no body paragraphs), nav items and columns of different widths don't qualify.
+    for (const parent of Array.from(document.querySelectorAll("body *"))) {
+      if (!visible(parent) || parent.closest("[data-audit-ignore], nextjs-portal")) continue;
+      const kids = Array.from(parent.children).filter((k) => visible(k) && !k.closest("svg"));
+      if (kids.length < 3 || kids.length > 4) continue;
+      const rects = kids.map((k) => k.getBoundingClientRect());
+      const { width: w, height: h, top } = rects[0];
+      if (w < 100 || h < 160) continue;
+      if (!rects.every((r) => Math.abs(r.width - w) < 3 && Math.abs(r.height - h) < 3 && Math.abs(r.top - top) < 3)) continue;
+      if (!kids.every((k) => k.querySelectorAll("p").length >= 2)) continue;
+      const styles = kids.map((k) => { const cs = getComputedStyle(k); return `${cs.backgroundColor}|${cs.borderRadius}|${cs.boxShadow}|${cs.borderTopWidth}`; });
+      if (new Set(styles).size !== 1) continue;
+      if (/^(?:rgba\(0, 0, 0, 0\)|transparent)\|0px\|none\|0px$/.test(styles[0])) continue; // plain columns, no surface
+      const text = kids[0].textContent.trim().replace(/\s+/g, " ").slice(0, 40);
+      issues.push({ rule: "equal-card-row", detail: `${kids.length} equal cards in one row: "${text}"` });
+      break;
+    }
     return issues;
 
   })();
@@ -176,7 +195,7 @@ export function auditPage() {
   return [...layout, ...ux, ...surfaces];
 }
 
-export const LAYOUT_RULES = ["page-overflow", "sideways-scroll", "truncated-label", "text-overflow", "clipped-text", "wrapped-label", "overlap", "table-edges", "surface-padding", "stretched-rows"];
+export const LAYOUT_RULES = ["page-overflow", "sideways-scroll", "truncated-label", "text-overflow", "clipped-text", "wrapped-label", "overlap", "table-edges", "surface-padding", "stretched-rows", "equal-card-row"];
 export const UX_RULES = ["unnamed-control", "small-target", "dead-link", "unlabelled-field", "duplicate-id"];
 
 /**
@@ -554,7 +573,7 @@ export function auditQuality() {
 export const RULE_LEVELS = {
   must: ["page-overflow", "sideways-scroll", "truncated-label", "text-overflow", "clipped-text", "overlap", "wrapped-label", "contrast", "unnamed-control", "unlabelled-field",
     "small-target", "dead-link", "duplicate-id", "focus-visible", "spec-copy", "tiny-text", "no-title", "error-wiring", "broken-page", "runtime-error"],
-  should: ["inconsistent", "table-edges", "surface-padding", "stretched-rows",
+  should: ["inconsistent", "table-edges", "surface-padding", "stretched-rows", "equal-card-row",
     "busy-primary", "busy-actions", "busy-type", "busy-surfaces", "busy-lines", "busy-nesting", "busy-badges", "busy-icons", "busy-text",
     "busy-table", "busy-form", "busy-nav", "no-focal-point", "flat-hierarchy", "title-below-fold", "action-below-fold", "alignment",
     "spacing-rhythm", "content-width", "two-right-edges", "ragged-section", "lone-word", "uneven-columns", "cramped", "rhythm", "line-length", "vague-labels", "no-current-nav", "eyebrows", "redundant-eyebrow"],

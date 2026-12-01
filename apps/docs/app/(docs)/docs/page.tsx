@@ -70,13 +70,13 @@ export default function Page() {
 
       <H2 id="checks">Checks</H2>
       <P>Run these commands in the project. A blocker must show a reproducible problem and a concrete fix; style and copy findings warn.</P>
-      <div className="mt-flow grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-flow divide-y overflow-hidden rounded-xl border">
         {checks.map(([command, covers, effect]) => (
-          <Surface key={command} className="flex h-full flex-col gap-3">
+          <div key={command} className="bg-panel px-5 py-3">
             <code className="font-mono text-sm [overflow-wrap:anywhere]">{command}</code>
-            <p className="text-sm text-muted-foreground">{covers}</p>
-            <p className="mt-auto text-xs text-muted-foreground">{effect}</p>
-          </Surface>
+            <p className="mt-1 text-sm text-muted-foreground">{covers}</p>
+            <p className="mt-1 text-xs text-muted-foreground">{effect}</p>
+          </div>
         ))}
       </div>
       <P>Setup and the full command reference are in <Link href="/docs/installation" className="underline underline-offset-2">Installation</Link>.</P>

@@ -26,9 +26,9 @@ Rules for the work itself:
 - **Reuse the project's parts.** If a part is missing, add one part in the project's system. Do not copy code out of this repo as a house style.
 - **Evidence before judgment.** A check blocks only with a reproducible problem and a concrete fix. Warnings are advice; override them with a recorded reason.
 - **Check what matters:** readable text, visible focus, links, overflow, responsive behaviour, naming, reuse, and consistency within the project.
-- **Brief before build.** For any page, write the purpose, reader, questions in order and what was left out. Look at the result at 1280px and 375px.
+- **Brief before build.** For any page, write the purpose, reader, questions in order and what was left out. The rendered check runs at 1280px and 375px; approval of the look belongs to a person viewing the page.
 - **Plain copy.** Say what happens. Check generic phrasing with `npx recanica slop --text "…"` when useful.
-- **Done means verified:** `npx recanica verify --url <url>` reports DONE only when the source, copy, decision log and rendered pages all pass; then a handoff entry in `TODO.md`.
+- **Done means verified:** `npx recanica verify --url <url>` reports DONE only when the source, copy, decision log and rendered pages all pass; then a handoff entry in `TODO.md`. If you cannot view the rendered page yourself, say so: a passing audit is evidence about measurable defects, not visual sign-off.
 
 If `npx recanica` cannot be found, install or publish the package first. Do not fall back to copying this repo's code as a house style.
 

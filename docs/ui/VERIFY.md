@@ -1,7 +1,7 @@
 # Verification
 
 - verdict: DONE
-- at: 2026-11-30T10:42:39.702Z
+- at: 2026-12-01T02:48:56.634Z
 - command: npx recanica verify
 - url: https://recanica-docs.bokbong-hehe.workers.dev
 - widths: 375/900/1280

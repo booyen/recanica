@@ -25,7 +25,7 @@
 
 1. Write a short brief: purpose, reader, the one action that matters, brand direction, stack, scope and done condition.
 2. Build in the project's own system. Reuse a part; if one is missing, add one shared part and use it where it applies.
-3. Look at the page at 1280px and 375px, and in a narrow container if it can be embedded.
+3. The rendered check runs at 1280px and 375px, and in a narrow container if it can be embedded. A person still approves the visual result; a CLI audit only measures defects.
 4. Run `npx recanica verify --url <url>`: source, copy, decisions and every rendered page in one gate. Fix findings or record a reason; it reports DONE only when all pass.
 5. Record non-obvious decisions and caught mistakes in `docs/ui/DECISIONS.md` with a guard.
 

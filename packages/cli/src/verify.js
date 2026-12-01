@@ -88,9 +88,9 @@ export async function runVerify(root, flags, log) {
     if (!rendered) {
       stages.push({ name: "rendered", state: "FAIL", detail: "Playwright is not installed", fix: "npm i -D playwright && npx playwright install chromium" });
     } else {
-      stages.push({ name: "rendered", state: rendered.must ? "FAIL" : "PASS",
+      stages.push({ name: "rendered", state: rendered.must || rendered.should ? "FAIL" : "PASS",
         detail: `${rendered.pages} pages at ${widths.join("/")}px · ${rendered.must} must-fix · ${rendered.should} should`,
-        fix: "npx recanica audit <url>" });
+        fix: rendered.must ? "npx recanica audit <url>" : "fix the should finding, or record it in recanica.config.json \"allow\" with a reason" });
       if (verbose) for (const r of rendered.results) {
         if (!r.must.length && !r.should.length) continue;
         log(`\n${r.url} @ ${r.width}px`);

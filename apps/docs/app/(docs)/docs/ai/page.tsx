@@ -33,15 +33,13 @@ export default function Page() {
       </DocsPageHeader>
 
       <H2 id="how">How it works</H2>
-      <ol className="mt-flow grid gap-4 sm:grid-cols-3">
-        {steps.map(([title, body], index) => (
-          <li key={title} className="rounded-xl border bg-panel p-panel">
-            <span className="font-mono text-xs text-muted-foreground">{index + 1}</span>
-            <p className="mt-2 font-medium">{title}</p>
-            <p className="mt-1 text-sm text-muted-foreground">{body}</p>
-          </li>
+      <div className="mt-flow space-y-3">
+        {steps.map(([title, body]) => (
+          <p key={title}>
+            <span className="font-medium">{title}.</span> {body}
+          </p>
         ))}
-      </ol>
+      </div>
 
       <H2 id="prompts">Prompts</H2>
       <P>Each prompt embeds the current rules. Recanica ships no required palette, font, radius, spacing scale or component set.</P>

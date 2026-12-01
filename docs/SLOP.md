@@ -2,7 +2,7 @@
 
 The defaults generated UI falls back to, and what to do instead. `recanica check`, `slop` and `guard` catch the *code* findings on every change. `recanica audit` and `recanica review` catch the *page* findings on a rendered URL. The review findings need a person and the page brief.
 
-A deliberate exception gets `recanica-ignore: <reason>` on the line, so the reason is in the diff. Visual values stay with the project: the surface defaults below are advice, and the project can choose one deliberately with a recorded reason.
+A deliberate exception gets `recanica-ignore: <reason>` on the line, so the reason is in the diff. Visual values stay with the project: the surface defaults below are advice, and the project can choose one deliberately with a recorded reason. `recanica verify` reports DONE only when no unaccepted `should` finding remains; accept one with a rule, path and reason in `recanica.config.json` "allow".
 
 ## Copy
 
