@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Recanica v3 — Mockup Switcher</title>
+  <style>
+    * { box-sizing: border-box; }
+    html, body { margin: 0; height: 100%; background: #090a0d; color: #f3f5f8; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+    .bar { height: 52px; display: flex; align-items: center; justify-content: space-between; padding: 0 16px; background: #111318; border-bottom: 1px solid rgba(255,255,255,0.1); gap: 12px; }
+    .group { display: flex; gap: 6px; flex-wrap: wrap; }
+    button, a.open-direct { appearance: none; border: 1px solid rgba(255,255,255,0.16); background: transparent; color: #a0a7b5; font: 500 13px/1 inherit; padding: 8px 12px; border-radius: 8px; cursor: pointer; text-decoration: none; }
+    button.on { background: #f3f5f8; color: #090a0d; border-color: #f3f5f8; font-weight: 600; }
+    .stage { height: calc(100% - 52px); display: flex; justify-content: center; background: #0d0f14; overflow: auto; }
+    iframe { border: 0; width: 100%; height: 100%; background: #fff; transition: width 180ms ease; }
+    iframe.mobile { width: 375px; border-left: 1px solid rgba(255,255,255,0.12); border-right: 1px solid rgba(255,255,255,0.12); }
+  </style>
+</head>
+<body>
+  <div class="bar">
+    <div class="group">
+      <button id="b1" class="on" type="button">1. Obsidian Stage</button>
+      <button id="b2" type="button">2. Tactile Daylight</button>
+    </div>
+    <div class="group">
+      <button id="sd" class="on" type="button">Desktop</button>
+      <button id="sm" type="button">375px Mobile</button>
+      <a id="direct" class="open-direct" href="./obsidian-stage.html" target="_blank" rel="noreferrer">Open tab ↗</a>
+    </div>
+  </div>
+  <div class="stage">
+    <iframe id="frame" src="./obsidian-stage.html" title="Recanica Mockup Preview"></iframe>
+  </div>
+  <script>
+    const frame = document.getElementById("frame");
+    const direct = document.getElementById("direct");
+    const b1 = document.getElementById("b1"), b2 = document.getElementById("b2");
+    const sd = document.getElementById("sd"), sm = document.getElementById("sm");
+    function show(url, isOne) {
+      b1.classList.toggle("on", isOne);
+      b2.classList.toggle("on", !isOne);
+      frame.src = url;
+      direct.href = url;
+    }
+    b1.onclick = () => show("./obsidian-stage.html", true);
+    b2.onclick = () => show("./tactile-daylight.html", false);
+    sd.onclick = () => { sd.classList.add("on"); sm.classList.remove("on"); frame.classList.remove("mobile"); };
+    sm.onclick = () => { sm.classList.add("on"); sd.classList.remove("on"); frame.classList.add("mobile"); };
+  </script>
+</body>
+</html>
