@@ -1,56 +1,66 @@
-# Recanica
+# Recanica v3
 
-**A project-owned UI working method.** Recanica helps people and AI tools record interface decisions, build with the project's own parts, and check the rendered result. It ships no required kit, palette, type scale, spacing scale, component set or house look. The old UI kit is archived outside this product.
+**Taste + Discipline for AI-built interfaces.** A single, zero-dependency skill that pairs opinionated visual craft (tunable dials, content architecture, reference translation, anti-slop) with brief-first structure, complete interactive states, and honest screenshot-first visual self-critique.
 
-> Using Recanica in another project, or an AI tool asked to study this repo? Start in your own project:
->
-> ```bash
-> npx recanica start
-> ```
->
-> It reads the project and reports the next step. Do not copy code from this repo as a default.
+No CLI. No MCP server. No config ceremony. No UI kit.
 
-## What is here
+---
 
-| Path | Purpose |
-|---|---|
-| [`packages/cli`](packages/cli) | `recanica` CLI: start, init, kickoff, rules, checks, decisions, audits and review |
-| [`packages/mcp`](packages/mcp) | `@recanica/mcp`: rules, start and checks, kickoff questions, copy checks and setup for AI tools |
-| [`apps/docs`](apps/docs) | Self-contained docs site; its visual decisions are site-owned |
-| [`docs/ai`](docs/ai) | Rules template, skills and brief template; the source for generated AI context |
-| [`docs/guides`](docs/guides) | Method-first guides: new projects, AI tools, existing sites |
-| [`docs/ui/DECISIONS.md`](docs/ui/DECISIONS.md) | Decisions and traps for this repo, with guards |
+## Install
 
-## The method
-
-1. Write a short brief: purpose, reader, the one action that matters, brand direction, stack, scope and done condition.
-2. Build in the project's own system. Reuse a part; if one is missing, add one shared part and use it where it applies.
-3. The rendered check runs at 1280px and 375px, and in a narrow container if it can be embedded. A person still approves the visual result; a CLI audit only measures defects.
-4. Run `npx recanica verify --url <url>`: source, copy, decisions and every rendered page in one gate. Fix findings or record a reason; it reports DONE only when all pass.
-5. Record non-obvious decisions and caught mistakes in `docs/ui/DECISIONS.md` with a guard.
-
-Checks are predicates with evidence, not taste. Explicit user intent wins. Warnings never block; a blocker needs a reproducible problem and a concrete fix.
-
-## AI tools
+### Agent Skills CLI (Claude Code, Cursor, Codex, Antigravity, Windsurf)
 
 ```bash
-npx recanica rules
-claude mcp add recanica -- npx -y @recanica/mcp
+npx skills add booyen/recanica
 ```
 
-The MCP server exposes `get_rules`, `get_start`, `get_checks`, `get_kickoff_questions`, `check_copy` and `get_setup`, plus the `apply-recanica` and `recanica-page` prompts. Its snapshot is built from this repo's rules, skills, kickoff questions and copy rules.
+### Manual install
 
-## Develop
+Copy [`skills/recanica`](skills/recanica) into your agent's skills directory (for example `.claude/skills/recanica`, `.cursor/skills/recanica`, or `~/.gemini/antigravity/skills/recanica`).
 
-```bash
-pnpm install
-pnpm dev             # docs site at http://localhost:3100
-pnpm build && pnpm typecheck
-pnpm test            # CLI fixtures and MCP smoke test
-pnpm lint:copy       # AI phrasing, filler and placeholder text
-pnpm lint:decisions  # decision-log shape and guards
-pnpm lint:design     # recanica check on the docs site only
-pnpm changeset       # record a release note for CLI/MCP changes
+---
+
+## What is inside
+
+```text
+skills/recanica/
+├── SKILL.md                      # Core 4-step Taste + Discipline operating loop
+└── references/
+    ├── content.md                # Decide real content by project archetype + 3-Question Cut Test
+    ├── inspiration.md            # Translate reference sites (e.g. Polar.sh) into structural DNA without cloning
+    ├── anti-slop.md              # Concrete visual, structural, and copy ban list + replacements
+    ├── states.md                 # Empty, loading, error, focus, responsive, and motion craft
+    ├── critique.md               # Desktop (1280px) & mobile (375px) screenshot critique + Honesty Rule
+    └── mobile.md                 # Native mobile overlay (SwiftUI, Flutter, Jetpack Compose)
 ```
 
-See [CONTRIBUTING.md](CONTRIBUTING.md), [AGENTS.md](AGENTS.md) and [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md).
+---
+
+## How it works
+
+1. **Lock direction & real content first** — Read `DESIGN.md` if present, or state a concise 6-line brief with 4 tunable craft dials (`DESIGN_VARIANCE`, `VISUAL_DENSITY`, `MOTION_INTENSITY`, `WARMTH`) and real content derived from the project, not a generic SaaS template.
+2. **Build with craft** — Strong typographic hierarchy, varied section composition, calm 3-tier surfaces, one disciplined accent, real copy, and project-owned reuse.
+3. **Ship every state** — Populated, empty, loading, error, hover/active, keyboard focus, and zero-overflow responsive layouts at `1280px` and `375px`.
+4. **Critique the rendered pixels** — Capture and inspect actual screenshots at `1280px` and `375px`. If no browser tool is available, say so honestly instead of faking visual sign-off.
+
+---
+
+## Tuning the dials
+
+Override any dial (`1–10`) in your prompt or your project's optional `DESIGN.md`:
+
+- `DESIGN_VARIANCE` (default `6`) — grid-calm (`1–3`) to purposeful asymmetry (`4–7`) to bold editorial (`8–10`)
+- `VISUAL_DENSITY` (default `5`) — spacious editorial (`1–3`) to balanced product (`4–7`) to dense console (`8–10`)
+- `MOTION_INTENSITY` (default `4`) — subtle state feedback (`1–3`) to crisp choreography (`4–7`) to expressive motion (`8–10`)
+- `WARMTH` (default `5`) — crisp technical monochrome (`1–3`) to tactile neutrals (`4–7`) to warm editorial (`8–10`)
+
+---
+
+## Versions & branches
+
+- `main` — Recanica v3 (pure skill-first repo)
+- `website` — Static-friendly single promotional landing page, built with Recanica v3
+- `archive/v2` (tag `v2-archive`) — Archived v2 CLI, MCP server, and multi-page docs
+- [`booyen/recanica-kit`](https://github.com/booyen/recanica-kit) — Archived 1.x component kit
+
+MIT License.
