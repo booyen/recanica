@@ -44,13 +44,16 @@ Use recanica to audit and redesign our homepage. Screenshot 1280px and 375px fir
 
 ```text
 skills/recanica/
-├── SKILL.md                      # Core 4-step loop, 4 craft dials, ≤30-line DESIGN.md cap
+├── SKILL.md                      # Core Creativity + Guard loop, 4 craft dials, ≤30-line DESIGN.md cap
+├── scripts/
+│   └── audit.mjs                 # Zero-dep under-the-rack guard (slop, a11y, focus, sameness)
 └── references/
+    ├── craft.md                  # 6 Layout Topologies, positive visual craft recipes, anti-LLM copy
     ├── content.md                # Decide real content by project archetype + 3-Question Cut Test
-    ├── inspiration.md            # Translate reference sites (e.g. Polar.sh) into structural DNA
+    ├── inspiration.md            # Live reference inspection & 6-layer DNA extraction
     ├── components.md             # Component Ladder, UI libraries (shadcn/Radix/MUI), custom + library mix
     ├── anti-slop.md              # Concrete visual, structural, and copy ban list + fixes
-    ├── states.md                 # Empty, loading, error, focus, responsive, and motion craft
+    ├── states.md                 # Empty, loading, error, focus, responsive, optional load/scroll motion
     ├── critique.md               # Desktop (1280px) & mobile (375px) screenshot rubric + Honesty Rule
     └── mobile.md                 # Native mobile overlay (SwiftUI, Flutter, Jetpack Compose)
 ```

@@ -1,50 +1,51 @@
 ---
 name: recanica
-description: Taste + Discipline UI skill for building or redesigning web and mobile interfaces with craft dials, real content, complete states, and screenshot critique.
+description: Taste + Discipline UI skill combining creative divergence, visual craft, under-the-rack automated guards, and adversarial screenshot critique.
 ---
 
-# Recanica v3 — Taste + Discipline
+# Recanica v3 — Creativity + Guard
 
-Build interfaces that look intentional, say something real, work in every state, and pass visual inspection.
+Recanica has two non-negotiable halves: **real creative art direction** (never predictable AI templates) and **hard under-the-rack guards** (never rubber-stamping slop). Both are mandatory.
 
 ## Craft Dials (1–10)
-Override from `DESIGN.md` or user prompt; otherwise use defaults:
+Override from `DESIGN.md` or prompt; defaults:
 - `DESIGN_VARIANCE` (`6`): 1–3 symmetric grid · 4–7 purposeful asymmetry · 8–10 bold editorial
 - `VISUAL_DENSITY` (`5`): 1–3 spacious editorial · 4–7 balanced product · 8–10 dense tool/console
-- `MOTION_INTENSITY` (`4`): 1–3 hover/focus only · 4–7 crisp transitions (+ optional load/scroll motion if requested) · 8–10 expressive choreography
+- `MOTION_INTENSITY` (`4`): 1–3 hover/focus only · 4–7 crisp transitions (+ optional load/scroll motion) · 8–10 expressive choreography
 - `WARMTH` (`5`): 1–3 crisp monochrome/instrument · 4–7 tactile neutrals + 1 accent · 8–10 warm editorial
 
-## 1. Lock Direction, Stack & Content (Before Code)
-- **Check the repo first:** Inspect `package.json`, existing global CSS/Tailwind version (v3 vs v4), installed icon/UI libraries, and light/dark theme variables. Never import uninstalled packages, inject conflicting global resets, or hardcode colors that break an existing theme toggle.
-- Read `DESIGN.md` if present and obey it. Keep any `DESIGN.md` you create/update **≤ 30 lines** (purpose, dials, palette/fonts, shared parts, left-out items).
-- If the user names a reference site (e.g. Polar.sh, PayloadCMS), load `references/inspiration.md` and **inspect the live site first** if you have browser/fetch tools — never guess its look from memory.
-- For new projects or landing pages, load `references/content.md`. Mine real facts from the repo or ask ≤ 3 sharp questions. Cut any section without real proof.
-- **Default Multi-Mockup Rule:** For any new project or full redesign **without** a locked `DESIGN.md`, propose **2–3 structurally distinct mockup directions** (hero + signature proof slice with genuinely different layouts, type, and moods — never color-swaps) even if the user didn't ask for multiple options. Lock `DESIGN.md` once chosen. *(Skip for small tweaks, single components, or when `DESIGN.md` already exists.)*
-- State a 5-line brief before coding: purpose & reader, section order + primary action, dial values + palette/type, and what is intentionally omitted.
+## 1. Divergent Direction, Stack & Real Content (Before Code)
+- **Check the repo first:** Inspect `package.json`, Tailwind v3/v4, global CSS, installed UI/icon libraries, and light/dark theme variables. Never import uninstalled packages or break existing theme toggles.
+- Read `DESIGN.md` if present (keep any `DESIGN.md` **≤ 30 lines**).
+- **Named reference sites** (e.g. Polar.sh, PayloadCMS): load `references/inspiration.md` and **open/inspect the live URL first** if browser/fetch tools exist — never guess from memory.
+- **Default Multi-Mockup Rule:** For any new project or full redesign without `DESIGN.md`, load `references/craft.md` and propose **2–3 mockups using genuinely DIFFERENT Layout Topologies** (never 1 layout in 3 color costumes). Skip for small tweaks or when `DESIGN.md` exists.
+- **Real Content:** Load `references/content.md` for new sites/pages. Mine real repo facts; cut any section without real proof.
 
-## 2. Build With Real Visual Craft (Web-First)
-- **Visual Substance (Kill "Text + Box" Pages):** Never build a page out of flat bordered `<div>` boxes full of monospace text. Every hero and proof band needs a real focal artifact — layered product UI surfaces, interactive controls, crisp custom SVG architecture/flow diagrams, or deliberate lighting and depth.
-- **Hard Slop Bans (Always Active):** Never ship rounded pill-badge eyebrows above heroes, decorative `border-l-4` colored stripes on cards, 3 identical feature cards in a row, green-on-black hacker terminal themes, purple-blue glow blobs, or the lazy "text left + floating terminal box right" hero default.
-- **Type:** Strong display-to-body scale contrast, intentional font pairing, tight display tracking (`-0.02em` to `-0.04em`), `55–72ch` prose measure, `tabular-nums` on numbers.
-- **Layout & Surfaces:** Vary section structures to fit content. Container owns gutters and shared alignment edges; group by proximity before borders. Use a 3-tier surface hierarchy + **one** disciplined accent.
-- **Components & Reuse:** Follow the Component Ladder: existing project part → installed UI library (never hand-roll `Select`, `Dialog`, `Popover`, `DropdownMenu`, `Tooltip`) → native HTML → custom part sharing the exact same tokens & control geometry. Extract once a pattern repeats twice.
-- **Honest Copy:** Concrete nouns and verb CTAs. Zero hype words, fake logos, invented metrics, or fake testimonials. Mark missing proof as `[NEED REAL: ...]`.
+## 2. Build With Positive Visual Craft (Kill AI Slop)
+- **Reject the AI Default Skeleton:** NEVER ship `sticky navbar → H1 + gray subhead + [cmd | Copy] → <pre> box → 01/02/03 sections`.
+- **Visual Substance Mandatory:** Every hero and proof section needs a real visual centerpiece — custom SVG architecture/flow diagram, layered interactive UI canvas, atmospheric surface depth (`inset 0 1px 0` specular hairlines, subtle lighting/grid), or dramatic typographic scale — never flat text boxes.
+- **Hard Bans (Always Active):** Zero `01 / 02 / 03` eyebrow numbering, zero `X, Y, zero Z` headline clichés, zero pill-badge hero eyebrows, zero `border-l-4` card stripes, zero 3-identical-card rows, zero green-on-black hacker themes, zero fake metrics/testimonials.
+- **Components & Reuse:** Component Ladder: existing project part → installed UI library (never hand-roll `Select`, `Dialog`, `Popover`, `DropdownMenu`, `Tooltip`) → native HTML → custom part sharing the exact same tokens & geometry.
+- **Complete States:** Populated, empty, loading, error, hover/active, disabled, `:focus-visible`, zero horizontal overflow at `1280px` & `375px`, `>= 44px` mobile targets, `prefers-reduced-motion`.
 
-## 3. Complete Interactive States
-- Handle **populated, empty, loading, error, hover/active, disabled, and `:focus-visible`** states.
-- Semantic HTML: `<button>` for actions, real `<a href>` for navigation, `<label>` on every field.
-- Zero horizontal page overflow at **1280px** and **375px**; `>= 44px` mobile touch targets; respect `prefers-reduced-motion`. On-load & scroll-reveal animations are optional — load `references/states.md` when requested.
+## 3. MANDATORY Under-the-Rack Guard (Run Before Showing User)
+Run the bundled zero-dependency guard script on your generated files:
+```bash
+node <path-to-this-skill>/scripts/audit.mjs <target-dir>
+```
+**Do NOT present work until `audit.mjs` exits `0` (0 FAILs)** and every WARN (`text-box-only`, `mockup-sameness`, `vague-cta`, `missing-reduced-motion`) is fixed or explicitly justified.
 
-## 4. Screenshot-First Visual Critique (Honesty Rule)
-- Capture and inspect actual screenshots at **1280px** and **375px** using any available browser tool (Playwright, headless Chrome, Chrome MCP, browser subagent). Verify zero broken images/404s or console errors.
-- Grade **visual craft**, not just overflow: if it looks like flat text boxes, generic AI templates, or misses the reference's real polish, rebuild the weak section and re-screenshot.
-- **Honesty Rule:** If no browser/screenshot tool exists in your environment, say so plainly and ask the user to inspect. Never claim visual sign-off from code alone.
+## 4. Adversarial Screenshot Roast (Honesty Rule)
+- Capture and inspect screenshots at **1280px** and **375px** (check zero 404s / console errors).
+- **Senior Designer Roast (Mandatory):** Before showing the user, explicitly name **3 things that still look AI-generated, flat, or predictable** in your own screenshots — **fix them**, re-run `audit.mjs`, and re-screenshot.
+- **Honesty Rule:** If no browser tool exists in your environment, state plainly that visual inspection was not performed. Never fake visual sign-off.
 
-## On-Demand References (Load ONLY Matching Triggers)
-- `references/content.md` — **Trigger:** new project, landing page, or deciding what sections/copy belong.
-- `references/inspiration.md` — **Trigger:** user named a reference site or visual style to emulate.
-- `references/components.md` — **Trigger:** using a UI library (shadcn, Radix, MUI), design systems, or mixing custom + library components.
-- `references/anti-slop.md` — **Trigger:** full visual/copy slop audit on marketing pages or dashboards.
-- `references/states.md` — **Trigger:** interactive forms, tables, modals, or on-load/scroll-reveal animations.
-- `references/critique.md` — **Trigger:** running visual critique or redesigning an existing page.
-- `references/mobile.md` — **Trigger:** SwiftUI, Flutter, or Jetpack Compose.
+## On-Demand References
+- `references/craft.md` — 6 Layout Topologies, positive CSS/SVG visual craft recipes, anti-LLM copy voice.
+- `references/content.md` — Content blueprints by project archetype + 3-Question Cut Test.
+- `references/inspiration.md` — Live reference inspection & 6-layer DNA extraction.
+- `references/components.md` — Component Ladder, UI libraries (shadcn/Radix/MUI), custom + library mix.
+- `references/anti-slop.md` — Full visual, structural, and copy slop ban list.
+- `references/states.md` — Interactive states, forms, tables, and optional safe load/scroll animations.
+- `references/critique.md` — 7-point pixel rubric & existing-page redesign flow.
+- `references/mobile.md` — Native mobile overlay (SwiftUI, Flutter, Jetpack Compose).
