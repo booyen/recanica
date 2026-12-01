@@ -2,13 +2,17 @@
 
 Everything here is a **flexible craft toolkit**, never a rigid checklist. **Domain & brand fit always come first** — pick and invent what fits *this* product.
 
-## 1. Match the Domain First (Then Diverge Inside It)
-- **Corporate / Enterprise SaaS / Regulated Fintech** (e.g. Stripe, Adyen, Airwallex, Ramp): Institutional clarity, authoritative sans typography, structured multi-product architecture, buyer-persona segmentation, realistic product/card/app visuals, and authentic partner/compliance trust strips (real SVGs or clean wordmarks — never gray text pills). *Do NOT force serif studio rails or agency posters onto corporate fintechs.*
-- **Developer Tools / CLIs / APIs:** Sharp technical authority, interactive live sandboxes, code/diff previews, clean architectural diagrams.
-- **Editorial / Studios / Luxury / Consumer:** Expressive display typography, generous breathing room, rich photography, bold pacing.
+## 1. Visual Languages & How to Choose (Flexible Toolkit)
+Pick (or blend) the language that matches the product's trust level and audience — **never force an off-brand direction just to hit a mockup count**:
 
-**Optional Layout Toolkit** (pick what fits the domain — never repeat one skeleton across mockups):
-- *Product-First Interactive Viewport* · *Framed Stage (Polar-style)* · *Asymmetric Bento Visual Architecture* · *Interactive Sandbox Hero* · *50/50 Contrast Split* · *Sticky-Left Editorial Split* · *Edge-to-Edge Typographic Poster*.
+1. **Obsidian Stage** *(Polar.sh · Linear · Raycast)* — Deep charcoal canvas, `1px` hairlines (`rgba(255,255,255,0.08)`), `inset 0 1px 0` specular top highlights, atmospheric backdrop plates framing crisp product UI.
+2. **Architectural Contrast** *(PayloadCMS · Vercel · Sanity)* — Full-bleed dark/light band inversions, fine structural grid lines, dramatic display scale, overlapping multi-window product collages.
+3. **Tactile Daylight** *(Clutch.io · Cursor · Attio · Ramp)* — Warm paper or crisp off-white canvas, hairline `rgba(0,0,0,0.08)` borders, one disciplined accent, living interactive scenarios and plain human copy.
+4. **Luminous Enterprise** *(Stripe · Adyen · Airwallex · Wise)* — Authoritative bright canvas with subtle atmospheric mesh/depth, crisp unified sans typography, structured multi-product hierarchy, real partner/trust strips, and high-craft product/hardware visuals.
+5. **Editorial Craft** *(Monograph · boutique studios · hospitality)* — Generous breathing room, expressive display serif + calm sans pairing, warm tactile surfaces, and rich photography.
+6. **Kinetic Bold** *(Teenage Engineering · Figma · standout launches)* — Oversized display type, crisp color-blocked contrast bands, tactile instrument precision, unmistakable brand personality.
+
+**How to choose:** (1) User intent or named reference wins first. (2) Otherwise match the audience signal: *corporate/B2B/enterprise/regulated* → Luminous Enterprise, Tactile Daylight, or Architectural Contrast; *dev/AI/pro tools* → Obsidian Stage, Architectural Contrast, or Tactile Daylight; *studios/hospitality/luxury* → Editorial Craft or Tactile Daylight; *consumer/hardware/launches* → Kinetic Bold, Tactile Daylight, or Obsidian Stage. (3) For 2–3 mockups, pick **2–3 distinct languages within the matching tier** (or invent freely if the brief calls for it).
 
 ## 2. Positive Visual Craft & Expensive Finish
 - **One Signature "Surprise Me" Moment (Earned, Never Gimmicky):** Every page should earn at least one unexpected, product-native craft moment that feels **effortless and expensive** (e.g. a crisp real-product preview, refined tactile motion, or bold sculptural composition). **Never** invent weird gimmicky widgets (like forced calculators or clunky "sector matchers") just to be "interactive" — interactivity must feel native to the product.
