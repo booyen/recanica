@@ -17,18 +17,21 @@ When building 2–3 mockups (or a new site), pick **genuinely different Layout T
 - **Polarity diversity (not dark-mode by default):** Choose crisp light, warm archival paper, high-contrast daylight, dark obsidian, or alternating light/dark bands from the product's personality and `WARMTH` dial — never default to dark mode out of habit.
 - **Atmospheric depth:** Subtle radial top-light or architectural grid/dot backgrounds on dark themes; subtle paper/grain texture, crisp soft elevation, or bold full-bleed color bands on light themes.
 - **Tactile surfaces:** `1px` specular top-edge highlight on elevated dark cards (`box-shadow: inset 0 1px 0 rgba(255,255,255,0.08)`), clean multi-tier elevation (`canvas → surface → inset`).
-- **Real visual centerpieces & interactive scenarios:** Build custom inline **SVG architecture/workflow diagrams**, layered multi-window UI frames, or **living interactive scenario demos / micro-tools** (showing a real end-to-end user flow right on the page instead of static feature lists). Never use a plain `<pre>` terminal dump as the sole hero visual.
+- **Real visual centerpieces & interactive diagrams:** Build layered multi-window UI frames, **living interactive scenario demos / micro-tools**, or **interactive architecture/workflow diagrams** (render diagram nodes as **HTML/CSS flex/grid boxes** with an SVG connector layer behind them — never squeeze long text into fixed-width `<svg><text>` where it clips or overflows). Never use a plain `<pre>` terminal dump as the sole hero visual.
+- **Icons:** Use **Iconoir** (`iconoir` / `iconoir-react` or crisp Iconoir-style strokes) as the default icon library on CTAs, cards, and UI controls, unless the project already uses another library or the user specifies one.
+- **Alignment & layout discipline:** Full-bleed backgrounds are great, but inner content sections must share **one consistent `max-width` vertical edge**. In 2-column key-value/command rows, always **left-align** multi-line descriptions in a CSS Grid (`minmax(120px, auto) 1fr`) — never right-align multi-line text. Never pad a section with 4–5 tiny equal boxes inside an empty wrapper.
 
-## 3. Anti-LLM Copy Voice
+## 3. Anti-LLM Copy Voice & Typography Fit
 - **Ban section numbering clichés:** No `01 / WORKING MEMORY`, `02 / CLI`, `03 / LIMITS`. Use natural, direct headings.
 - **Ban LLM headline formulas:** No `X, Y, zero Z` (*"Six commands, three skills, zero bloat"*), no `"The X owns the Y"`, no `"Built/Engineered for..."`, no `"Not just X, it's Y"`.
-- **Write like a real founder/engineer:** Short, direct, specific, occasionally opinionated — say what the tool actually fixes in plain speech.
+- **Outcome-first voice:** Write so a non-technical reader immediately gets what the product does and why it matters; keep implementation internals inside demos/specs.
+- **Typography fit (guide, not rigid):** Default to crisp **neo-grotesque / geometric / humanist sans** for SaaS, apps, dev tools, and fintech (skip serifs unless requested); use **display serif** for editorial, publishing, hospitality, or personal studios; use **expressive display sans** for bold launches/agencies. Cap at 2 families (+ optional mono for real code only).
 
 ## 4. Section Layout Heuristics (Guide, Not Rigid Rules)
 Let the **shape of the content** suggest the section pattern — adapt or break these whenever a stronger composition fits the story:
 - **Unequal-weight visual proofs** (1 flagship + 2–3 supporting UI/diagrams) → consider an **Asymmetric Bento Grid** (skip bento for equal text-only blurbs).
 - **3–5 parallel modes, editors, or workflows** → consider **Interactive Tabs + 1 Shared Visual Stage** so deep proof stays compact.
-- **Causal sequence (`A → B → C`)** → consider a **Visual Flow Diagram or Sticky Split** rather than disconnected cards.
+- **Causal sequence (`A → B → C`)** → consider an **Interactive Flow Diagram or Sticky Split** rather than disconnected cards.
 - **5+ scannable commands, specs, or limits** → consider a **Hairline Table or Key-Value Matrix** for fast comparison.
 - **One strong idea + one visual artifact** → consider a **40/60 Split** or **Framed Stage**.
 - **Secondary Q&A / objections** → consider a **Compact Accordion**.

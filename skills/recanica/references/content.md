@@ -20,7 +20,8 @@ Before adding any section, verify:
 2. What real artifact or fact backs it up?
 3. If deleted, does the reader lose something required to act? If not, **cut it**.
 
-## 4. Microcopy
-- Headlines name the thing and what it does.
+## 4. Plain-English, Outcome-First Copy
+- **Explain for a non-technical reader first:** Headlines and section descriptions must explain the **human problem and outcome** in plain everyday language — never dump raw `.json` file paths, CLI flags, or README implementation trivia as marketing copy. Keep technical details inside interactive previews, code tabs, or compact spec tables.
+- Headlines name the real outcome, not internal mechanics.
 - Buttons use exact verbs (*Copy command*, *Create invoice*), never *Learn more* or *Click here*.
-- Eyebrows carry real metadata (version, status), not repeated headlines.
+- Eyebrows carry real metadata only when needed, never stacked above headlines.
