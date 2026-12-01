@@ -24,7 +24,7 @@ Override from `DESIGN.md` or prompt; defaults:
 ## 2. Build With Positive Visual Craft (Kill AI Slop)
 - **Reject the AI Default Skeleton:** NEVER ship `sticky navbar → H1 + gray subhead + [cmd | Copy] → <pre> box → 01/02/03 sections`.
 - **Visual Substance Mandatory:** Every hero and proof section needs a real visual centerpiece — custom SVG architecture/flow diagram, layered interactive UI canvas, atmospheric surface depth (`inset 0 1px 0` specular hairlines, subtle lighting/grid), or dramatic typographic scale — never flat text boxes.
-- **Hard Bans (Always Active):** Zero `01 / 02 / 03` eyebrow numbering, zero `X, Y, zero Z` headline clichés, zero pill-badge hero eyebrows, zero `border-l-4` card stripes, zero 3-identical-card rows, zero green-on-black hacker themes, zero fake metrics/testimonials.
+- **Hard Bans (Always Active):** Zero `01`/`02`/`03` numbering on sections, nav, or cards; zero small eyebrow/version text stacked above `<h1>`/`<h2>` (let headlines stand alone); reserve monospace strictly for actual code/CLI commands (never nav links, eyebrows, or card labels); zero `Built for…`/`Engineered for…`/`zero bloat` clichés; zero `border-l-4` stripes; zero 3-identical-card rows; zero fake metrics/testimonials.
 - **Components & Reuse:** Component Ladder: existing project part → installed UI library (never hand-roll `Select`, `Dialog`, `Popover`, `DropdownMenu`, `Tooltip`) → native HTML → custom part sharing the exact same tokens & geometry.
 - **Complete States:** Populated, empty, loading, error, hover/active, disabled, `:focus-visible`, zero horizontal overflow at `1280px` & `375px`, `>= 44px` mobile targets, `prefers-reduced-motion`.
 

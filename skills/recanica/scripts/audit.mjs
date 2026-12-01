@@ -26,9 +26,9 @@ function collectFiles(target) {
 const FAIL_RULES = [
   {
     id: "ai-numbering",
-    re: /(?:^|[\s>"'`])0[1-9]\s*(?:\/|\/\/)\s*[A-Z][A-Z\s&-]{2,}/gm,
-    msg: "AI section-numbering cliché (e.g. '01 / LABEL')",
-    fix: "Remove '01 /' eyebrow numbering; use real editorial hierarchy or plain section titles.",
+    re: /(?:^|[\s>"'`])0[1-9]\s*(?:\/|\/\/)\s*[A-Z][A-Z\s&-]{2,}|>\s*0[1-9]\s*</gm,
+    msg: "AI section/card numbering cliché ('01 / LABEL' or standalone '01', '02')",
+    fix: "Remove '01'/'02' numbering from nav, cards, and section headers; use real hierarchy.",
   },
   {
     id: "ai-hype-copy",
@@ -38,9 +38,15 @@ const FAIL_RULES = [
   },
   {
     id: "ai-copy-formula",
-    re: /\b(?:zero bloat|zero friction|zero re-explaining|in today'?s\b|not just [^,.]+,\s*it'?s|in minutes,\s*not months)\b/gi,
+    re: /\b(?:zero bloat|zero friction|zero re-explaining|in today'?s\b|not just [^,.]+,\s*it'?s|in minutes,\s*not months|(?:built|engineered|designed) for (?:the )?(?:real|exact|modern|way))\b/gi,
     msg: "Formulaic AI copywriting cliché",
     fix: "Rewrite plainly in a human engineer-to-peer voice.",
+  },
+  {
+    id: "eyebrow-above-headline",
+    re: /<(?:p|div|span)[^>]*class\s*=\s*["'][^"']*(?:eyebrow|kicker|badge|pill)[^"']*["'][^>]*>[^<]{1,80}<\/(?:p|div|span)>\s*<h[12]\b/gis,
+    msg: "Small eyebrow/badge text stacked on top of a headline",
+    fix: "Remove the eyebrow above <h1>/<h2> and let the headline stand on its own.",
   },
   {
     id: "fake-proof",
