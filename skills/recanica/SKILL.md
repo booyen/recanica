@@ -47,6 +47,7 @@ node <path-to-this-skill>/scripts/audit.mjs <target-dir>
 - `references/content.md` — Content blueprints by project archetype + 3-Question Cut Test.
 - `references/inspiration.md` — Live reference inspection & 6-layer DNA extraction.
 - `references/components.md` — Component Ladder, UI libraries (shadcn/Radix/MUI), custom + library mix.
+- `references/dashboard.md` — App shells, KPI strips, data tables, detail drawers, and dashboard states.
 - `references/anti-slop.md` — Full visual, structural, and copy slop ban list.
 - `references/states.md` — Interactive states, forms, tables, and optional safe load/scroll animations.
 - `references/critique.md` — 7-point pixel rubric & existing-page redesign flow.

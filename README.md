@@ -53,6 +53,7 @@ skills/recanica/
     ├── content.md                # Decide real content by project archetype + 3-Question Cut Test
     ├── inspiration.md            # Live reference inspection & 6-layer DNA extraction
     ├── components.md             # Component Ladder, UI libraries (shadcn/Radix/MUI), custom + library mix
+    ├── dashboard.md              # App shells, KPI strips, data tables, detail drawers, dashboard states
     ├── anti-slop.md              # Concrete visual, structural, and copy ban list + fixes
     ├── states.md                 # Empty, loading, error, focus, responsive, optional load/scroll motion
     ├── critique.md               # Desktop (1280px) & mobile (375px) screenshot rubric + Honesty Rule
