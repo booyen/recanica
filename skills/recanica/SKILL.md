@@ -24,7 +24,7 @@ Override from `DESIGN.md` or user prompt; otherwise use defaults:
 - **Type:** Strong display-to-body scale contrast, intentional font pairing, tight display tracking (`-0.02em` to `-0.04em`), `55–72ch` prose measure, `tabular-nums` on numbers.
 - **Layout:** Vary section structures to fit content (no stacked identical 3-card grids). Container owns gutters and shared alignment edges. Group by proximity before adding borders or shadows.
 - **Surfaces & Color:** 3-tier surface hierarchy (canvas → elevated surface → hairline border) + **one** disciplined accent. Avoid pure `#000`/`#fff` glare unless intentional.
-- **Reuse:** Use existing project tokens/components; extract a shared part once a pattern repeats twice.
+- **Components & Reuse:** Follow the Component Ladder: existing project part → installed UI library (never hand-roll `Select`, `Dialog`, `Popover`, `DropdownMenu`, `Tooltip`) → native HTML → custom part sharing the exact same tokens & control geometry. Extract once a pattern repeats twice.
 - **Honest Copy:** Concrete nouns and verb CTAs. Zero hype words, fake logos, invented metrics, or fake testimonials. Mark missing human proof as `[NEED REAL: ...]`.
 
 ## 3. Complete Interactive States
@@ -41,6 +41,7 @@ Override from `DESIGN.md` or user prompt; otherwise use defaults:
 Do NOT preload all files. Read a reference ONLY when its trigger applies:
 - `references/content.md` — **Trigger:** new project, landing page, or deciding what sections/copy belong.
 - `references/inspiration.md` — **Trigger:** user named a reference site or visual style to emulate.
+- `references/components.md` — **Trigger:** using a UI library (shadcn, Radix, MUI), design systems, or mixing custom + library components.
 - `references/anti-slop.md` — **Trigger:** marketing page, dashboard polish, or copy/aesthetic audit.
 - `references/states.md` — **Trigger:** interactive forms, tables, modals, or complex motion.
 - `references/critique.md` — **Trigger:** running visual critique or redesigning an existing page.

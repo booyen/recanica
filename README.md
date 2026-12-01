@@ -48,6 +48,7 @@ skills/recanica/
 └── references/
     ├── content.md                # Decide real content by project archetype + 3-Question Cut Test
     ├── inspiration.md            # Translate reference sites (e.g. Polar.sh) into structural DNA
+    ├── components.md             # Component Ladder, UI libraries (shadcn/Radix/MUI), custom + library mix
     ├── anti-slop.md              # Concrete visual, structural, and copy ban list + fixes
     ├── states.md                 # Empty, loading, error, focus, responsive, and motion craft
     ├── critique.md               # Desktop (1280px) & mobile (375px) screenshot rubric + Honesty Rule
