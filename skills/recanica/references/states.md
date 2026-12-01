@@ -18,6 +18,10 @@
 
 ## 4. Motion (`MOTION_INTENSITY` 1–10)
 - `1–3`: `120–160ms` color/border/opacity transitions on hover/focus only.
-- `4–7`: `180–280ms` ease-out transitions + subtle initial reveal (`translateY(8px) → 0`).
-- `8–10`: Expressive spring/scroll choreography reinforcing hierarchy.
+- `4–7`: `180–280ms` ease-out state transitions (`cubic-bezier(0.22, 1, 0.36, 1)`).
+- `8–10`: Expressive spring/scroll choreography reinforcing spatial hierarchy.
+- **Optional On-Load & Scroll-Reveal (not mandatory — use when requested or when `MOTION_INTENSITY >= 5`):**
+  - *On-load hero:* Staggered `translateY(12px) → 0` + `opacity` (`350–500ms`, `60–80ms` stagger across headline → copy → CTA → focal artifact).
+  - *Scroll-reveal:* Lightweight `IntersectionObserver` (`once: true`, `threshold: 0.05`) or the project's installed motion library (`motion`/`framer-motion`).
+  - *No-blank-screen safety:* Never trap SSR, above-the-fold, or no-JS elements at `opacity: 0`; progressively add the hidden state only when JS initializes, and reveal anything already in viewport immediately.
 - Animate `transform`/`opacity` only; always honor `@media (prefers-reduced-motion: reduce)`.
