@@ -1,0 +1,342 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Recanica v3 — Taste + Discipline for AI-built interfaces</title>
+  <meta name="description" content="A single zero-dependency skill that pairs opinionated visual craft with brief-first content architecture, complete interactive states, and screenshot-first self-critique." />
+  <link rel="icon" href="./favicon.svg" type="image/svg+xml" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="Recanica home">
+        <span class="brand-mark" aria-hidden="true">R</span>
+        <span class="brand-name">Recanica</span>
+        <span class="brand-version">v3</span>
+      </a>
+      <nav class="site-nav" aria-label="Primary">
+        <a href="#dials">Dials</a>
+        <a href="#loop">Method</a>
+        <a href="#files">Skill files</a>
+        <a href="https://github.com/booyen/recanica" target="_blank" rel="noreferrer" class="nav-ext">GitHub ↗</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main">
+    <!-- 1. HERO + INSTALL -->
+    <section id="top" class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <p class="eyebrow">Pure AI UI Skill · Zero CLI · Zero Kit</p>
+          <h1>Taste &amp; discipline for <em>AI-built</em> interfaces.</h1>
+          <p class="lead">
+            Guards alone produce sterile wireframes. Pure aesthetics produce pretty shells with fake copy and broken states. Recanica v3 is one sharp skill that gives your agent craft dials, real content architecture, reference translation, and honest screenshot critique.
+          </p>
+
+          <div class="install-bar" role="region" aria-label="Install command">
+            <code class="install-code" id="hero-cmd">npx skills add booyen/recanica</code>
+            <button type="button" class="btn-primary copy-btn" data-copy="npx skills add booyen/recanica">
+              Copy command
+            </button>
+          </div>
+          <p class="install-note">
+            Works with Claude Code, Cursor, Codex, Antigravity &amp; Windsurf.
+            <a href="https://github.com/booyen/recanica/tree/main/skills/recanica" target="_blank" rel="noreferrer">Read SKILL.md directly</a>.
+          </p>
+        </div>
+
+        <aside class="hero-manifesto" aria-label="What changed in v3">
+          <div class="manifesto-head">
+            <span class="mono-label">v2 → v3 shift</span>
+            <span class="status-dot">Skill-first</span>
+          </div>
+          <dl class="shift-list">
+            <div>
+              <dt>Dropped</dt>
+              <dd>CLI, MCP server, Playwright dependency, multi-file config ceremony.</dd>
+            </div>
+            <div>
+              <dt>Added</dt>
+              <dd>4 tunable craft dials, Content Architecture, Reference DNA (e.g. “like Polar.sh”), screenshot-first visual critique.</dd>
+            </div>
+            <div>
+              <dt>Project memory</dt>
+              <dd>One optional <code>DESIGN.md</code> file. Nothing else.</dd>
+            </div>
+          </dl>
+        </aside>
+      </div>
+    </section>
+
+    <!-- 2. LIVE INTERACTIVE PROOF: DIAL STUDIO -->
+    <section id="dials" class="section section-dials">
+      <div class="container">
+        <div class="section-intro">
+          <p class="mono-label">01 · Live Proof</p>
+          <h2>Tune the four craft dials.</h2>
+          <p class="section-lead">
+            Instead of forcing one house look or leaving agents in a sterile vacuum, Recanica encodes taste into four dials and locks them in <code>DESIGN.md</code>. Try a direction preset or drag the sliders.
+          </p>
+        </div>
+
+        <div class="studio-grid">
+          <div class="studio-controls">
+            <div class="preset-row" role="group" aria-label="Direction presets">
+              <button type="button" class="preset-btn is-active" data-preset="default">Recanica Default</button>
+              <button type="button" class="preset-btn" data-preset="polar">Polar-inspired</button>
+              <button type="button" class="preset-btn" data-preset="editorial">Warm Editorial</button>
+              <button type="button" class="preset-btn" data-preset="console">Dense Console</button>
+            </div>
+
+            <div class="dial-list">
+              <div class="dial-row">
+                <div class="dial-meta">
+                  <label for="dial-variance">DESIGN_VARIANCE</label>
+                  <output id="val-variance" for="dial-variance">6</output>
+                </div>
+                <input id="dial-variance" type="range" min="1" max="10" value="6" />
+                <span class="dial-hint">Symmetric grid (1) → bold editorial asymmetry (10)</span>
+              </div>
+
+              <div class="dial-row">
+                <div class="dial-meta">
+                  <label for="dial-density">VISUAL_DENSITY</label>
+                  <output id="val-density" for="dial-density">5</output>
+                </div>
+                <input id="dial-density" type="range" min="1" max="10" value="5" />
+                <span class="dial-hint">Spacious editorial (1) → high-density tool (10)</span>
+              </div>
+
+              <div class="dial-row">
+                <div class="dial-meta">
+                  <label for="dial-motion">MOTION_INTENSITY</label>
+                  <output id="val-motion" for="dial-motion">4</output>
+                </div>
+                <input id="dial-motion" type="range" min="1" max="10" value="4" />
+                <span class="dial-hint">Subtle hover only (1) → expressive transitions (10)</span>
+              </div>
+
+              <div class="dial-row">
+                <div class="dial-meta">
+                  <label for="dial-warmth">WARMTH</label>
+                  <output id="val-warmth" for="dial-warmth">7</output>
+                </div>
+                <input id="dial-warmth" type="range" min="1" max="10" value="7" />
+                <span class="dial-hint">Matte obsidian / technical (1) → archival paper (10)</span>
+              </div>
+            </div>
+
+            <div class="snippet-box">
+              <div class="snippet-head">
+                <span class="mono-label">DESIGN.md snippet</span>
+                <button type="button" class="btn-ghost copy-btn" id="copy-dials-btn" data-copy="">Copy dials</button>
+              </div>
+              <pre><code id="dial-snippet">DESIGN_VARIANCE: 6
+VISUAL_DENSITY: 5
+MOTION_INTENSITY: 4
+WARMTH: 7</code></pre>
+            </div>
+          </div>
+
+          <!-- Live Specimen -->
+          <div class="specimen-frame" id="specimen" data-polarity="warm" data-density="mid" data-variance="mid">
+            <div class="specimen-chrome">
+              <span class="specimen-tag" id="specimen-preset-label">Direction · Recanica Default</span>
+              <span class="specimen-dims">Live preview</span>
+            </div>
+            <div class="specimen-body">
+              <div class="specimen-main">
+                <p class="specimen-kicker">Billing · March 2026</p>
+                <h3 class="specimen-title">Invoice #0418 ready to issue</h3>
+                <p class="specimen-desc">
+                  Three verified line items. Automatic receipt links to the client ledger on send.
+                </p>
+                <div class="specimen-actions">
+                  <button type="button" class="specimen-btn-primary">Issue invoice</button>
+                  <button type="button" class="specimen-btn-secondary">Preview PDF</button>
+                </div>
+              </div>
+              <div class="specimen-side">
+                <div class="specimen-metric">
+                  <span>Amount due</span>
+                  <strong>$4,280.00</strong>
+                </div>
+                <div class="specimen-metric">
+                  <span>Settlement</span>
+                  <strong>Net 14 · USD</strong>
+                </div>
+                <div class="specimen-metric">
+                  <span>Status</span>
+                  <strong class="specimen-status">Verified</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 3. THE 4-STEP LOOP -->
+    <section id="loop" class="section section-loop">
+      <div class="container">
+        <div class="section-intro">
+          <p class="mono-label">02 · The Operating Loop</p>
+          <h2>Four steps agents actually follow.</h2>
+          <p class="section-lead">
+            <code>SKILL.md</code> stays under 150 lines so models read every word instead of skimming. Deeper playbooks load on demand from <code>references/</code>.
+          </p>
+        </div>
+
+        <ol class="loop-list">
+          <li class="loop-item">
+            <span class="loop-num">01</span>
+            <div class="loop-content">
+              <h3>Lock direction &amp; real content first</h3>
+              <p>
+                Before writing markup, the agent reads <code>DESIGN.md</code> (or states a 6-line brief), mines real facts from the repo, and runs every planned section through the <strong>3-Question Cut Test</strong> — eliminating fake testimonials, logo bars, and template fluff.
+              </p>
+            </div>
+          </li>
+          <li class="loop-item">
+            <span class="loop-num">02</span>
+            <div class="loop-content">
+              <h3>Build with craft — or translate a reference</h3>
+              <p>
+                Strong typographic contrast, varied section rhythm, 3-tier surface hierarchy, and one disciplined accent. When you say <em>“make it feel like Polar.sh”</em>, Recanica extracts 6 transferable DNA layers into your dials without cloning logos or breaking contrast.
+              </p>
+            </div>
+          </li>
+          <li class="loop-item">
+            <span class="loop-num">03</span>
+            <div class="loop-content">
+              <h3>Ship complete interactive states</h3>
+              <p>
+                Every screen handles populated, empty, loading, error, hover/active, and visible keyboard focus — with zero horizontal overflow at <code>1280px</code> and <code>375px</code>, and <code>prefers-reduced-motion</code> respected.
+              </p>
+            </div>
+          </li>
+          <li class="loop-item">
+            <span class="loop-num">04</span>
+            <div class="loop-content">
+              <h3>Critique rendered pixels (The Honesty Rule)</h3>
+              <p>
+                The agent captures desktop and mobile screenshots with its own browser tool and grades the actual pixels against the brief and craft rubric. If no browser tool is available, it says so plainly — never faking visual sign-off from source code.
+              </p>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- 4. INTERACTIVE SKILL FILE INSPECTOR -->
+    <section id="files" class="section section-files">
+      <div class="container">
+        <div class="section-intro">
+          <p class="mono-label">03 · Progressive Disclosure</p>
+          <h2>One core skill. Six on-demand references.</h2>
+          <p class="section-lead">
+            Inspect what ships inside <code>skills/recanica/</code>. Agents load only the reference needed for the current task.
+          </p>
+        </div>
+
+        <div class="inspector">
+          <div class="inspector-tabs" role="tablist" aria-label="Skill files">
+            <button type="button" role="tab" aria-selected="true" class="file-tab is-active" data-file="skill">
+              <span class="file-name">SKILL.md</span>
+              <span class="file-role">Core loop &amp; dials</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" class="file-tab" data-file="content">
+              <span class="file-name">references/content.md</span>
+              <span class="file-role">Content architecture</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" class="file-tab" data-file="inspiration">
+              <span class="file-name">references/inspiration.md</span>
+              <span class="file-role">“Like Polar.sh” DNA</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" class="file-tab" data-file="anti-slop">
+              <span class="file-name">references/anti-slop.md</span>
+              <span class="file-role">Visual &amp; copy bans</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" class="file-tab" data-file="states">
+              <span class="file-name">references/states.md</span>
+              <span class="file-role">States &amp; motion</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" class="file-tab" data-file="critique">
+              <span class="file-name">references/critique.md</span>
+              <span class="file-role">Screenshot rubric</span>
+            </button>
+            <button type="button" role="tab" aria-selected="false" class="file-tab" data-file="mobile">
+              <span class="file-name">references/mobile.md</span>
+              <span class="file-role">SwiftUI · Flutter · Compose</span>
+            </button>
+          </div>
+
+          <div class="inspector-panel" role="tabpanel" id="file-panel" aria-live="polite">
+            <div class="panel-head">
+              <code id="panel-path">skills/recanica/SKILL.md</code>
+              <a id="panel-link" href="https://github.com/booyen/recanica/blob/main/skills/recanica/SKILL.md" target="_blank" rel="noreferrer">View on GitHub ↗</a>
+            </div>
+            <h3 id="panel-title">Core operating loop &amp; 4 craft dials</h3>
+            <p id="panel-summary">
+              Stays concise (~110 lines) so AI agents read every rule instead of skimming. Defines the 4 tunable dials, brief lock, web-first craft rules, complete state checklist, and the screenshot-first Honesty Rule.
+            </p>
+            <ul class="panel-points" id="panel-points">
+              <li>Sets default dials (6 / 5 / 4 / 5) overridable in chat or <code>DESIGN.md</code>.</li>
+              <li>Routes agents to <code>references/*.md</code> only when the task calls for it.</li>
+              <li>Forbids claiming visual sign-off without inspecting rendered screenshots.</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 5. HONEST BOUNDARIES + FINAL INSTALL -->
+    <section class="section section-boundaries">
+      <div class="container boundaries-grid">
+        <div>
+          <p class="mono-label">04 · Honest Boundaries</p>
+          <h2>What Recanica v3 does <em>not</em> ship.</h2>
+          <ul class="boundary-list">
+            <li><strong>No UI component kit.</strong> Your project owns its tokens and parts. (The archived 1.x kit lives at <code>booyen/recanica-kit</code>.)</li>
+            <li><strong>No CLI or MCP server.</strong> Zero packages to install, upgrade, or keep in sync. (v2 is preserved on the <code>v2-archive</code> tag.)</li>
+            <li><strong>No fake automated “taste score”.</strong> Automated checks cannot judge hierarchy or beauty — inspecting real screenshots does.</li>
+          </ul>
+        </div>
+
+        <div class="final-cta">
+          <p class="mono-label">Install in 5 seconds</p>
+          <h3>Add Recanica v3 to your agent.</h3>
+          <div class="install-bar install-bar-compact">
+            <code class="install-code">npx skills add booyen/recanica</code>
+            <button type="button" class="btn-primary copy-btn" data-copy="npx skills add booyen/recanica">Copy</button>
+          </div>
+          <p class="cta-sub">
+            Or copy <code>skills/recanica/</code> from <a href="https://github.com/booyen/recanica" target="_blank" rel="noreferrer">github.com/booyen/recanica</a>.
+          </p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Recanica v3 · Built with its own skill &amp; <code>DESIGN.md</code>.</p>
+      <div class="footer-links">
+        <a href="https://github.com/booyen/recanica" target="_blank" rel="noreferrer">Repository</a>
+        <a href="https://github.com/booyen/recanica/blob/main/skills/recanica/SKILL.md" target="_blank" rel="noreferrer">SKILL.md</a>
+        <a href="https://github.com/booyen/recanica/tree/v2-archive" target="_blank" rel="noreferrer">v2 Archive</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>
