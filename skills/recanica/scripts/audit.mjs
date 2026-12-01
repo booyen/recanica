@@ -3,12 +3,17 @@
  * Recanica v3 Under-the-Rack Guard (zero dependencies, Node 20+).
  * Usage: node scripts/audit.mjs <target-file-or-dir>
  * Exit 0 = PASS, Exit 1 = FAIL (must fix before presenting to user).
+ *
+ * Stylistic rules may be explicitly waived for a documented reference motif:
+ *   <!-- recanica-allow: ai-numbering (Polar.sh reference motif) -->
+ * Accessibility, dead-link, and fake-proof rules can NEVER be waived.
  */
 import { readdirSync, readFileSync, statSync } from "node:fs";
 import { extname, join, relative, resolve } from "node:path";
 
 const EXTS = new Set([".html", ".astro", ".tsx", ".jsx", ".vue", ".svelte", ".css"]);
 const IGNORE_DIRS = new Set(["node_modules", "dist", ".next", ".astro", ".git", ".turbo", "build", "coverage"]);
+const WAIVABLE = new Set(["ai-numbering", "eyebrow-above-headline", "border-stripe-slop"]);
 
 function collectFiles(target) {
   const stat = statSync(target);
@@ -23,12 +28,22 @@ function collectFiles(target) {
   return out;
 }
 
+function getWaivedRules(src) {
+  const waived = new Set();
+  const re = /recanica-allow:\s*([a-z0-9-]+)\s*\(([^)]{3,})\)/gi;
+  let m;
+  while ((m = re.exec(src))) {
+    if (WAIVABLE.has(m[1])) waived.add(m[1]);
+  }
+  return waived;
+}
+
 const FAIL_RULES = [
   {
     id: "ai-numbering",
     re: /(?:^|[\s>"'`])0[1-9]\s*(?:\/|\/\/)\s*[A-Z][A-Z\s&-]{2,}|>\s*0[1-9]\s*</gm,
     msg: "AI section/card numbering cliché ('01 / LABEL' or standalone '01', '02')",
-    fix: "Remove '01'/'02' numbering from nav, cards, and section headers; use real hierarchy.",
+    fix: "Remove '01'/'02' numbering, or add <!-- recanica-allow: ai-numbering (reason) --> if an intentional reference motif.",
   },
   {
     id: "ai-hype-copy",
@@ -111,8 +126,10 @@ for (const file of files) {
   const ext = extname(file);
   const src = readFileSync(file, "utf8");
   const isMarkup = ext !== ".css";
+  const waived = getWaivedRules(src);
 
   for (const r of FAIL_RULES) {
+    if (waived.has(r.id)) continue;
     r.re.lastIndex = 0;
     let m;
     while ((m = r.re.exec(src))) {
@@ -140,6 +157,21 @@ for (const file of files) {
     });
   }
 
+  // Check reduced-motion in standalone CSS OR inline <style> blocks
+  const styleText = isMarkup
+    ? (src.match(/<style\b[^>]*>[\s\S]*?<\/style>/gi) ?? []).join("\n")
+    : src;
+  if (styleText && /(?:@keyframes|transition\s*:)/.test(styleText) && !/prefers-reduced-motion/.test(styleText)) {
+    warns.push({
+      file: rel,
+      line: 1,
+      rule: "missing-reduced-motion",
+      match: "transition/@keyframes",
+      msg: "CSS animations/transitions without @media (prefers-reduced-motion: reduce)",
+      fix: "Add @media (prefers-reduced-motion: reduce) to disable non-essential motion.",
+    });
+  }
+
   if (isMarkup) {
     // <img> missing alt
     const imgRe = /<img\b[^>]*>/gi;
@@ -161,7 +193,7 @@ for (const file of files) {
       ids.set(id, true);
     }
 
-    // Visual substance check on page/mockup files (warn if <pre> exists with zero <svg> or canvas)
+    // Visual substance check & smarter layout topology fingerprint
     const looksLikePage = /<main\b|<h1\b/i.test(src);
     if (looksLikePage) {
       const hasSvg = /<svg\b/i.test(src);
@@ -174,26 +206,19 @@ for (const file of files) {
           rule: "text-box-only",
           match: "<pre> without <svg>/visual artifact",
           msg: "Page relies on <pre> text boxes with no SVG diagram, iconography, or visual artifact",
-          fix: "Add a crisp SVG workflow/architecture diagram, layered product UI, or real visual focal point.",
+          fix: "Add an interactive diagram, backdrop plate, layered product UI, or real visual focal point.",
         });
       }
-      // Track structural signature for cross-mockup sameness detection
       const h2Count = (src.match(/<h2\b/gi) ?? []).length;
       const sectionCount = (src.match(/<section\b/gi) ?? []).length;
-      const hasStickyNav = /<header\b/i.test(src);
-      mockupSignatures.push({ file: rel, sig: `nav:${hasStickyNav}|sec:${sectionCount}|h2:${h2Count}|pre:${hasPre}|svg:${hasSvg}` });
-    }
-  } else {
-    // CSS reduced-motion check
-    if (/(?:@keyframes|transition\s*:)/.test(src) && !/prefers-reduced-motion/.test(src)) {
-      warns.push({
-        file: rel,
-        line: 1,
-        rule: "missing-reduced-motion",
-        match: "transition/@keyframes",
-        msg: "CSS animations/transitions without @media (prefers-reduced-motion: reduce)",
-        fix: "Add @media (prefers-reduced-motion: reduce) to disable non-essential motion.",
-      });
+      const layoutCues = [
+        /bento/i.test(src) ? "bento" : "",
+        /split|aside|sidebar/i.test(src) ? "split" : "",
+        /role\s*=\s*["']tablist["']|tab-btn/i.test(src) ? "tabs" : "",
+        /accordion|<details\b/i.test(src) ? "acc" : "",
+        /<table\b/i.test(src) ? "tbl" : "",
+      ].filter(Boolean).join(",");
+      mockupSignatures.push({ file: rel, sig: `sec:${sectionCount}|h2:${h2Count}|pre:${hasPre}|svg:${hasSvg}|img:${hasImg}|cues:${layoutCues}` });
     }
   }
 }

@@ -12,9 +12,13 @@
 - `<button>` for actions, real `<a href>` for navigation, explicit `<label for>` on every input.
 - Inline field errors preserving user input; `>= 44×44px` mobile touch targets.
 
-## 3. Responsive Overflow
-- Zero page-level horizontal scroll at `375px` and `1280px`.
-- Tables drop secondary columns or scroll inside their own container; mobile nav collapses cleanly without `…` label truncation.
+## 3. Responsive Layout & Mobile Navigation (`375px` & `1280px`)
+- **Mobile navigation decision:**
+  - *1–2 short links + 1 CTA* that fit comfortably at `375px` without wrapping or clipping → keep inline cleanly (no unnecessary hamburger).
+  - *3+ links or multi-page navigation* → render a **real mobile menu button** (Iconoir menu icon, `>= 44×44px`, `aria-expanded`, `aria-controls`) opening a clean slide-over drawer, sheet, or full-width dropdown panel with `>= 44px` tap rows and Escape-to-close. **Never** silently hide nav links with `display: none` or let labels clip.
+- **Zero horizontal overflow:** Always use `minmax(0, 1fr)` + `min-width: 0` on CSS Grid columns holding `<pre>` or code blocks so they scroll inside their frame instead of blowing out `375px`.
+- **Diagrams & trees on mobile:** Switch wide horizontal diagrams to a vertical stacked layout at `<= 640px` (never shrink text to unreadable 5px). Use a 2-column CSS Grid instead of space-padded ASCII trees/tables so wrapping never zig-zags.
+- **Tables:** Drop secondary columns or scroll horizontally inside their own framed container.
 
 ## 4. Motion (`MOTION_INTENSITY` 1–10)
 - `1–3`: `120–160ms` color/border/opacity transitions on hover/focus only.
