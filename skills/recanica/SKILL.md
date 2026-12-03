@@ -15,19 +15,21 @@ Override from `DESIGN.md` or prompt; defaults:
 - `WARMTH` (`5`): 1–3 crisp monochrome/technical · 4–7 tactile neutrals + 1 accent · 8–10 warm editorial
 
 ## 1. Domain Fit, Stack & Real Content (Before Code)
+- **Precedence Rule:** Explicit user requests & brand traits (e.g. gradients, bespoke textures, custom human touches) always override advisory visual defaults — execute them with high craft and AA contrast. Only accessibility, contrast, zero overflow, real states, honesty, and the spec-to-UI firewall are non-negotiable.
 - **Domain & brand gravity FIRST:** Lock the industry/brand tier before choosing any layout (a regulated fintech/corporate SaaS feels institutional and trustworthy; a dev tool feels sharp; a studio feels editorial). When redesigning an existing live site, modernize craft while preserving brand authority — never turn a corporate company into an indie studio.
 - **Check the repo first:** Inspect `package.json`, Tailwind v3/v4, global CSS, installed UI/icon libraries, and light/dark theme variables. Never import uninstalled packages or break existing theme toggles.
 - Read `DESIGN.md` if present (keep any `DESIGN.md` **≤ 30 lines**).
 - **Named reference sites:** Load `references/inspiration.md` and **inspect the live URL first** if tools exist — never guess from memory.
-- **Default Multi-Mockup Rule:** For new projects or full redesigns without `DESIGN.md`, propose **2–3 distinct directions *within* the right domain** (use `references/craft.md` as an inspiration toolkit, not a rigid checklist). Skip for small edits or when `DESIGN.md` exists.
-- **Real Content:** Load `references/content.md` for new sites/pages. Mine real facts; cut any section without real proof.
+- **Default Multi-Mockup & No-Sibling Rule:** For new projects or full redesigns without `DESIGN.md`, propose **2–3 distinct directions *within* the right domain** that genuinely diverge on **visual medium, hero composition, container grammar (boxed vs. borderless), and typeface** — never light/dark twins. Skip for small edits or when `DESIGN.md` exists.
+- **Pre-Code Art Direction Brief (Problem → Form, Never Rigid Recipes):** Before coding, write a 4-line brief from *this* product's reality: (1) real-world visual anchor, (2) spatial tension, (3) which 2+ sections stay **borderless/box-free**, (4) 1 product-native interaction.
+- **Real Content (Outside-In):** Load `references/content.md` for new sites/pages. Mine real facts, then translate them into **user pain → user value**; cut any section without real proof.
 
-## 2. Positive Visual Craft & The "Surprise Me" Moment
-- **One Signature "Surprise Me" Moment:** Beyond clean structure, every landing page or redesign needs **at least one unexpected, memorable, product-native craft moment** (a tactile live simulator, bespoke interactive micro-experience, bold sculptural composition, or refined motion detail) that makes a human stop and admire it.
+## 2. Positive Visual Craft, Human Touch & Playable Proof
+- **Human POV & Playable Proof (No Hero-Box Crutch):** Beyond clean structure, every landing page or redesign needs a clear **human point of view** and **at least one product-native interactive moment** a visitor can touch in 3 seconds — never default to the same tabbed hero widget box on every page. Use `references/craft.md` for modern visual languages, bento cell-mixing rules, and spatial mechanics.
 - **Visual Substance & Media Stage:** Never float plain text/code boxes on an empty void. Frame product UI inside atmospheric backdrop plates, layered visuals, or interactive diagrams (HTML nodes + SVG connectors so text never clips). Load `references/media.md` for existing assets, bespoke `generate_image` plates, or procedural fallbacks.
-- **Hard Bans (Always Active):** Zero `01`/`02`/`03` numbering on sections/nav/cards; zero small eyebrow/version text stacked above `<h1>`/`<h2>`; zero pill-tag soup inside cards or fake gray-pill partner "logos"; reserve monospace strictly for actual code/CLI commands; zero `Built for…`/`Engineered for…`/`zero bloat` clichés; zero `border-l-4` stripes; zero fake proof.
+- **Hard Bans (Always Active):** Zero `01`/`02`/`03` numbering on sections/nav/cards; zero small eyebrow/version text stacked above `<h1>`/`<h2>`; zero pill-tag soup inside cards or fake gray-pill partner "logos"; reserve monospace strictly for actual code/CLI commands; zero `Built for…`/`Engineered for…`/`zero bloat` clichés; zero `border-l-4` stripes; zero fake proof; **zero spec or repo leakage** (never render URS/SRS requirement IDs, doc references, wireframe notes, meta-instructions, dev state-preview bars, or internal `.md`/`.mjs`/config names in user-facing UI copy).
 - **Components, Icons & Alignment:** Component Ladder: existing project part → installed UI library (never hand-roll `Select`, `Dialog`, `Popover`, `DropdownMenu`, `Tooltip`) → native HTML → custom part sharing the exact same tokens & geometry. Default to **Iconoir** for icons unless the project uses another library. Keep paired CTA buttons aligned in height/proportion, one consistent section `max-width` edge, and generous card breathing room.
-- **Outcome-First Copy & Complete States:** Explain the product so a **non-technical reader** immediately gets what it does. Ship populated, empty, loading, error, hover/active, disabled, `:focus-visible`, zero overflow at `1280px` & `375px`, `>= 44px` mobile targets, and `prefers-reduced-motion`.
+- **Outcome-First Copy & Complete States:** Every visible string must pass the **Shipped-Product Test** (a real non-technical user gets the value in 5 seconds, with zero internal jargon or spec notes). Ship populated, empty, loading, error, hover/active, disabled, `:focus-visible`, zero overflow at `1280px` & `375px`, `>= 44px` mobile targets, and `prefers-reduced-motion`.
 
 ## 3. MANDATORY Under-the-Rack Guard (Run Before Showing User)
 ```bash
@@ -37,7 +39,7 @@ node <path-to-this-skill>/scripts/audit.mjs <target-dir>
 
 ## 4. Adversarial Screenshot Roast (Honesty Rule)
 - Capture and inspect screenshots at **1280px** and **375px** — **including open mobile menus/drawers** (catch CTA contrast overrides) and zero 404s/console errors.
-- **Senior Designer Roast (Mandatory):** Explicitly name **3 things that still look AI-generated, cramped, or predictable** in your own screenshots — **fix them**, re-run `audit.mjs`, and re-screenshot.
+- **Senior Designer Roast & Self-Reflection (Mandatory):** Run the **Creative Director Self-Reflection** in `references/critique.md` (Value, Spec Firewall, Swap, Sibling/Rhythm, Bento Substance, Modernity, plus a `Distill` + `Bolder` pass). Explicitly name **3 real weaknesses** in your own screenshots — **fix them**, re-run `audit.mjs`, and re-screenshot.
 - **Honesty Rule:** If no browser tool exists, state plainly that visual inspection was not performed.
 
 ## On-Demand References
@@ -49,5 +51,5 @@ node <path-to-this-skill>/scripts/audit.mjs <target-dir>
 - `references/dashboard.md` — App shells, KPI strips, data tables, detail drawers, and dashboard states.
 - `references/anti-slop.md` — Full visual, structural, and copy slop ban list.
 - `references/states.md` — Interactive states, mobile drawer nav, forms, tables, optional safe load/scroll motion.
-- `references/critique.md` — 7-point pixel rubric & existing-page redesign flow.
+- `references/critique.md` — Creative Director roast & self-reflection + redesign flow.
 - `references/mobile.md` — Native mobile overlay (SwiftUI, Flutter, Jetpack Compose).

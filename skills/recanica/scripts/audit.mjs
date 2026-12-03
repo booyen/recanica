@@ -70,6 +70,12 @@ const FAIL_RULES = [
     fix: "Use real repo/product facts or omit the claim ([NEED REAL: ...]).",
   },
   {
+    id: "spec-leakage",
+    re: /\b(?:(?:REQ|FR|NFR|URS|SRS|PRD)[-_]\d+(?:\.\d+)*|as per (?:the )?(?:URS|SRS|PRD|spec|requirements?)|per (?:URS|SRS|PRD)\s+(?:section|§))\b/gi,
+    msg: "Requirements/spec document leakage inside visible UI (URS/SRS/PRD ID or reference)",
+    fix: "Remove internal requirement IDs and spec notes; keep only copy a real end-user sees in production.",
+  },
+  {
     id: "border-stripe-slop",
     re: /\b(?:border-l-4|border-left:\s*[3-9]px\s+solid)\b/g,
     msg: "Decorative thick left-border stripe on card",

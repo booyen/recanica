@@ -6,16 +6,19 @@ Use any available browser tool (Playwright, headless Chrome, Chrome MCP, browser
 - Mobile `375×812` (above-the-fold + full page)
 - **Honesty Rule:** If no browser tool is available, state plainly that visual inspection was not performed and ask the user to inspect. Never fake sign-off from code.
 
-## 2. 7-Point Pixel Rubric
-1. **Above-the-fold clarity:** Purpose, reader, and primary CTA obvious in 2 seconds.
-2. **Hierarchy:** One unmistakable focal point; clear scale/weight separation.
-3. **Anti-monotony:** Varied section structures, not repeated identical cards.
-4. **Alignment & proximity:** Clean shared edges; tighter gaps inside groups than between sections.
-5. **Contrast & legibility:** Crisp text, buttons, captions, and code blocks.
-6. **Mobile (`375px`):** Zero horizontal overflow, no crushed columns or wrapped short buttons.
-7. **Brief & Identity fidelity:** Matches `DESIGN.md` dials (and any reference DNA) without drifting to generic AI defaults.
+## 2. Creative Director Roast & Self-Reflection (Mandatory After Screenshots)
+Inspect the pixels honestly and answer every question below — **fix failures before showing the user**:
 
-Fix structural/visual defects and re-screenshot until clean.
+1. **Above-the-fold & 5-Second Value:** Does a non-technical buyer immediately see what they *get* and the primary action, with zero `.md`/code/internal jargon?
+2. **Spec-to-UI Firewall:** Did any URS/SRS requirement IDs, doc references, scenario notes, wireframe guides, awkward spec subtitles, or dev state-switchers leak onto the screen?
+3. **Logo-Swap & Human POV:** If you swapped the logo and name, could this belong to a competitor? Does it have a candid human voice and product-native interaction (not a forced hero tab-box clone)?
+4. **Sibling & Section Rhythm:** Do multi-mockups look like light/dark twins of the same template? Do two consecutive sections repeat the same layout or bordered-box texture?
+5. **Bento & Visual Substance:** Are bento cells lazy `icon + head + sub` fillers, or do they mix real visual weight (live UI/subtle motion, photography/imagery, oversized `tabular-nums` stat, concise copy)?
+6. **Modernity & Domain Fit:** Does the typography and look feel contemporary for *this* industry (never outdated classic-serif editorial cosplay or off-brand gimmicks)?
+7. **Pixel Craft & Mobile (`1280px` & `375px`):** Shared vertical edges, crisp contrast (including open mobile drawers), `>= 44px` tap targets, and zero horizontal overflow?
+8. **`Distill` + `Bolder` Second Pass:** Where can I delete 30%+ of unnecessary card borders/chrome (**Distill**) and push one typographic, photographic, or spatial contrast further (**Bolder**)?
+
+Fix the top 3 real weaknesses, re-run `audit.mjs`, and re-screenshot until clean.
 
 ## 3. Redesigning an Existing Page
 1. Screenshot current page at `1280px` & `375px`.

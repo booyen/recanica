@@ -13,6 +13,8 @@ Advisory visual items yield to a locked `DESIGN.md` or reference DNA; honesty an
 - **Ban:** Stuffing every slot (eyebrow + badge + icon + tags on one card) → **Use:** Only what helps the reader decide.
 - **Ban:** Rigid `h-screen`/`100vh` heroes, centered-everything prose, nested cards-in-cards, buried CTAs → **Use:** Content-sized padding or `min-h-dvh`, left-aligned reading flow, 1 container level, 1 clear primary CTA.
 
-## Copy & Proof
-- **Ban:** *seamless, unlock, elevate, leverage, empower, supercharge, streamline, next-gen, cutting-edge, game-changer, robust, delve, on autopilot*, *"In today's world…"*, *"Not just X, it's Y"* → **Use:** Plain nouns and concrete verbs.
+## Copy, Specs & Proof
+- **Ban:** *seamless, unlock, elevate, leverage, empower, supercharge, streamline, next-gen, cutting-edge, game-changer, robust, delve, on autopilot*, *"In today's world…"*, *"Not just X, it's Y"* → **Use:** Plain nouns, concrete verbs, and a candid human point of view.
+- **Ban:** Spec & instruction leakage — URS/SRS/PRD requirement IDs (`REQ-1.2`, `FR-04`), *"As per section…"*, scenario/persona labels, wireframe notes, meta-instructions, or dev state-switcher chrome inside product UI → **Use:** Only copy a real end-user would see in production.
+- **Ban:** Repo-mirroring jargon in marketing copy — `.md`/`.mjs`/`.json` filenames, folder trees, config keys, or token budgets pitched as features → **Use:** Plain-English user pain → user outcome; tuck architecture details into a collapsed *"Under the hood"* section or docs link.
 - **Ban:** Invented metrics (*"10,000+ teams"*), fake logos, fake testimonials, *Lorem ipsum*, vague buttons (*Learn more, Click here*) → **Use:** Real artifacts, `[NEED REAL: ...]`, and specific action verbs.
