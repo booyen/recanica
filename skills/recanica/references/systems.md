@@ -4,7 +4,7 @@ Unify component sourcing, shared visual tokens, complete application states, res
 
 ## 1. Component Sourcing Ladder (Strict Precedence)
 Before writing any custom interactive primitive, check in this exact order:
-1. **Existing repo components** (`src/components/ui/`, existing wrappers) — reuse verbatim and match their props/variants.
+1. **Existing repo components** (`src/components/ui/`, existing wrappers) — reuse verbatim and match their props/variants. In Fresh mode (`existing.md`) keep their behaviour and replace their look.
 2. **Installed UI library** (Radix UI, shadcn/ui, Base UI, React Aria, MUI, Headless UI) — **never hand-roll** `Dialog`, `Select`, `DropdownMenu`, `Popover`, `Tooltip`, `Tabs`, or `Switch` when these packages exist; customize styling over accessible primitives.
 3. **Native HTML + ARIA** — crisp `<button>`, `<details>`, native `<input>` when lightweight UI needs no overlay portal.
 4. **Custom component** — only for bespoke domain widgets, sharing the exact token contract below.

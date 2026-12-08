@@ -33,10 +33,7 @@ Inspect real screenshots honestly — **fix all visual, structural, and copy def
 Fix the **top 3 real weaknesses**, re-run `audit.mjs`, and re-screenshot until clean.
 
 ## 3. Redesigning an Existing Page
-1. Screenshot current page at `1280px` & `375px`.
-2. Diagnose top 3–5 real flaws visible in the pixels.
-3. Lock **Keep / Change / Cut** per section into a concise `DESIGN.md` (`<= 30` lines).
-4. Rebuild cleanly, run `audit.mjs`, and inspect before vs. after pixels.
+Follow `existing.md`: choose Keep, Improve or Fresh before opening any styling.
 
 ## 4. Learning From Feedback
 Most feedback is a fix, not a lesson. Saving too much causes clutter and bias, so **the default is to save nothing**.
