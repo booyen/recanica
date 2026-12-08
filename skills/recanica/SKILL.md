@@ -16,10 +16,10 @@ Every rule here is one of three kinds. Know which before applying it:
 Adding a rule? If a person could reasonably disagree on taste, it is not Fixed.
 
 ## Craft Dials (1–10)
-Override from `DESIGN.md` or prompt; defaults:
-- `DESIGN_VARIANCE` (`6`): 1–3 calm/institutional · 4–7 purposeful asymmetry · 8–10 bold editorial
+Set each from the brief or `DESIGN.md`. `5` is only the middle of the scale, not a target:
+- `DESIGN_VARIANCE` (`5`): 1–3 calm/institutional · 4–7 purposeful asymmetry · 8–10 bold editorial
 - `VISUAL_DENSITY` (`5`): 1–3 spacious · 4–7 balanced product · 8–10 dense tool/console
-- `MOTION_INTENSITY` (`4`): 1–3 hover/focus only · 4–7 crisp transitions · 8–10 expressive choreography
+- `MOTION_INTENSITY` (`5`): 1–3 hover/focus only · 4–7 crisp transitions · 8–10 expressive choreography
 - `WARMTH` (`5`): 1–3 crisp monochrome/technical · 4–7 tactile neutrals + 1 accent · 8–10 warm editorial
 - `FIDELITY` (`hifi`): `wireframe` monochrome sitemap, flows & section jobs · `midfi` grayscale real copy & states · `hifi` full visual craft (`references/wireframing.md`)
 
@@ -36,7 +36,7 @@ Override from `DESIGN.md` or prompt; defaults:
 - **Real Content (Outside-In):** Load `references/content.md`. Translate facts into **user pain → user value**; cut unproven sections. **Everything on screen needs a reason** (§6). Plan sections and CTAs from the visitor’s questions **before** layout (§4–5).
 
 ## 2. Visual Craft, Optical Typography & Engineering Systems
-- **Optical Typesetting, Breathing Room & Rail Alignment:** Apply weight polarity (`300–500` light/medium displays or `600` bold on dark), tight `-0.03em` display tracking, `<= 3`-line hero `<h1>` fit on desktop, `2.5×–4×` macro/micro spacing, `48–68ch` inner prose measure (never narrow a centered `.container`), size-agnostic shared rail & side-by-side axis alignment (`references/craft.md`), `tabular-nums`, true quotes/dashes/minus (`—`, `–`, `−`), and Stage + Frame media plates.
+- **Optical Typesetting, Breathing Room & Rail Alignment:** Choose fonts and weights from the brand and reader, then apply `<= 3`-line hero `<h1>` fit on desktop, `2.5×–4×` macro/micro spacing, `48–68ch` inner prose measure (never narrow a centered `.container`), size-agnostic shared rail & side-by-side axis alignment (`references/craft.md`), `tabular-nums`, true quotes/dashes/minus (`—`, `–`, `−`), and Stage + Frame media plates.
 - **Images & Illustration:** Before adding any picture, load `references/illustration.md`: decide lead → job → medium → subject → style → fit, keep one visual family across the site, and choose how every edge ends (bleed, contained, fade or framed).
 - **Apps & Workspaces:** Derive app chrome from the operator's 80% loop and bottom-thumb mobile ergonomics (`references/apps.md`) instead of boilerplate `Sidebar + 4 KPI + Table` clones.
 - **Hard Bans:** Zero `01`/`02` numbering; zero eyebrows stacked above `<h1>`/`<h2>`; zero pill-tag soup or fake partner logos; monospace only for code/telemetry; zero `Built for…`/`zero bloat` clichés; zero `border-l-4` stripes; **zero spec or repo leakage** (URS/SRS IDs, `.md`/`.mjs` filenames, wireframe notes, or dev state-bars in UI copy; section-job notes are allowed only at `FIDELITY: wireframe`).
@@ -60,7 +60,7 @@ node <path-to-this-skill>/scripts/reason-check.mjs <target-dir> --list   # every
 Fix what the user corrected. **Then save nothing**, unless it passes all three tests in `references/critique.md` §4. Never change the skill without evidence from two unrelated projects and the user’s yes.
 
 ## On-Demand References
-- `references/craft.md` — Creative idea pools, optical typesetting, bento rules, and 4-Tier media Stage + Frame.
+- `references/craft.md` — Placement and balance, choosing colour and type from facts, typesetting, media.
 - `references/illustration.md` — Photo, illustration, mixed, interface or type: how to decide, one-family consistency, responsive edges.
 - `references/wireframing.md` — Low-fi / mid-fi / hi-fi levels, sitemap & flow panel, handoff checklist.
 - `references/content.md` — Outside-in copy, section plan, CTA plan, Spec-to-UI Firewall, archetype blueprints, 3-Question Cut Test, copy bans.

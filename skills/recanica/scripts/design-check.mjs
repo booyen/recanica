@@ -22,16 +22,16 @@ const TEMPLATE = `# DESIGN.md
 - Cut List: [What this project deliberately leaves out]
 
 ## Craft Dials (1–10)
-- DESIGN_VARIANCE: 6
+- DESIGN_VARIANCE: 5
 - VISUAL_DENSITY: 5
-- MOTION_INTENSITY: 4
+- MOTION_INTENSITY: 5
 - WARMTH: 5
 
 ## Visual & Spatial Direction
 - Structure ID: [KEY → MOVE → END: what the page turns on, what the visitor does with it, where they leave]
-- Placement & IA: [Asymmetric track, focus queue, or spatial matrix — never centered/50-50 clones]
-- Surface & Accent: [Mist / Obsidian / Daylight hex palette + 1 disciplined accent]
-- Typography: [Calm sans display weight/tracking, tabular-nums, prose measure]
+- Placement & IA: [How the content is arranged, and the fact that decided it]
+- Surface & Accent: [Colours, and where they come from: the brand or the subject]
+- Typography: [Font and why it suits these words and readers]
 - Page Kind & Visual Lead: [focused / portal / story / tool] · [photo / illustration / mixed / interface / type], and the fact that decided each
 `;
 
