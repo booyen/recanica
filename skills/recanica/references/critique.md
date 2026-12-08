@@ -37,3 +37,18 @@ Fix the **top 3 real weaknesses**, re-run `audit.mjs`, and re-screenshot until c
 2. Diagnose top 3–5 real flaws visible in the pixels.
 3. Lock **Keep / Change / Cut** per section into a concise `DESIGN.md` (`<= 30` lines).
 4. Rebuild cleanly, run `audit.mjs`, and inspect before vs. after pixels.
+
+## 4. Learning From Feedback
+The scripts find faults; only people judge taste. Keep their judgement so nobody has to repeat it.
+
+| How far it reaches | Sounds like | What to do |
+|---|---|---|
+| **This page** | “Move that button”, “wrong photo” | Fix it. Save nothing. |
+| **This project** | “We don’t use drawings”, “keep it calm”, or the same fix asked for twice | Fix it, look for it on the project’s other pages, save a `Learned` line. |
+| **Every project** | “All your sites look the same”, “that check missed this” | Fix it here, save a `Learned` line, then suggest the skill change. |
+
+- **Find the cause, not the instance.** “This button looks odd” may mean it has no reason to be there. Check which by asking what else on the page has the same problem. Never invent a reason the user didn’t give: write “because the user asked”.
+- **Praise counts.** Save *why* something worked, never the layout itself, or the next page becomes a copy.
+- **Write it in `DESIGN.md`**, under `## Learned`, five lines at most: `- Learned: photos lead, because buyers want to see real homes`. New feedback replaces an old line it contradicts. Merge similar lines; keep the 30-line cap. Leave out private or personal details.
+- **Suggest a skill change only if it would help an unrelated business.** Test it on two: a hospital and a music festival. If it would make either worse, it is this client’s taste and stays in this project. Put it to the user as one sentence, with its kind (Fixed, Guided or Free). Never edit the skill without a yes, and never carry one project’s `Learned` lines into another.
+- **Close the loop.** Before showing new work, read each `Learned` line against the screenshot. A repeated mistake is a Fixed defect, however nice the page looks.

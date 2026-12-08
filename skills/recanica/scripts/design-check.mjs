@@ -11,6 +11,7 @@ import { dirname, relative, resolve } from "node:path";
 const DIALS = ["DESIGN_VARIANCE", "VISUAL_DENSITY", "MOTION_INTENSITY", "WARMTH"];
 const FIDELITIES = ["wireframe", "midfi", "hifi"];
 const MAX_LINES = 30;
+const MAX_LEARNED = 5;
 const PLACEHOLDER_RE = /\b(?:lorem ipsum|TBD|TODO|TK)\b/i;
 
 const TEMPLATE = `# DESIGN.md
@@ -130,6 +131,29 @@ if (!existsSync(targetPath)) {
       msg: "No Structure ID (KEY → MOVE → END), so the page may fall back to a stock stack of sections",
       fix: "Follow references/content.md section 4, From questions to structure.",
     });
+  }
+
+  let learned = 0;
+  for (let i = 0; i < lines.length; i++) {
+    const m = lines[i].match(/^\s*[-*]\s*[`*]*Learned[`*]*:[`*]*\s*(.*)/i);
+    if (!m) continue;
+    learned++;
+    if (!/\S.*\bbecause\s+\S/i.test(m[1])) {
+      warns.push({
+        rule: "learned-no-reason",
+        line: i + 1,
+        msg: "Learned line has no reason, so the next agent cannot tell when it applies",
+        fix: "Write it as: - Learned: <preference>, because <reason>.",
+      });
+    }
+    if (learned === MAX_LEARNED + 1) {
+      warns.push({
+        rule: "too-many-learned",
+        line: i + 1,
+        msg: `More than ${MAX_LEARNED} Learned lines`,
+        fix: "Merge similar lines and drop any that newer feedback replaced.",
+      });
+    }
   }
 
   for (const dial of DIALS) {

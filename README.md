@@ -59,7 +59,7 @@ skills/recanica/
     ├── apps.md                   # Persona/80%-loop workspaces, signal discipline & mobile UI ergonomics
     ├── content.md                # Outside-in content blueprints, Spec-to-UI Firewall & copy bans
     ├── craft.md                  # Spatial idea pools, optical typesetting, bento craft & 4-tier media
-    ├── critique.md               # Desktop (1280px) & mobile (375px) roast, visual hygiene & Honesty Rule
+    ├── critique.md               # Desktop (1280px) & mobile (375px) roast, visual hygiene, Honesty Rule & learning from feedback
     ├── illustration.md           # Photo vs. illustration decision, one visual family, responsive edges
     ├── inspiration.md            # Live reference inspection & Mode A/B anti-cloning DNA extraction
     ├── systems.md                # Component Ladder (Radix/shadcn), shared tokens, 5 states & motion

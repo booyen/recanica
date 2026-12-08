@@ -30,6 +30,7 @@ Override from `DESIGN.md` or prompt; defaults:
 - **A structure of its own, before the look:** The visitor’s questions decide what goes in; `references/content.md` §4 turns them into a **structure identifier** (`KEY → MOVE → END`) that fits this organisation. Never go from questions straight to stacked sections.
 - **A new look for every project:** Before styling, write a five-line look proposal: **(1)** what this visitor is trying to decide, **(2)** what gets in their way today, **(3)** what this business's world is physically made of, **(4)** three possible looks with different visual leads, **(5)** the one chosen and why the other two lost. Work only from the brief, the real content and the subject. **Never open, reuse or react against earlier projects' mockups**; if the result would suit another client unchanged, start again at 3. Show the proposal with the design.
 - **Default `LOGO` Rule:** Render plain typographic **`LOGO`** text in mockups unless the user explicitly provides or names a logo — **never copy or recreate a referring website’s logo**.
+- **Start from what the user already taught you:** Read the `Learned` lines in this project’s `DESIGN.md` before designing. They outrank every Guided and Free rule; today’s request outranks them.
 - **Check the repo first:** Inspect `package.json`, Tailwind v3/v4, global CSS, installed UI/icon libraries (`Iconoir` default), and light/dark theme tokens. Keep any `DESIGN.md` **≤ 30 lines** (scaffold/verify via `scripts/design-check.mjs`).
 - **No-Sibling Multi-Mockups & Canonical Frame:** Propose **2–3+ distinct directions within the domain** diverging on spatial placement, Information Architecture, and medium (never centered/50-50 clones or light/dark twins). Wrap multi-mockup folders with `node <path-to-this-skill>/scripts/mockup-frame.mjs <dir>` for a consistent, low-distraction floating switcher (Desktop & `375px` Mobile icons) — **one menu for the whole project**: site, dashboard, app and experiments all go in that folder or a subfolder, never a second preview or port, and preview it with `scripts/mockup-export.mjs <dir> --serve` so its PDF/PNG saving works.
 - **Real Content (Outside-In):** Load `references/content.md`. Translate facts into **user pain → user value**; cut unproven sections. **Everything on screen needs a reason** (§6). Plan sections and CTAs from the visitor’s questions **before** layout (§4–5).
@@ -55,6 +56,9 @@ node <path-to-this-skill>/scripts/reason-check.mjs <target-dir> --list   # every
 - Inspect real screenshots at **1280px** and **375px** (or run optional `scripts/visual-gate.mjs <url>` when Playwright is installed) — **including open mobile drawers** across Light/Dark themes and zero console/404 errors.
 - Run the 10-point **Creative Director Roast** (`references/critique.md`) — explicitly auditing rail alignment, side-by-side vertical axis, `<= 3`-line hero headline fit, and above-the-fold breathing room — fix the **top 3 real weaknesses**, re-run `audit.mjs`, and re-screenshot. If no browser tool exists, state plainly that visual inspection was not performed.
 
+## 5. Learn From Feedback (Before Ending Any Turn Where the User Corrects or Praises the Work)
+Fix it, then ask how far it reaches: **this page** (save nothing), **this project** (add a `Learned` line to its `DESIGN.md`) or **every project** (suggest a skill change, and wait for a yes). Unsure? Take the smaller one. Say in one line what you saved. How: `references/critique.md` §4.
+
 ## On-Demand References
 - `references/craft.md` — Creative idea pools, optical typesetting, bento rules, and 4-Tier media Stage + Frame.
 - `references/illustration.md` — Photo, illustration, mixed, interface or type: how to decide, one-family consistency, responsive edges.
@@ -63,4 +67,4 @@ node <path-to-this-skill>/scripts/reason-check.mjs <target-dir> --list   # every
 - `references/inspiration.md` — Mode A (*Style Reference*) vs. Mode B (*New Direction*) site inspection & DNA extraction.
 - `references/systems.md` — Component Ladder, shared tokens, all 5 interactive states, forms, mobile drawer nav, safe motion.
 - `references/apps.md` — Persona/80%-loop workspace topologies, signal discipline, and native/responsive mobile ergonomics.
-- `references/critique.md` — 10-point Creative Director Roast, visual hygiene guard, pixel checks, and redesign flow.
+- `references/critique.md` — 10-point Creative Director Roast, visual hygiene guard, pixel checks, redesign flow, and learning from feedback.

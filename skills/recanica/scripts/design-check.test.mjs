@@ -92,4 +92,17 @@ describe("design-check.mjs", () => {
       assert.ok(check(bad).fails.some((f) => f.rule === "invalid-fidelity"), bad);
     }
   });
+
+  it("warns on Learned lines with no reason, or too many of them", () => {
+    const base = "- Structure ID: part → pick it → price\n- DESIGN_VARIANCE: 6\n- VISUAL_DENSITY: 5\n- MOTION_INTENSITY: 4\n- WARMTH: 5\n## Learned\n";
+    const rules = (body) => {
+      const file = join(scratchRoot, "learned.md");
+      writeFileSync(file, base + body, "utf8");
+      return JSON.parse(runCheck([file, "--json"]).stdout).warns.map((w) => w.rule);
+    };
+    const good = "- Learned: photos lead, because buyers want real homes\n";
+    assert.deepEqual(rules(good.repeat(5)), []);
+    assert.deepEqual(rules("- **Learned:** photos lead\n"), ["learned-no-reason"]);
+    assert.deepEqual(rules(good.repeat(7)), ["too-many-learned"]);
+  });
 });
