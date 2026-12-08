@@ -171,4 +171,14 @@ describe("audit.mjs v3.1", () => {
     assert.equal(failRules.has("dead-link"), true);
     assert.equal(failRules.has("dev-state-switcher"), true);
   });
+
+  it("compares mockup skeletons only within the same fidelity level", () => {
+    const page = (fid) =>
+      `<html lang="en"><head>${fid ? `<meta name="recanica-fidelity" content="${fid}">` : ""}</head><body><main><section><h1>A</h1><h2>B</h2></section></main></body></html>`;
+    const sameness = (a, b) =>
+      runAudit({ "a.html": page(a), "b.html": page(b) }).data.warns.some((w) => w.rule === "mockup-sameness");
+    assert.equal(sameness("midfi", "hifi"), false);
+    assert.equal(sameness("hifi", "hifi"), true);
+    assert.equal(sameness("hifi", ""), true);
+  });
 });

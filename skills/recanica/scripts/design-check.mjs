@@ -9,6 +9,7 @@ import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
 
 const DIALS = ["DESIGN_VARIANCE", "VISUAL_DENSITY", "MOTION_INTENSITY", "WARMTH"];
+const FIDELITIES = ["wireframe", "midfi", "hifi"];
 const MAX_LINES = 30;
 const PLACEHOLDER_RE = /\b(?:lorem ipsum|TBD|TODO|TK)\b/i;
 
@@ -26,10 +27,11 @@ const TEMPLATE = `# DESIGN.md
 - WARMTH: 5
 
 ## Visual & Spatial Direction
+- Structure ID: [KEY → MOVE → END: what the page turns on, what the visitor does with it, where they leave]
 - Placement & IA: [Asymmetric track, focus queue, or spatial matrix — never centered/50-50 clones]
 - Surface & Accent: [Mist / Obsidian / Daylight hex palette + 1 disciplined accent]
 - Typography: [Calm sans display weight/tracking, tabular-nums, prose measure]
-- Playable Proof: [1 product-native 3-second interactive moment]
+- Page Kind & Visual Lead: [focused / portal / story / tool] · [photo / illustration / mixed / interface / type], and the fact that decided each
 `;
 
 const args = process.argv.slice(2);
@@ -106,6 +108,28 @@ if (!existsSync(targetPath)) {
         }
       }
     }
+  }
+
+  for (let i = 0; i < lines.length; i++) {
+    const m = lines[i].match(/\bFIDELITY\b[`*\s]*:[`*\s]*([A-Za-z0-9-]*)/);
+    if (m && !FIDELITIES.includes(m[1].toLowerCase())) {
+      fails.push({
+        rule: "invalid-fidelity",
+        line: i + 1,
+        msg: `FIDELITY="${m[1]}" must be one of ${FIDELITIES.join(", ")}`,
+        fix: "Set FIDELITY to wireframe, midfi, or hifi, or omit it to use hifi.",
+      });
+    }
+  }
+
+  const structure = raw.match(/Structure ID\W*:\**\s*(.*)/i)?.[1] ?? "";
+  if (structure.split(/→|->/).filter((x) => x.trim()).length < 3) {
+    warns.push({
+      rule: "missing-structure-id",
+      line: 1,
+      msg: "No Structure ID (KEY → MOVE → END), so the page may fall back to a stock stack of sections",
+      fix: "Follow references/content.md section 4, From questions to structure.",
+    });
   }
 
   for (const dial of DIALS) {

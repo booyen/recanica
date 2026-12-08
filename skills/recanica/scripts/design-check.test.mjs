@@ -75,5 +75,21 @@ describe("design-check.mjs", () => {
     assert.ok(failRules.has("invalid-dial"));
     assert.ok(failRules.has("placeholder-text"));
     assert.ok(data.warns.some((w) => w.rule === "missing-dial"));
+    assert.ok(data.warns.some((w) => w.rule === "missing-structure-id"));
+  });
+
+  it("accepts a valid FIDELITY and fails on an unknown or empty one", () => {
+    const dials = "- Structure ID: part → pick it → price\n- DESIGN_VARIANCE: 6\n- VISUAL_DENSITY: 5\n- MOTION_INTENSITY: 4\n- WARMTH: 5\n";
+    const check = (value) => {
+      const file = join(scratchRoot, "fidelity.md");
+      writeFileSync(file, `${dials}- FIDELITY: ${value}\n`, "utf8");
+      return JSON.parse(runCheck([file, "--json"]).stdout);
+    };
+    for (const ok of ["wireframe", "midfi", "hifi", "`wireframe`"]) {
+      assert.deepEqual(check(ok).summary, { failCount: 0, warnCount: 0 }, ok);
+    }
+    for (const bad of ["ultra", ""]) {
+      assert.ok(check(bad).fails.some((f) => f.rule === "invalid-fidelity"), bad);
+    }
   });
 });

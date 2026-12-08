@@ -345,7 +345,9 @@ for (const file of files) {
         /accordion|<details\b/i.test(visibleSrc) ? "acc" : "",
         /<table\b/i.test(visibleSrc) ? "tbl" : "",
       ].filter(Boolean).join(",");
-      mockupSignatures.push({ file: rel, sig: `sec:${sectionCount}|h2:${h2Count}|pre:${hasPre}|svg:${hasSvg}|img:${hasImg}|cues:${layoutCues}` });
+      // A hi-fi page should match its own wireframe, so only same-fidelity pages are compared.
+      const fidelity = (src.match(/<meta\b[^>]*recanica-fidelity[^>]*>/i)?.[0].match(/\b(wireframe|midfi|hifi)\b/i)?.[1] ?? "hifi").toLowerCase();
+      mockupSignatures.push({ file: rel, sig: `fid:${fidelity}|sec:${sectionCount}|h2:${h2Count}|pre:${hasPre}|svg:${hasSvg}|img:${hasImg}|cues:${layoutCues}` });
     }
   }
 }

@@ -48,15 +48,22 @@ skills/recanica/
 ├── scripts/
 │   ├── audit.mjs                 # Zero-dep guard (slop, a11y/unlabeled inputs, focus, punctuation, --json)
 │   ├── design-check.mjs          # DESIGN.md validator & --init scaffold (≤30 lines, dials 1–10)
-│   ├── visual-gate.mjs           # Optional zero-dep Playwright helper (1280/375, overflow, drawer AA contrast)
+│   ├── mockup-frame.mjs          # Canonical Next.js-style floating preview frame (Desktop/375px Mobile)
+│   ├── mockup-export.mjs         # Preview server + PDF/PNG saving via installed Chrome (--serve)
+│   ├── media-check.mjs           # Cut-off art, untidy card text, plain hi-fi sections at 375–2560px
+│   ├── reason-check.mjs          # Things on the page with no reason to be there
+│   ├── flow-check.mjs            # Sections kept from lo-fi to hi-fi, CTA labels and links
+│   ├── visual-gate.mjs           # Optional zero-dep Playwright helper (1280/375, overflow, geometry, drawer AA)
 │   └── *.test.mjs                # Zero-dep node --test suite for scripts
 └── references/
     ├── apps.md                   # Persona/80%-loop workspaces, signal discipline & mobile UI ergonomics
     ├── content.md                # Outside-in content blueprints, Spec-to-UI Firewall & copy bans
     ├── craft.md                  # Spatial idea pools, optical typesetting, bento craft & 4-tier media
     ├── critique.md               # Desktop (1280px) & mobile (375px) roast, visual hygiene & Honesty Rule
+    ├── illustration.md           # Photo vs. illustration decision, one visual family, responsive edges
     ├── inspiration.md            # Live reference inspection & Mode A/B anti-cloning DNA extraction
-    └── systems.md                # Component Ladder (Radix/shadcn), shared tokens, 5 states & motion
+    ├── systems.md                # Component Ladder (Radix/shadcn), shared tokens, 5 states & motion
+    └── wireframing.md            # Low-fi / mid-fi / hi-fi prototype levels & handoff checklist
 ```
 
 ---

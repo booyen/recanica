@@ -9,7 +9,8 @@ Before inspecting a live URL, lock which mode the user asked for so you **never 
 - If you have browser, screenshot, or web-fetch tools, **open and visually inspect the live URL** before designing. Never guess a site's facts or look from stale memory.
 - If you cannot access the live URL, state that plainly before designing.
 
-## 2. Extract 6 Transferable DNA Layers (Mode A Only — Never Copy Brand Assets/Copy)
+## 2. Extract 6 Transferable DNA Layers (Mode A Only — Never Copy Brand Assets/Logos/Copy)
+- **Strict Logo Rule (Mode A & Mode B):** Never copy, download, trace, or recreate the referring website’s logo, wordmark, or SVG mark. Default to clean typographic **`LOGO`** text unless the user explicitly provides or specifies a logo.
 1. **Surface, lighting & depth** (canvas polarity, elevation layering, subtle ambient light/sheen vs. flat matte, hairline borders)
 2. **Typography & scale** (display weight/tracking, body calm, mono metadata)
 3. **Layout & rhythm** (hero architecture, bento/asymmetric splits, whitespace ratio, control density)

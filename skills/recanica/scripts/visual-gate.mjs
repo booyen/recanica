@@ -106,6 +106,92 @@ async function checkViewport(name, viewport) {
   for (const e of consoleErrors) issues.push({ viewport: name, rule: "console-error", detail: e });
   for (const r of failedRequests) issues.push({ viewport: name, rule: "http-error", detail: r });
 
+  const headerMismatch = await page.evaluate(() => {
+    const vw = window.innerWidth;
+    const brandEl = document.querySelector("header a, header .brand-link, header [class*='brand']");
+    const h1 = document.querySelector("main h1, h1");
+    if (!brandEl || !h1) return null;
+    const br = brandEl.getBoundingClientRect();
+    const hr = h1.getBoundingClientRect();
+    if (br.width === 0 || hr.width === 0) return null;
+    const centered = Math.abs(hr.left - (vw - hr.right)) <= 24;
+    const anchoredOffset = Boolean(h1.closest("[data-offset-rail]"));
+    const drift = Math.abs(br.left - hr.left);
+    if (drift > 4 && !centered && !anchoredOffset) {
+      return `Unscrolled header brand left=${Math.round(br.left)}px vs hero <h1> left=${Math.round(hr.left)}px (drift ${Math.round(drift)}px > 4px)`;
+    }
+    return null;
+  });
+  if (headerMismatch) issues.push({ viewport: name, rule: "header-rail-mismatch", detail: headerMismatch });
+
+  if (viewport.width >= 1024) {
+    const geometryIssues = await page.evaluate(() => {
+      const found = [];
+      const vw = window.innerWidth;
+      const brandEl = document.querySelector("header a, header .brand-link, header [class*='brand']");
+      const headerInner = document.querySelector("header .header-inner, header > div, header");
+      const refEl = brandEl || headerInner;
+      const refLeft = refEl ? refEl.getBoundingClientRect().left : null;
+
+      if (refLeft !== null) {
+        for (const h of document.querySelectorAll("main h1, main h2")) {
+          const rect = h.getBoundingClientRect();
+          if (rect.width === 0 || rect.height === 0) continue;
+          const centered = Math.abs(rect.left - (vw - rect.right)) <= 24;
+          const anchoredOffset = Boolean(h.closest("[data-offset-rail]"));
+          const inRightSplit = rect.left >= vw * 0.42;
+          if (Math.abs(rect.left - refLeft) > 16 && !centered && !anchoredOffset && !inRightSplit) {
+            found.push({
+              rule: "rail-drift",
+              detail: `${h.tagName.toLowerCase()}("${(h.textContent || "").trim().slice(0, 36)}") left=${Math.round(rect.left)}px vs header rail=${Math.round(refLeft)}px`,
+            });
+          }
+        }
+      }
+
+      const h1 = document.querySelector("main h1, h1");
+      if (h1) {
+        const rect = h1.getBoundingClientRect();
+        const lh = parseFloat(getComputedStyle(h1).lineHeight);
+        if (rect.height > 0 && Number.isFinite(lh) && lh > 0) {
+          const lines = Math.round(rect.height / lh);
+          if (lines >= 4) {
+            found.push({
+              rule: "stacked-headline",
+              detail: `Hero <h1> wraps to ${lines} lines (target <= 3 lines on desktop)`,
+            });
+          }
+        }
+      }
+
+      for (const row of document.querySelectorAll("main section *")) {
+        const cs = getComputedStyle(row);
+        if (cs.display !== "grid" && cs.display !== "flex") continue;
+        const kids = [...row.children].filter((el) => {
+          const r = el.getBoundingClientRect();
+          return r.width > 0 && r.height > 0;
+        });
+        if (kids.length !== 2) continue;
+        const rRow = row.getBoundingClientRect();
+        const rA = kids[0].getBoundingClientRect();
+        const rB = kids[1].getBoundingClientRect();
+        if (rB.left >= rA.right - 4) {
+          const bHasTextCta = Boolean(kids[1].querySelector("p, a, button"));
+          const bHasMedia = Boolean(kids[1].querySelector("svg, img, canvas"));
+          if (rB.top - rRow.top > 90 && rA.top - rRow.top < 24 && bHasTextCta && !bHasMedia) {
+            found.push({
+              rule: "sibling-vertical-drift",
+              detail: `Right text/CTA column drops ${Math.round(rB.top - rRow.top)}px below row top beside sibling`,
+            });
+          }
+        }
+      }
+
+      return found;
+    });
+    for (const g of geometryIssues) issues.push({ viewport: name, rule: g.rule, detail: g.detail });
+  }
+
   if (viewport.width <= 480) {
     // Tap targets check (>= 44px on header interactive elements)
     const smallTargets = await page.evaluate(() => {
