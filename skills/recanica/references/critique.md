@@ -39,16 +39,17 @@ Fix the **top 3 real weaknesses**, re-run `audit.mjs`, and re-screenshot until c
 4. Rebuild cleanly, run `audit.mjs`, and inspect before vs. after pixels.
 
 ## 4. Learning From Feedback
-The scripts find faults; only people judge taste. Keep their judgement so nobody has to repeat it.
+Most feedback is a fix, not a lesson. Saving too much causes clutter and bias, so **the default is to save nothing**.
 
-| How far it reaches | Sounds like | What to do |
-|---|---|---|
-| **This page** | “Move that button”, “wrong photo” | Fix it. Save nothing. |
-| **This project** | “We don’t use drawings”, “keep it calm”, or the same fix asked for twice | Fix it, look for it on the project’s other pages, save a `Learned` line. |
-| **Every project** | “All your sites look the same”, “that check missed this” | Fix it here, save a `Learned` line, then suggest the skill change. |
+**Save a line only if all three are true:**
+1. **The user said it.** You can quote their words. Your guess about their taste does not count, and neither does silence or praise: praise saved as a rule turns the next page into a copy.
+2. **It is new.** The brief, `DESIGN.md` and this skill don’t already say it.
+3. **It changes a later decision.** You can name one, on work not yet built, that would go differently.
 
-- **Find the cause, not the instance.** “This button looks odd” may mean it has no reason to be there. Check which by asking what else on the page has the same problem. Never invent a reason the user didn’t give: write “because the user asked”.
-- **Praise counts.** Save *why* something worked, never the layout itself, or the next page becomes a copy.
-- **Write it in `DESIGN.md`**, under `## Learned`, five lines at most: `- Learned: photos lead, because buyers want to see real homes`. New feedback replaces an old line it contradicts. Merge similar lines; keep the 30-line cap. Leave out private or personal details.
-- **Suggest a skill change only if it would help an unrelated business.** Test it on two: a hospital and a music festival. If it would make either worse, it is this client’s taste and stays in this project. Put it to the user as one sentence, with its kind (Fixed, Guided or Free). Never edit the skill without a yes, and never carry one project’s `Learned` lines into another.
-- **Close the loop.** Before showing new work, read each `Learned` line against the screenshot. A repeated mistake is a Fixed defect, however nice the page looks.
+**Save the problem, never the solution.** “Buyers couldn’t tell which homes were finished” leaves the next design free. “Use big photos” does not. If the user does set a look, that is direction: it goes in the `DESIGN.md` brief, not here.
+
+`- Learned: visitors missed the price | said: “where is the cost?” | next: every unit page`
+
+Three lines at most, under `## Learned`. Remove a line once its *next* is done or the user contradicts it. Quote only words about the design, never private details.
+
+**Changing the skill** needs the same problem in two unrelated projects (a script fault you can reproduce needs one), plus the user’s yes. First look for an existing rule that *caused* it and suggest removing or loosening that; add a rule last. Say which good design the new rule would wrongly block. If you can’t think of one, you haven’t looked. Never carry one project’s `Learned` lines into another.

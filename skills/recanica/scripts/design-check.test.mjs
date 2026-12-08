@@ -93,16 +93,18 @@ describe("design-check.mjs", () => {
     }
   });
 
-  it("warns on Learned lines with no reason, or too many of them", () => {
+  it("warns on Learned lines with no evidence, or too many of them", () => {
     const base = "- Structure ID: part → pick it → price\n- DESIGN_VARIANCE: 6\n- VISUAL_DENSITY: 5\n- MOTION_INTENSITY: 4\n- WARMTH: 5\n## Learned\n";
     const rules = (body) => {
       const file = join(scratchRoot, "learned.md");
       writeFileSync(file, base + body, "utf8");
       return JSON.parse(runCheck([file, "--json"]).stdout).warns.map((w) => w.rule);
     };
-    const good = "- Learned: photos lead, because buyers want real homes\n";
-    assert.deepEqual(rules(good.repeat(5)), []);
-    assert.deepEqual(rules("- **Learned:** photos lead\n"), ["learned-no-reason"]);
-    assert.deepEqual(rules(good.repeat(7)), ["too-many-learned"]);
+    const good = "- Learned: visitors missed the price | said: “where is the cost?” | next: unit pages\n";
+    assert.deepEqual(rules(good.repeat(3)), []);
+    for (const bad of ["photos lead", "photos lead, because the user asked", "photos lead | said: “” | next: home", "photos lead | said: “more photos”"]) {
+      assert.deepEqual(rules(`- **Learned:** ${bad}\n`), ["learned-no-evidence"], bad);
+    }
+    assert.deepEqual(rules(good.repeat(5)), ["too-many-learned"]);
   });
 });

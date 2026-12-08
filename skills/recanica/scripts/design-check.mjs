@@ -11,7 +11,7 @@ import { dirname, relative, resolve } from "node:path";
 const DIALS = ["DESIGN_VARIANCE", "VISUAL_DENSITY", "MOTION_INTENSITY", "WARMTH"];
 const FIDELITIES = ["wireframe", "midfi", "hifi"];
 const MAX_LINES = 30;
-const MAX_LEARNED = 5;
+const MAX_LEARNED = 3;
 const PLACEHOLDER_RE = /\b(?:lorem ipsum|TBD|TODO|TK)\b/i;
 
 const TEMPLATE = `# DESIGN.md
@@ -138,12 +138,12 @@ if (!existsSync(targetPath)) {
     const m = lines[i].match(/^\s*[-*]\s*[`*]*Learned[`*]*:[`*]*\s*(.*)/i);
     if (!m) continue;
     learned++;
-    if (!/\S.*\bbecause\s+\S/i.test(m[1])) {
+    if (!/\S.*\|\s*said:\s*["“][^"”]+["”]\s*\|\s*next:\s*\S/i.test(m[1])) {
       warns.push({
-        rule: "learned-no-reason",
+        rule: "learned-no-evidence",
         line: i + 1,
-        msg: "Learned line has no reason, so the next agent cannot tell when it applies",
-        fix: "Write it as: - Learned: <preference>, because <reason>.",
+        msg: "Learned line lacks the user's own words or the later decision it changes",
+        fix: 'Write it as: - Learned: <problem> | said: "<their words>" | next: <decision>. If you cannot, delete it.',
       });
     }
     if (learned === MAX_LEARNED + 1) {
