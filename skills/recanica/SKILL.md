@@ -1,11 +1,24 @@
 ---
 name: recanica
 description: Taste + Discipline UI skill combining domain-fit creative direction, optical typography, under-the-rack automated guards, and adversarial screenshot critique.
+metadata:
+  version: 3.4.0
 ---
 
 # Recanica v3 — Creativity + Guard
 
 Recanica balances **strict quality guards** on universal defects (a11y, contrast, overflow, states, honesty, AI filler) with **flexible, domain-anchored creativity** (never stamping rigid layouts across mismatched industries).
+
+## 0. Up to Date?
+Once per conversation, before other work: `node <path-to-this-skill>/scripts/update-check.mjs`. If it prints `UPDATE`, tell the user both version numbers and **ask**. Run the command it prints only after a clear yes, then tell them to start a new chat (this one keeps the old skill). No answer, a no, or offline: carry on with this version.
+
+**Missing the basics?** If a request for a new site, page or app does not say **who it is for** or **what they should do**, ask before designing. Show this starter in chat for them to fill in, and fill in what you already know:
+```text
+Use recanica on [page] for [company]. It's for [reader], who should [action].
+Facts: [link or paste]. Keep: [logo, colour, legal text].
+Show me [three] opening screens, each for a different reader, then build the one I pick.
+```
+Say that the two brackets after “It’s for” matter most, and that numbers (dials) are optional. A request that already names the reader and the action needs no starter: begin.
 
 ## Fixed, Guided, Free
 Every rule here is one of three kinds. Know which before applying it:

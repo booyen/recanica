@@ -14,6 +14,20 @@ No CLI. No MCP server. No config ceremony. No UI kit.
 npx skills add booyen/recanica
 ```
 
+Add `-g` to install it once for every project on your computer, and `-y` to skip the questions.
+
+### Staying up to date
+
+From version 3.4.0, the skill checks once per conversation whether a newer version is published. If there is one, your agent tells you both version numbers and **asks before updating**. Nothing is downloaded without your yes. After an update, start a new chat. Offline, it carries on with the version you have.
+
+Check by hand at any time:
+
+```bash
+node <path-to-recanica>/scripts/update-check.mjs
+```
+
+Copies installed before 3.4.0 cannot check: run the install command once more.
+
 ### Manual install
 
 Copy [`skills/recanica`](skills/recanica) into your agent's skills directory (e.g. `.claude/skills/recanica`, `.cursor/skills/recanica`, or `~/.gemini/antigravity/skills/recanica`). Run self-tests anytime with `node --test skills/recanica/scripts/*.test.mjs`.
@@ -40,6 +54,28 @@ Copy [`skills/recanica`](skills/recanica) into your agent's skills directory (e.
 
 ### 3. Pick from opening screens
 Ask for three directions and choose before it builds the rest. It is the quickest way to avoid another version of the same idea.
+
+## Starting a new project
+
+You don't need to set any numbers. Give it the brief, and it works out the rest and tells you why.
+
+| Tell it | Example | Why it matters |
+|---|---|---|
+| **Who it is for** (required) | “Condo managers in Klang Valley” | Changes the content, pictures and layout more than anything else |
+| **What they should do** (required) | “Book a demo” | Decides the buttons and what each section leads to |
+| **Real facts** | A website, brochure or price list | It won't invent numbers or reviews |
+| **What must stay** | Logo, brand colour, legal text | Everything else is free |
+| **How many directions** | “Three, each for a different reader” | Gives you real choices, not three of the same idea |
+| **How finished** | `wireframe`, `midfi` or `hifi` | `hifi` is the default; use `wireframe` first on a big site to agree on pages before style |
+| **A look you want** (optional) | “Image heavy”, “a portal”, “no illustration” | Leave it out if you want ideas; say it if you already know |
+
+**Dials** (`DESIGN_VARIANCE`, `VISUAL_DENSITY`, `MOTION_INTENSITY`, `WARMTH`): leave them out. It sets them from your brief. Use one only when it gets one wrong, for example `VISUAL_DENSITY 8` when a portal feels too empty.
+
+If you leave out who it's for or what they should do, the skill shows you this starter in chat to fill in:
+
+```text
+Use recanica on a new homepage for [company]. It's for [reader], who should [action]. Facts: [link or paste]. Keep [logo, colour]. Show me three opening screens, each for a different reader, then build the one I pick.
+```
 
 ## Copy-paste prompts
 
@@ -105,6 +141,7 @@ skills/recanica/
 │   ├── fresh-check.mjs           # Is the new design really different from the old one?
 │   ├── reason-check.mjs          # Things on the page with no reason to be there
 │   ├── flow-check.mjs            # Sections kept from lo-fi to hi-fi, CTA labels and links
+│   ├── update-check.mjs          # Is a newer version published? (asks before updating)
 │   ├── visual-gate.mjs           # Optional zero-dep Playwright helper (1280/375, overflow, geometry, drawer AA)
 │   └── *.test.mjs                # Zero-dep node --test suite for scripts
 └── references/
@@ -123,7 +160,7 @@ skills/recanica/
 
 ## Tuning the Dials
 
-Override any dial (`1–10`) in your prompt or your project's optional `DESIGN.md` (capped at ≤ 30 lines):
+You rarely need these: the skill sets them from your brief. Override any dial (`1–10`) in your prompt or your project's optional `DESIGN.md` (capped at ≤ 30 lines):
 
 - `DESIGN_VARIANCE` — one steady layout (`1`) to one that changes often (`10`)
 - `VISUAL_DENSITY` — little on screen (`1`) to a lot (`10`)
