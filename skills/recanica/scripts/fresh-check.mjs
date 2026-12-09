@@ -139,8 +139,9 @@ export const compare = (a, b, fixed = []) => {
     fonts: at(share(a.fonts ?? [], b.fonts ?? []), 0.5),
     palette: palette(a.palette, b.palette),
     "headline type": equal(a.type, b.type),
-    layout: equal(a.layout, b.layout),
-    effects: equal(a.effects?.join(", "), b.effects?.join(", ")),
+    // Sharing an absence (no split, no effects) is not evidence of a shared look.
+    layout: a.layout === "no split" && b.layout === "no split" ? "unknown" : equal(a.layout, b.layout),
+    effects: a.effects?.join() === "none" && b.effects?.join() === "none" ? "unknown" : equal(a.effects?.join(", "), b.effects?.join(", ")),
     content: at(share(a.words ?? [], b.words ?? []), 0.35),
     "opening picture": [a.lead, b.lead].includes("unknown") || !a.lead || !b.lead ? "unknown" : a.lead === b.lead ? "same" : "new",
     "section order": at(order(a.sections ?? [], b.sections ?? []), 0.6),

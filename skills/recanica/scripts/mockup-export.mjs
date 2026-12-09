@@ -102,7 +102,8 @@ export async function withBrowser(work) {
     const force = setTimeout(() => proc.kill("SIGKILL"), 3000);
     if (proc.pid) await exited;
     clearTimeout(force);
-    rmSync(profile, { recursive: true, force: true, maxRetries: 5, retryDelay: 100 });
+    // Chrome helpers can still be writing to the profile; a leftover temp folder must never fail the run.
+    try { rmSync(profile, { recursive: true, force: true, maxRetries: 10, retryDelay: 200 }); } catch {}
   }
 }
 
