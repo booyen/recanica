@@ -22,6 +22,14 @@ Inspect real screenshots honestly — **fix all visual, structural, and copy def
 
 **Text, CTA and section tests:** Squint at every text block (`craft.md` §3, Neat Text Blocks). Cover each button and ask what the visitor wants next: does the label match (`content.md` §5)? Read only the section headings in order: do they answer a visitor’s questions with no repeats (`content.md` §4)?
 
+**Identity test:** is there an `Identity:` block the user confirmed? Could a visitor name the site’s type in five seconds? Does the page follow that type’s conventions (`identity.md` §5), or has it borrowed another type’s look (a corporate page that reads as editorial)?
+
+**Direction test:** Name the sites you studied and the field’s default. Which axes did you depart on, what does the reader gain, and which did you follow, and why? “Clean and modern” is not a direction. An unstudied direction is labelled as such. Did the user say yes to the study before it started?
+
+**Reader-jobs test (guidance):** a page for many audiences (a company homepage) must serve them all, with the lead used for the main impression only. for each reader, list the jobs they come for. Does the page serve only the first one, or treat the reader as a single label (“investors want numbers”)? Is the reader’s description marked unchecked where it is a guess?
+
+**Lead spread (several directions):** list each direction’s lead and the reader job behind it. Same lead everywhere, or no photo although readers must see real places or people and photos can be had? Say why, or choose again.
+
 **Bias test:** Name six choices (lead visual, density, page kind, interaction, colour, font). For each, point to the fact in the brief behind it. “It worked last time”, “it is more original” and “I can draw it” are habits: choose again.
 
 **Structure test (focused pages):** Cover the colours, pictures and names. Could you still tell whose page this is from how it is arranged? Run swap, shuffle and remove-the-key (`content.md` §4).

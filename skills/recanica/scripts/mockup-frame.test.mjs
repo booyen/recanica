@@ -124,4 +124,26 @@ describe("mockup-frame.mjs", () => {
     const audit = JSON.parse(runNode(AUDIT, [join(dir, "index.html"), "--json"]).stdout);
     assert.deepEqual(audit.summary, { failCount: 0, warnCount: 0 });
   });
+
+  it("does not throw when the browser refuses to change the URL hash (sandboxed preview)", () => {
+    const dir = mkdtempSync(join(tmpdir(), "recanica-frame-sandbox-"));
+    writeFileSync(join(dir, "a.html"), "<!doctype html><title>a</title><p>a</p>");
+    writeFileSync(join(dir, "b.html"), "<!doctype html><title>b</title><p>b</p>");
+    runNode(MOCKUP_FRAME, [dir]);
+    const html = readFileSync(join(dir, "index.html"), "utf8");
+    assert.match(html, /try \{ history\.replaceState\(null, '', nextHash\); \} catch/);
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  it("--single embeds every page so a sandboxed viewer needs no side files", () => {
+    const dir = mkdtempSync(join(tmpdir(), "recanica-frame-single-"));
+    writeFileSync(join(dir, "a.html"), "<!doctype html><title>a</title><p>page-a-body</p>");
+    writeFileSync(join(dir, "b.html"), "<!doctype html><title>b</title><p>page-b-body</p>");
+    runNode(MOCKUP_FRAME, [dir, "--single"]);
+    const html = readFileSync(join(dir, "index.html"), "utf8");
+    assert.match(html, /page-a-body/);
+    assert.match(html, /page-b-body/);
+    assert.doesNotMatch(html, /<iframe[^>]* src=/);
+    rmSync(dir, { recursive: true, force: true });
+  });
 });

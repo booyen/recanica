@@ -30,6 +30,7 @@ const TEMPLATE = `# DESIGN.md
 ## Visual & Spatial Direction
 - Structure ID: [KEY → MOVE → END: what the page turns on, what the visitor does with it, where they leave]
 - Placement & IA: [How the content is arranged, and the fact that decided it]
+- Art Direction: [Feel for this reader; axes departed from the field and why. Field: sites studied, or “unstudied”]
 - Surface & Accent: [Colours, and where they come from: the brand or the subject]
 - Typography: [Font and why it suits these words and readers]
 - Page Kind & Visual Lead: [focused / portal / story / tool] · [photo / illustration / mixed / interface / type], and the fact that decided each

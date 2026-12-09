@@ -7,13 +7,21 @@ Decide in this order: **lead → job → medium → subject → style → fit**.
 
 | Lead | Choose it when | Rule it out when |
 | --- | --- | --- |
-| **Photo** | Visitors must see real people, places, events or goods, **and** the owner has photos or keeps making them | Only generic stock exists, or the slots will not be refilled |
+| **Photo** | Visitors must see real people, places, events or goods, **and** the owner has photos or keeps making them | Only generic stock exists, or the slots will not be refilled (ask first where photos can come from; not having them yet is not a reason) |
 | **Illustration** | The idea is invisible or cannot be photographed, or the brand already draws | A real photo would be believed more; nobody can make the next one in the same style |
 | **Mixed** | Photo and drawing each have their **own** job (photos prove, drawings explain) | Both do the same job; then keep one |
 | **Interface** | People come to use something: search, pay, book, check | They need to want it first |
 | **Type** | The words are the product: law, policy, writing, records | The reader does not yet know why to read |
 
-Three questions settle most cases: **What must the visitor see to believe it? What pictures really exist? Who will make the next one?** Write the winner, the runner-up and the fact that decided it. If two are close, show both. One section may differ from the lead when its job does.
+**Guidance, not a gate.** A page for one reader can follow this directly; a page that serves many readers (a company homepage) uses a lead for its main impression and the others by section. Weigh it and explain it; do not treat it as a rule that gives each page a single reader or lead. A reader usually comes for several jobs (an investor also reads strategy, governance, risk and the transition plan, not only figures). List them, ranked. The top job picks the lead; the others get their own sections, not a smaller copy of the lead. State who the reader is and what they do, and mark it *unchecked* if it is your guess; ask the user when they may know better. Each job picks its lead, from what the reader must do:
+- *believe a real thing exists* (a place, people, goods, an event) → **photo**
+- *compare, check or read a record* (figures, rules, dates, long text) → **type** (numerals, tables, set text)
+- *do something* (search, book, pay, sort, find a contact) → **interface**
+- *grasp a process, system or relationship that cannot be photographed* → **illustration or diagram**
+- *both believe and understand* → **mixed**, with each part keeping its own job
+How easy a lead is to make is not a reason. A set of pages for different readers that all end on the same lead needs a stated reason for each, and a set where no page uses a photo, though readers must see real places or people and photos can be had, is a sign the choice was made by habit.
+
+Never rule a lead out because *you* lack its pictures: use free open-licence photos by default, generated images only if the user asks (`art-direction.md` §0), or leave marked slots. Three questions settle most cases: **What must the visitor see to believe it? What pictures really exist? Who will make the next one?** Write the winner, the runner-up and the fact that decided it. If two are close, show both. One section may differ from the lead when its job does.
 
 A section needs a picture only if *“Without it, the visitor would not ___”* has an ending. Setting a mood or showing a place counts on a photo-led site.
 

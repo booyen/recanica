@@ -1,6 +1,6 @@
 # Reference & Inspiration Protocol
 
-Before inspecting a live URL, lock which mode the user asked for so you **never accidentally clone an existing site when asked for a new creative direction**:
+Studying the field without a named site is in `art-direction.md`; this file covers one named reference. Before inspecting a live URL, lock which mode the user asked for so you **never accidentally clone an existing site when asked for a new creative direction**:
 
 - **Mode A — Style Reference** (*"make it feel like [Site]"* or *"keep the brand vibe"*): Inspect the live URL → extract the 6 transferable craft DNA layers below → add a deliberate twist so it feels inspired by, not cloned from, the reference.
 - **Mode B — New Brand, Style & Direction for an Existing Site** (*"build something better than [Site]"*, *"fresh brand & direction for [Site]"*): Inspect the live URL **strictly for real facts, pricing, testimonials, capabilities, and domain reality**. Then **deliberately leave its existing palette, typography, layout motifs, and visual style behind** — choose the new one from this organisation’s facts (`existing.md` §3–4).
