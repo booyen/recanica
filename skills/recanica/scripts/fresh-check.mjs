@@ -5,7 +5,10 @@
  *   node scripts/fresh-check.mjs <path> --save old-look.json    remember how a project looks today
  *   node scripts/fresh-check.mjs old-look.json <path>           compare the new work with it
  *   node scripts/fresh-check.mjs a.html b.html c.html           compare several directions
+ *   --fixed fonts,palette   leave out what the user fixed for every direction (fonts, palette, headline-type, layout, effects)
  * Add --json for data. It reads source code, so it measures ingredients, never taste.
+ * Colour counts by kind (ground lightness, none / one / several colours), never by hue,
+ * so a recolour is not a new look and a monochrome page is not a copy of another.
  */
 import { readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import { basename, extname, join } from "node:path";
@@ -26,14 +29,33 @@ const walk = (p, out = []) => {
   return out.sort();
 };
 
-// Nearby shades share a name, so #0b6b45 and #0c7048 count as one colour. Near-greys are ignored.
-const hue = (hex) => {
-  const h = hex.length < 6 ? [...hex.slice(0, 3)].map((c) => c + c).join("") : hex.slice(0, 6);
-  const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+// Colour is judged by kind, never by hue: a black page and a white page differ, five pages in five gradients do not.
+const rgbOf = (v) => {
+  const hex = v.match(/#([0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3,4})\b/i);
+  if (hex) {
+    const h = hex[1].length < 6 ? [...hex[1].slice(0, 3)].map((c) => c + c).join("") : hex[1].slice(0, 6);
+    return [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255);
+  }
+  const rgb = v.match(/rgba?\(\s*(\d+)[\s,]+(\d+)[\s,]+(\d+)/i);
+  if (rgb) return rgb.slice(1, 4).map((n) => Number(n) / 255);
+  const word = v.match(/\b(white|black)\b/i);
+  return word ? (word[1].toLowerCase() === "white" ? [1, 1, 1] : [0, 0, 0]) : null;
+};
+// Nearby shades share a group, so #0b6b45 and #0c7048 count as one colour. Near-greys are not colours.
+const hue = ([r, g, b]) => {
   const max = Math.max(r, g, b), min = Math.min(r, g, b), d = max - min;
   if (d < 0.12) return null;
   const deg = 60 * (max === r ? ((g - b) / d + 6) % 6 : max === g ? (b - r) / d + 2 : (r - g) / d + 4);
-  return `hue ${(Math.round(deg / 30) * 30) % 360}`;
+  return (Math.round(deg / 30) * 30) % 360;
+};
+const ground = ([r, g, b]) => {
+  const l = 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  return l < 0.25 ? "dark ground" : l > 0.75 ? "light ground" : "mid ground";
+};
+const kind = (hues) => {
+  const counts = Object.values(hues), top = Math.max(0, ...counts);
+  const n = counts.filter((c) => c >= Math.max(1, top * 0.3)).length;
+  return n === 0 ? "no colour" : n === 1 ? "one colour" : "several colours";
 };
 
 const shape = (part) => {
@@ -44,9 +66,12 @@ const shape = (part) => {
   return drawn ? "drawing" : photo ? "photo" : /<(ul|ol|dl)\b/i.test(part) ? "list" : "text";
 };
 
+const TW = { red: 0, orange: 30, amber: 30, yellow: 60, lime: 90, green: 150, emerald: 150, teal: 180, cyan: 180, sky: 210, blue: 210, indigo: 240, violet: 270, purple: 270, fuchsia: 300, pink: 330, rose: 0 };
+
 export const look = (path) => {
   if (path.endsWith(".json")) return JSON.parse(readFileSync(path, "utf8"));
-  const fonts = new Set(), colours = {}, words = new Set(), sections = [];
+  const fonts = new Set(), hues = {}, words = new Set(), sections = [], effects = new Set();
+  let base = null, type = null, split = null;
   const font = (f) => { const n = f.trim().replace(/["']/g, "").replace(/[+_]/g, " ").trim(); if (n && !GENERIC.test(n)) fonts.add(n.toLowerCase()); };
   for (const file of walk(path)) {
     const s = readFileSync(file, "utf8").replace(/url\(\s*["']?data:[^)]*\)|["']data:[^"']*["']/g, "");
@@ -54,11 +79,32 @@ export const look = (path) => {
     for (const m of s.matchAll(/[;{\s]font\s*:\s*[^;}{]*?["']([A-Z][\w\s-]+)["']/g)) font(m[1]);
     for (const m of s.matchAll(/[?&]family=([^:&"'@]+)/g)) font(m[1]);
     for (const m of s.matchAll(/import\s*\{([^}]+)\}\s*from\s*["']next\/font\/google["']/g)) m[1].split(",").forEach(font);
-    for (const m of s.matchAll(/#([0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3})\b/gi)) { const c = hue(m[1]); if (c) colours[c] = (colours[c] ?? 0) + 1; }
-    for (const m of s.matchAll(/\b(?:bg|text|border|from|to|via)-(red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3}\b/g)) {
-      const c = "hue " + { red: 0, orange: 30, amber: 30, yellow: 60, lime: 90, green: 150, emerald: 150, teal: 180, cyan: 180, sky: 210, blue: 210, indigo: 240, violet: 270, purple: 270, fuchsia: 300, pink: 330, rose: 0 }[m[1]];
-      colours[c] = (colours[c] ?? 0) + 1;
+    for (const m of s.matchAll(/#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{3})\b|rgba?\([^)]*\)/gi)) { const c = rgbOf(m[0]); const h = c && hue(c); if (h !== null && h !== undefined) hues[h] = (hues[h] ?? 0) + 1; }
+    for (const m of s.matchAll(/\b(?:bg|text|border|from|to|via)-(red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3}\b/g)) hues[TW[m[1]]] = (hues[TW[m[1]]] ?? 0) + 1;
+    // The page's ground: the background of html, body or :root, or a --bg token.
+    if (!base) {
+      const token = (v) => { const t = v?.match(/var\(\s*(--[\w-]+)/); return t ? s.match(new RegExp(`${t[1]}\\s*:\\s*([^;}]+)`))?.[1] : v; };
+      const m = s.match(/(?<![\w.#-])(?:html|body|:root)\b[^{}]*\{[^}]*?background(?:-color)?\s*:\s*([^;}]+)/i);
+      const c = (m && rgbOf(token(m[1]) ?? "")) ?? rgbOf(s.match(/--(?:bg|background|canvas|bg-canvas)\s*:\s*([^;}]+)/i)?.[1] ?? "");
+      if (c) base = ground(c);
     }
+    // Headline type: the size and tracking of h1, from CSS or Tailwind classes.
+    if (!type) {
+      const css = [...s.matchAll(/([^{}]*\bh1\b[^{}]*)\{([^}]*)\}/gi)].map((m) => m[2]).find((b) => /font-size/i.test(b));
+      if (css) type = [css.match(/font-size\s*:\s*([^;]+)/i)?.[1], css.match(/letter-spacing\s*:\s*([^;]+)/i)?.[1]].filter(Boolean).join(" / ").replace(/\s+/g, "");
+      const tw = s.match(/<h1\b[^>]*class(?:Name)?=["']([^"']*)["']/i);
+      if (!type && tw) type = (tw[1].match(/\b(?:\w+:)?(?:text-(?:\d?xl|\[[^\]]+\])|tracking-\S+)/g) ?? []).join(" ") || null;
+    }
+    // First screen layout: two flexible columns side by side, or not.
+    for (const m of s.matchAll(/grid-template-columns\s*:\s*([^;}]+)/gi)) {
+      const tracks = m[1].trim().split(/\s+(?![^(]*\))/);
+      if (tracks.length === 2 && tracks.every((t) => /fr/.test(t))) split = "two columns";
+      else split ??= "no split";
+    }
+    if (/\b(?:\w+:)?grid-cols-2\b/.test(s)) split = "two columns";
+    if (/background-clip\s*:\s*text|\bbg-clip-text\b/i.test(s)) effects.add("gradient text");
+    if (/gradient\(|\bbg-gradient-to-/i.test(s.replace(/mask-image\s*:[^;]+/gi, ""))) effects.add("gradient");
+    if (/blur\(\s*(?:[2-9]\d|\d{3})px|box-shadow\s*:[^;]*\b0\s+0\s+(?:[2-9]\d|\d{3})px/i.test(s)) effects.add("glow");
     if ([".css", ".scss"].includes(extname(file))) continue;
     const markup = s.replace(/<style[\s\S]*?<\/style>/gi, "");
     for (const m of markup.matchAll(/<h[12]\b[^>]*>([\s\S]*?)<\/h[12]>/gi)) {
@@ -66,8 +112,10 @@ export const look = (path) => {
     }
     sections.push(...markup.split(/<section\b/i).slice(1).map(shape));
   }
-  const top = Object.entries(colours).sort((a, b) => b[1] - a[1]).slice(0, 4).map(([c]) => c);
-  return { name: basename(path), fonts: [...fonts], colours: top.length ? top : ["neutral"], words: [...words], lead: sections[0] ?? "unknown", sections };
+  return {
+    name: basename(path), fonts: [...fonts], palette: [base ?? "unknown ground", kind(hues)], type, layout: split,
+    effects: effects.size ? [...effects].sort() : ["none"], words: [...words], lead: sections[0] ?? "unknown", sections,
+  };
 };
 
 const share = (a, b) => (a.length && b.length ? a.filter((x) => b.includes(x)).length / Math.min(a.length, b.length) : null);
@@ -78,23 +126,35 @@ const order = (a, b) => {
   return t[a.length][b.length] / Math.max(a.length, b.length);
 };
 
-export const compare = (a, b) => {
+const equal = (a, b) => (a == null || b == null ? "unknown" : a === b ? "same" : "new");
+const palette = (a, b) => {
+  if (!a || !b) return "unknown";
+  if (a[1] !== b[1]) return "new";
+  return a[0].startsWith("unknown") || b[0].startsWith("unknown") || a[0] === b[0] ? "same" : "new";
+};
+
+export const compare = (a, b, fixed = []) => {
   const at = (n, limit) => (n === null ? "unknown" : n >= limit ? "same" : "new");
   const result = {
-    fonts: at(share(a.fonts, b.fonts), 0.5),
-    colours: at(share(a.colours, b.colours), 0.6),
-    content: at(share(a.words, b.words), 0.35),
-    "opening picture": [a.lead, b.lead].includes("unknown") ? "unknown" : a.lead === b.lead ? "same" : "new",
-    "section order": at(order(a.sections, b.sections), 0.6),
+    fonts: at(share(a.fonts ?? [], b.fonts ?? []), 0.5),
+    palette: palette(a.palette, b.palette),
+    "headline type": equal(a.type, b.type),
+    layout: equal(a.layout, b.layout),
+    effects: equal(a.effects?.join(", "), b.effects?.join(", ")),
+    content: at(share(a.words ?? [], b.words ?? []), 0.35),
+    "opening picture": [a.lead, b.lead].includes("unknown") || !a.lead || !b.lead ? "unknown" : a.lead === b.lead ? "same" : "new",
+    "section order": at(order(a.sections ?? [], b.sections ?? []), 0.6),
   };
+  for (const k of fixed) if (k in result) result[k] = "fixed by user";
   const same = Object.keys(result).filter((k) => result[k] === "same");
-  return { a: a.name, b: b.name, result, same, tooClose: same.length >= 3 || (result["opening picture"] === "same" && same.length >= 2) };
+  return { a: a.name, b: b.name, result, same, tooClose: same.length >= 4 || (result["opening picture"] === "same" && same.length >= 3) };
 };
 
 const args = process.argv.slice(2);
 if (process.argv[1]?.endsWith("fresh-check.mjs")) {
   const json = args.includes("--json"), save = args.includes("--save") ? args[args.indexOf("--save") + 1] : null;
-  const paths = args.filter((x, i) => !x.startsWith("--") && args[i - 1] !== "--save");
+  const fixed = args.includes("--fixed") ? (args[args.indexOf("--fixed") + 1] ?? "").split(",").map((x) => x.trim().replace(/-/g, " ")) : [];
+  const paths = args.filter((x, i) => !x.startsWith("--") && !["--save", "--fixed"].includes(args[i - 1]));
   if (!paths.length || (paths.length === 1 && !save)) {
     console.error("fresh-check: give one path with --save <file>, or two or more paths to compare.");
     process.exit(2);
@@ -103,9 +163,10 @@ if (process.argv[1]?.endsWith("fresh-check.mjs")) {
   try { looks = paths.map(look); } catch (e) { console.error(`fresh-check: ${e.message}`); process.exit(2); }
   if (save) {
     writeFileSync(save, JSON.stringify({ ...looks[0], name: `${looks[0].name} (before)` }, null, 2));
-    console.log(`fresh-check · saved today's look to ${save}\n  fonts: ${looks[0].fonts.join(", ") || "none found"}\n  colours: ${looks[0].colours.join(", ") || "none found"}\n  opens with: ${looks[0].lead}\n  sections: ${looks[0].sections.join(" → ") || "none found"}`);
+    const l = looks[0];
+    console.log(`fresh-check · saved today's look to ${save}\n  fonts: ${l.fonts.join(", ") || "none found"}\n  palette: ${l.palette.join(", ")}\n  headline type: ${l.type ?? "none found"}\n  layout: ${l.layout ?? "none found"}\n  effects: ${l.effects.join(", ")}\n  opens with: ${l.lead}\n  sections: ${l.sections.join(" → ") || "none found"}`);
   } else {
-    const pairs = looks.flatMap((x, i) => looks.slice(i + 1).map((y) => compare(x, y)));
+    const pairs = looks.flatMap((x, i) => looks.slice(i + 1).map((y) => compare(x, y, fixed)));
     if (json) console.log(JSON.stringify(pairs, null, 2));
     else {
       for (const p of pairs) {

@@ -14,7 +14,7 @@ There is no house style here. Arrange what the content, the reader and the brand
   - *Flush Unscrolled Header Rail:* At `scrollY = 0` (before floating pill contraction), the header’s brand mark and right-edge control must align flush (`±2px`) with `.container` on both desktop and mobile — never stack double horizontal padding on `.site-header` + `.header-inner` while unscrolled (apply floating-pill horizontal inset only in `.is-scrolled`).
   - *Never override `.container` width for prose measure:* Constrain prose (`max-width: 48–68ch`) on an **inner child** aligned to the rail — never narrow the centered `.container` wrapper itself.
   - *Side-by-Side Vertical Axis:* Pair text + visual with `align-items: center` (or `start` when heights match); pair headline + subcopy/CTA with `align-items: start` (optical top/cap-height alignment — avoid `align-items: end` when heights differ sharply); use `align-items: stretch` for equal-row cards and optical height/width parity on paired CTAs.
-- **Colour & surface:** Start from the brand’s own colours, or from what the subject really looks like. Light, dark, plain and vivid are equal choices; name the fact behind yours. Never ship unstyled CSS-framework defaults.
+- **Colour & surface:** Start from the brand’s own colours, or from what the subject really looks like. Light, dark, plain and vivid are equal choices, and monochrome is a full palette; name the fact behind yours. A subject with no physical form (software, finance, law) gives no colour of its own: say so rather than invent glow or gradients. Never ship unstyled CSS-framework defaults.
 - **Rhythm:** Sections may share a layout when their content is the same kind, and differ when it is not. Never vary only for variety.
 - **Interaction:** Add it when doing beats reading. Many good pages need none.
 - **Balance (ask it of every section):** Squint and find the heaviest thing (big, dark, saturated). Something must answer it on the other side: text, a picture, or empty space that is *shared out*, not left over.
@@ -27,7 +27,7 @@ There is no house style here. Arrange what the content, the reader and the brand
 Low keeps one grid and a steady rhythm; high breaks it often. Set it from how much surprise the reader wants: someone paying a bill wants little. It says nothing about which colours, fonts or layouts to use.
 
 ## 3. Optical Typesetting & Typographic Craft
-**Choose the font from facts:** the brand’s own font if it has one; otherwise the languages it must set, how much people read, and the tone of the words. Serif, sans, slab and mono are equal choices. Try three real headlines from this site in each candidate. Never default to the last project’s font.
+**Choose the font from facts:** the brand’s own font if it has one; otherwise the languages it must set, how much people read, and the tone of the words. Serif, sans, slab and mono are equal choices, and a common, well-made sans is not a lesser one. “Different from the other directions” is not a reason for a font. Try three real headlines from this site in each candidate. Never default to the last project’s font.
 
 - **Clear steps between levels (no bold everything):**
   - Display lines: any weight that suits the voice. Large type usually wants tighter tracking and leading (`1.04–1.14`), with `text-wrap: balance`.
