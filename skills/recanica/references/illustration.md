@@ -7,13 +7,13 @@ Decide in this order: **lead → job → medium → subject → style → fit**.
 
 | Lead | Choose it when | Rule it out when |
 | --- | --- | --- |
-| **Photo** | Visitors must see real people, places, events or goods, **and** the owner has photos or keeps making them | Only generic stock exists, or the slots will not be refilled |
+| **Photo** | Visitors must see real people, places, events or goods, **and** the owner has photos or keeps making them | Only generic stock exists, or the slots will not be refilled (ask first where photos can come from; not having them yet is not a reason) |
 | **Illustration** | The idea is invisible or cannot be photographed, or the brand already draws | A real photo would be believed more; nobody can make the next one in the same style |
 | **Mixed** | Photo and drawing each have their **own** job (photos prove, drawings explain) | Both do the same job; then keep one |
 | **Interface** | People come to use something: search, pay, book, check | They need to want it first |
 | **Type** | The words are the product: law, policy, writing, records | The reader does not yet know why to read |
 
-Three questions settle most cases: **What must the visitor see to believe it? What pictures really exist? Who will make the next one?** Write the winner, the runner-up and the fact that decided it. If two are close, show both. One section may differ from the lead when its job does.
+Never rule a lead out because *you* lack its pictures: ask the user (`art-direction.md` §0), or leave marked slots. Three questions settle most cases: **What must the visitor see to believe it? What pictures really exist? Who will make the next one?** Write the winner, the runner-up and the fact that decided it. If two are close, show both. One section may differ from the lead when its job does.
 
 A section needs a picture only if *“Without it, the visitor would not ___”* has an ending. Setting a mood or showing a place counts on a photo-led site.
 

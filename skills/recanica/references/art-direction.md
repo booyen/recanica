@@ -2,6 +2,9 @@
 
 An art direction is a set of choices made on purpose and written down. Without one, an agent falls back on its own habit: the same type, the same cards, the same one-accent look, whatever the client. With a fixed list of styles it falls back on the list. So this skill holds **no presets and no named looks**. It gives a method: look at what the field actually does today, then choose, axis by axis, where to follow it and where to leave it, with a reason each time.
 
+## 0. Ask where the pictures can come from
+Once per project, before any look is chosen, ask: *“Do you have photos, or should I use licensed stock, generated imagery clearly marked as illustrative, or leave marked slots?”* “Unknown” is not “none”: do not rule photography out because you have no pictures yet. A picture that is missing gets a `[NEED REAL: …]` slot, never an invented person, place or result.
+
 ## 1. Study the field (before the look proposal)
 **Explain first, then ask.** Researching and opening a browser reach beyond the project, so do not start silently. Tell the user in a few plain lines: which reader and job you are studying for, which 3–5 sites you plan to open and why each (peer, best of the job, edge), that you will only read and screenshot them and copy nothing, and what you will bring back. Then ask for a yes, and let them add, swap or remove sites. Only open the browser or search after the yes. If they decline, skip the study, label the direction “unstudied”, and carry on from the brief.
 
@@ -18,12 +21,13 @@ Per site, write one line per axis, as an **observation**, not a verdict. The axe
 Read the notes together. What do four of five do? That is **the field's default**, and the obvious page is whatever you would build without thinking. Also note what *works* in the default (readers expect it, it is fast to scan) and what costs readers something (it makes every company sound alike, it hides the thing they came for).
 
 ## 3. Write the art direction
-Five lines, in `DESIGN.md` as `Art direction:` plus `Field:` (the sites studied):
+Six lines, in `DESIGN.md` as `Art direction:` plus `Field:` (the sites studied):
 1. **Feel, in the reader’s terms:** how should this reader feel after five seconds (certain, welcome, outpaced, in good hands)? Not adjectives about the page (“modern”, “clean”).
-2. **Per axis, one decision:** each is **fixed** (the brand or the user set it), **follow** (the field's habit, kept because readers rely on it), or **depart** (a different choice, with the reader's gain). Name at least one axis you depart on and say what it buys. Depart on the axes where the field costs this reader the most, not on all of them.
-3. **One thing to carry:** the single feature a visitor would remember a week later. It may be a sentence, a number, a picture or a movement. It follows from the reader, not from a wish for a showpiece.
-4. **What this page will not do:** two or three habits from the field's default you are leaving out.
-5. **What carries from the studies:** traits only (how a thing behaves), never drawings, copy, logos or a sequence of sections.
+2. **Pictures are not a free place to depart.** The visual lead (photo, illustration, mixed, interface, type) is chosen from facts by `illustration.md` §1, never to look different from the field. Departing from a photo-led field needs a stated fact: the reader does not need to see anything, or there are no photos and no way to get them. “Everyone uses photos” is not a reason. If the user said “picture heavy” (or any lead), that axis is fixed for every direction.
+3. **Per axis, one decision:** each is **fixed** (the brand or the user set it), **follow** (the field's habit, kept because readers rely on it), or **depart** (a different choice, with the reader's gain). Name at least one axis you depart on and say what it buys. Depart on the axes where the field costs this reader the most, not on all of them.
+4. **One thing to carry:** the single feature a visitor would remember a week later. It may be a sentence, a number, a picture or a movement. It follows from the reader, not from a wish for a showpiece.
+5. **What this page will not do:** two or three habits from the field's default you are leaving out.
+6. **What carries from the studies:** traits only (how a thing behaves), never drawings, copy, logos or a sequence of sections.
 
 ## 4. Several directions
 Each direction studies the field for **its own reader**, so the studies differ before the pages do. Directions must not share a *depart* on the same axis for the same reason; differences start with *Speaks to* (`existing.md` §4).
