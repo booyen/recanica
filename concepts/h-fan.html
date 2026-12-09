@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;650;700&display=swap" rel="stylesheet" />
+<title>Recanica — one brief, five different pages</title>
+<meta name="description" content="Five landing page directions Recanica produced for its own site from one brief. None share a hero idea or palette." />
+<style>
+:root{--ink:#eef1f6;--muted:#9ba4b4;--line:rgba(255,255,255,.08);--panel:rgba(255,255,255,.035);--rail:min(1160px,calc(100% - 48px));--sans:"Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 1rem/1.6 var(--sans);-webkit-font-smoothing:antialiased;overflow-x:clip}
+a{color:inherit}
+p,li,dd,small{text-wrap:pretty}
+:focus-visible{outline:2px solid var(--g2);outline-offset:3px;border-radius:8px}
+.rail{width:var(--rail);margin-inline:auto}
+.skip{position:absolute;left:-999px}.skip:focus{left:16px;top:16px;background:#fff;color:#000;padding:8px 12px;z-index:9;border-radius:8px}
+.top{display:flex;justify-content:space-between;align-items:center;padding:20px 0;position:relative;z-index:2}
+.logo{font-weight:700;letter-spacing:-.02em;font-size:1.1rem;text-decoration:none;display:inline-flex;align-items:center;gap:10px;min-height:44px}
+.logo i{width:18px;height:18px;border-radius:6px;background:var(--mark,linear-gradient(135deg,var(--g1),var(--g2)))}
+.nav{display:flex;gap:4px}
+.nav a{color:var(--muted);text-decoration:none;font-size:.95rem;min-height:44px;display:inline-flex;align-items:center;padding:0 12px;border-radius:10px}
+.nav a:hover{color:var(--ink);background:var(--panel)}
+h1{font-size:clamp(2.4rem,5vw,4.1rem);line-height:1.05;letter-spacing:-.035em;font-weight:700;margin:0;text-wrap:balance}
+h2{font-size:clamp(1.75rem,3vw,2.5rem);line-height:1.15;letter-spacing:-.025em;font-weight:650;margin:0 0 14px;text-wrap:balance}
+h3{font-size:1.125rem;font-weight:600;letter-spacing:-.01em;margin:0 0 6px}
+.grad{background:linear-gradient(90deg,var(--g1),var(--g2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lead{font-size:1.125rem;color:var(--muted);max-width:50ch;margin:20px 0 0}
+.intro{color:var(--muted);max-width:56ch;margin:0}
+.install{display:flex;align-items:center;gap:8px;background:var(--field,rgba(255,255,255,.04));border:1px solid var(--line);border-radius:14px;padding:6px 6px 6px 16px;max-width:440px}
+.install code{font:400 .9rem var(--mono);flex:1;white-space:nowrap;overflow-x:auto}
+.install code::before{content:"$ ";color:var(--muted)}
+.btn{font:600 .95rem var(--sans);border:0;border-radius:10px;min-height:44px;padding:0 18px;cursor:pointer;color:var(--btn-ink,#05070c);background:var(--btn,linear-gradient(135deg,var(--g1),var(--g2)));text-decoration:none;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.ghost:hover{background:var(--panel)}
+.note{font-size:.875rem;color:var(--muted);min-height:1.4em;margin:10px 0 0}
+section{padding:96px 0;border-top:1px solid var(--line)}
+section.hero{border-top:0;padding:40px 0 96px;position:relative;overflow:clip}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:24px}
+.card p{margin:0;color:var(--muted)}
+.end{text-align:center}
+.end .install{margin:28px auto 0}
+.end .note{text-align:center}
+.agents{color:var(--muted);margin:8px 0 0}
+.end-links{display:flex;justify-content:center;gap:10px;margin-top:18px;flex-wrap:wrap}
+footer{border-top:1px solid var(--line);padding:28px 0 44px;color:var(--muted);font-size:.875rem}
+footer .rail{display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+@media (max-width:560px){.install code{font-size:.75rem}.install{padding-left:12px}section{padding:72px 0}.nav a.opt{display:none}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+.btn:disabled{opacity:.5;cursor:default}
+[hidden]{display:none!important}
+.bg,.scene{position:fixed!important;inset:0;z-index:0}.top{position:relative;z-index:2}main.hero{position:relative;z-index:1;overflow:visible}
+
+
+body{min-height:100vh;display:flex;flex-direction:column}
+.hero{flex:1;display:flex;align-items:center;padding:8px 0 56px;position:relative}
+.bg{position:absolute;inset:0;pointer-events:none}
+.hero .rail{position:relative}
+.wrap{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:40px;align-items:center}
+.hero .install{margin-top:30px}
+.fan{position:relative;height:500px;perspective:1600px}
+.fan-in{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .3s ease-out}
+.cardx{box-sizing:border-box;position:absolute;left:50%;top:50%;width:300px;margin:-190px 0 0 -150px;cursor:pointer;transform-origin:50% 120%;transition:transform .6s cubic-bezier(.2,.8,.2,1),filter .4s;transform:rotate(var(--r)) translateY(var(--ty,0)) translateZ(var(--tz,0));filter:brightness(.7)}
+.cardx svg{display:block;width:100%;height:auto;border-radius:16px;box-shadow:0 30px 60px -20px rgba(0,0,0,.8),0 0 0 1px rgba(255,255,255,.08)}
+.cardx.on{--ty:-36px;--tz:80px;filter:none;z-index:9}
+.cardx:hover{filter:brightness(.95)}
+.cardx:focus-visible svg{outline:3px solid var(--g2);outline-offset:4px}
+.cap{margin-top:28px;min-height:7.5em}
+.cap h2{font-size:1.4rem;margin:0 0 6px}
+.cap dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:0;font-size:.95rem}
+.cap dt{color:var(--muted)}.cap dd{margin:0}
+.sw{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-1px;margin-right:6px}
+.nav2{display:flex;gap:8px;margin-top:16px}
+.nav2 button{min-width:44px}
+@media (max-width:900px){.wrap{grid-template-columns:minmax(0,1fr)}.fan{height:420px;overflow:hidden}.cardx{width:240px;margin:-150px 0 0 -120px}}
+
+:root{--bg:#fbf7f4;--ink:#1a1530;--muted:#5d5873;--line:rgba(26,21,48,.12);--panel:rgba(255,255,255,.6);--g1:#ff7a59;--g2:#8b5cf6;--btn:#1a1530;--btn-ink:#fff;--field:#fff}
+.cardx{filter:none;opacity:.85}.cardx.on{opacity:1}.cardx:hover{filter:none;opacity:1}
+.cardx svg{box-shadow:0 30px 60px -24px rgba(60,30,90,.35),0 0 0 1px rgba(26,21,48,.06)}
+.btn.ghost{color:var(--ink);background:#fff}
+.skip:focus{background:#1a1530;color:#fff}
+
+
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<div class="rail top"><a class="logo" href="#main" aria-label="Recanica, back to top"><i aria-hidden="true"></i>Recanica</a><nav class="nav" aria-label="Primary"><a href="https://github.com/booyen/recanica">GitHub</a></nav></div>
+<main id="main" class="hero" data-section="hero" data-job="Will it give me the same page everyone else gets?">
+  <svg class="bg" viewBox="0 0 1440 900" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><defs><radialGradient id="a" cx="75%" cy="40%" r="45%"><stop stop-color="#ffd3c2" stop-opacity=".9"/><stop offset="1" stop-color="#ffd3c2" stop-opacity="0"/></radialGradient><radialGradient id="b" cx="60%" cy="85%" r="45%"><stop stop-color="#ddd3ff" stop-opacity=".9"/><stop offset="1" stop-color="#ddd3ff" stop-opacity="0"/></radialGradient><radialGradient id="c" cx="10%" cy="10%" r="35%"><stop stop-color="#cdeff0" stop-opacity=".8"/><stop offset="1" stop-color="#cdeff0" stop-opacity="0"/></radialGradient></defs><rect width="1440" height="900" fill="url(#c)"/><rect width="1440" height="900" fill="url(#a)"/><rect width="1440" height="900" fill="url(#b)"/>
+    <g fill="#fff" id="stars"></g></svg>
+  <div class="rail wrap">
+    <div>
+      <h1>One brief. <span class="grad">Five different pages.</span></h1>
+      <p class="lead">Most agents give you one idea in five colours. We asked Recanica for five directions for this very site. Each speaks to a different reader, so each one changed shape.</p>
+      <div class="install" role="group" aria-label="Install command"><code id="c1">npx skills add booyen/recanica</code><button class="btn" type="button" data-copy="c1">Copy</button></div>
+      <p class="note" aria-live="polite" data-for="c1"></p>
+      <div class="cap" aria-live="polite" id="cap"></div>
+      <div class="nav2"><button class="btn ghost" type="button" id="prev" aria-label="Previous direction">←</button><button class="btn ghost" type="button" id="next" aria-label="Next direction">→</button></div>
+    </div>
+    <div class="fan" id="fan" data-why="Seeing five real directions side by side proves the variety claim"><div class="fan-in" id="fi"></div></div>
+  </div>
+</main>
+<script>
+{
+document.querySelectorAll('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
+  const src=document.getElementById(b.dataset.copy),out=document.querySelector(`[data-for="${b.dataset.copy}"]`),label=b.textContent;
+  try{await navigator.clipboard.writeText(src.textContent.trim());b.textContent='Copied';if(out)out.textContent='Copied. Run it in your project folder.'}
+  catch(e){if(out)out.textContent='Copy was blocked. Select the command and copy it by hand.'}
+  setTimeout(()=>b.textContent=label,1800);
+}));
+
+const $=s=>document.querySelector(s);
+const st=$('#stars');for(let i=0;i<14;i++)st.insertAdjacentHTML('beforeend',`<circle cx="${(i*397)%1440}" cy="${(i*233)%900}" r="${4+(i%4)*3}" fill="${['#ff7a59','#8b5cf6','#2bb3b1'][i%3]}" opacity=".25"/>`);
+const mk=(bg,a,b,body)=>`<svg viewBox="0 0 300 380" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="g${a.slice(1)}" x1="0" x2="1"><stop stop-color="${a}"/><stop offset="1" stop-color="${b}"/></linearGradient></defs><rect width="300" height="380" fill="${bg}"/><rect x="16" y="16" width="14" height="14" rx="4" fill="url(#g${a.slice(1)})"/><rect x="36" y="19" width="50" height="8" rx="4" fill="#e5e7eb"/>${body(`url(#g${a.slice(1)})`)}</svg>`;
+const L=(x,y,w,h,f,r=4)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${r}" fill="${f}"/>`;
+const dirs=[
+ {n:'Brief',who:'Developers deciding what to install',idea:'Pick a brief; an illustrated window builds a page for it',c:['#6d8bff','#4fd1ff'],svg:mk('#070a14','#6d8bff','#4fd1ff',g=>L(16,56,160,16,'#fff')+L(16,78,120,16,g)+L(16,108,200,6,'#6b7280')+L(16,120,170,6,'#6b7280')+L(16,140,110,24,'#111827',8)+`<rect x="16" y="190" width="268" height="170" rx="12" fill="#0c1120" stroke="${'#6d8bff'}" stroke-opacity=".5"/>`+L(28,214,244,86,'#f6f7fb',6)+L(40,226,60,8,'#3b2a20')+L(40,242,40,12,'#d9643a',6)+L(150,226,110,62,'#f4b78f',8)+L(28,312,90,5,'#4fd1ff')+L(28,324,140,5,'#6b7280')+L(28,336,110,5,'#6b7280'))},
+ {n:'Compare',who:'Sceptics who think AI pages all look the same',idea:'Drag a slider between a typical draft and a Recanica draft',c:['#34d399','#22d3ee'],svg:mk('#05100e','#34d399','#22d3ee',g=>L(50,56,200,16,'#fff')+L(70,78,160,16,g)+L(60,106,180,6,'#6b7280')+`<rect x="16" y="140" width="268" height="200" rx="12" fill="#0b1513" stroke="#34d399" stroke-opacity=".5"/><rect x="190" y="141" width="93" height="198" rx="0" fill="#fff"/>`+L(30,180,130,12,'#eaf6f2')+L(30,198,100,12,'#eaf6f2')+L(30,222,90,18,g,6)+L(205,170,64,8,'#c4b5fd')+L(205,186,64,6,'#ddd')+`<circle cx="190" cy="240" r="14" fill="#fff" stroke="#0b1513"/>`)},
+ {n:'Map',who:'People who read the source before installing',idea:'A clickable map of the skill file, its guides and checks',c:['#fb923c','#f472b6'],svg:mk('#0d0a0c','#fb923c','#f472b6',g=>L(16,56,150,16,'#fff')+L(16,78,180,16,g)+L(16,108,200,6,'#6b7280')+`<g transform="translate(150 250)"><circle r="95" fill="none" stroke="#ffffff" stroke-opacity=".08"/><circle r="55" fill="none" stroke="#ffffff" stroke-opacity=".08"/>${[...Array(9)].map((_,i)=>{const a=i/9*6.283;return`<line x2="${Math.cos(a)*55}" y2="${Math.sin(a)*55}" stroke="#fb923c" stroke-opacity=".4"/><circle cx="${Math.cos(a)*55}" cy="${Math.sin(a)*55}" r="6" fill="#2a1a17" stroke="#fb923c"/>`}).join('')}${[...Array(6)].map((_,i)=>{const a=i/6*6.283+.5;return`<circle cx="${Math.cos(a)*95}" cy="${Math.sin(a)*95}" r="5" fill="#2a1622" stroke="#f472b6"/>`}).join('')}<circle r="24" fill="${g}"/></g>`)},
+ {n:'Orb',who:'Builders who want control over the feel',idea:'Four sliders reshape a glowing shape, from calm to loud',c:['#60a5fa','#a78bfa'],svg:mk('#05060d','#60a5fa','#a78bfa',g=>L(70,56,160,16,'#fff')+L(80,78,140,16,g)+`<path d="M150 130c40 0 70 30 64 66s-20 70-64 70-80-24-72-68 32-68 72-68z" fill="${g}"/><circle cx="120" cy="170" r="30" fill="#fff" opacity=".18"/>`+[0,1,2,3].map(i=>L(20+i*68,300,60,40,'#0f1220',8)+L(28+i*68,326,44,4,'#a78bfa')).join(''))},
+ {n:'Chat',who:'People who want to see a run before trusting it',idea:'Play a sample conversation from prompt to checked page',c:['#a3e635','#22d3ee'],svg:mk('#060b0a','#a3e635','#22d3ee',g=>L(16,56,140,16,'#fff')+L(16,78,170,16,g)+`<rect x="16" y="120" width="268" height="240" rx="14" fill="#0b1211" stroke="#a3e635" stroke-opacity=".4"/>`+L(150,140,120,22,g,10)+L(28,172,180,44,'#141d1b',10)+L(130,226,140,22,g,10)+L(28,258,200,60,'#141d1b',10)+L(40,290,50,20,'#f6c7a8',4)+L(96,290,50,20,'#f3e3cf',4)+L(152,290,50,20,'#ffd5e0',4))}
+];
+const fi=$('#fi');let cur=2;
+dirs.forEach((d,i)=>{const b=document.createElement('div');b.className='cardx';b.setAttribute('role','img');b.setAttribute('aria-label',`${d.n} direction, sketch of its hero`);b.innerHTML=d.svg;b.addEventListener('click',()=>sel(i));b.addEventListener('mouseenter',()=>sel(i));fi.appendChild(b)});
+function sel(i){cur=(i+dirs.length)%dirs.length;
+  [...fi.children].forEach((b,j)=>{const off=j-cur;b.style.setProperty('--r',(off*9)+'deg');b.style.zIndex=10-Math.abs(off);b.classList.toggle('on',j===cur)});
+  const d=dirs[cur];$('#cap').innerHTML=`<h2>${d.n}</h2><dl><dt>Speaks to</dt><dd>${d.who}</dd><dt>Hero</dt><dd>${d.idea}</dd><dt>Palette</dt><dd><span class="sw" style="background:linear-gradient(135deg,${d.c[0]},${d.c[1]})"></span>${d.c[0]} → ${d.c[1]}</dd></dl>`;
+}
+$('#prev').addEventListener('click',()=>sel(cur-1));$('#next').addEventListener('click',()=>sel(cur+1));
+const fan=$('#fan');if(!matchMedia('(prefers-reduced-motion: reduce)').matches){fan.addEventListener('pointermove',e=>{const r=fan.getBoundingClientRect();const x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;fi.style.transform=`rotateY(${x*12}deg) rotateX(${-y*8}deg)`});fan.addEventListener('pointerleave',()=>fi.style.transform='')}
+sel(2);
+}
+</script>
+</body>
+</html>
