@@ -11,14 +11,14 @@ Inspect real screenshots honestly — **fix all visual, structural, and copy def
 
 1. **Above-the-Fold & 5-Second Value:** Does a real customer immediately grasp the outcome and primary CTA without internal jargon?
 2. **Spec-to-UI Firewall:** Zero URS/SRS IDs, scenario labels, wireframe notes, `.md`/code trivia, dev state-preview buttons, or fake proof metrics (`"10,000+ teams"`, gray fake logos)?
-3. **Originality & Anti-Cloning:** Does a redesign break away into an original palette, hero, and medium when asked for a new brand/direction — rather than cloning the target site or copying motifs from skill docs?
+3. **Originality & Anti-Cloning:** Does a redesign change what was asked to change, with a reason for what stayed?
 4. **Grayscale Wireframe, Placement & Balance Test:** For each section, name what balances its heaviest part, and why each button sits where it does. Strip color and fonts mentally — can you say why this content has this layout? “It is the usual one” and “it is unusual” both fail.
-5. **Surface & Visual Hygiene:** Zero purple-neon glow blobs, zero muddy Tailwind `slate-900/800` + `#3b82f6` card soup, zero pure `#000000`/`#ffffff` glare, zero `border-l-4` stripe clutter, zero glassmorphism over noisy visuals, zero emoji icons?
+5. **Surface & Visual Hygiene:** Are the colours, surfaces and effects chosen for this brand, or left over from a framework or an AI habit? Is everything readable?
 6. **Section Rhythm, Breathing Room & Headline Budget:** Is there one clear focus on the first screen? Check **2.5×–4× macro/micro spacing separation** between unrelated groups, **hero `<h1>` `<= 3` lines on desktop (`1280px`)** (no 4–5 line narrow towers).
-7. **Bento & Media Substance:** Do visuals sit cleanly in calibrated Stage + Frame plates with real product/domain substance — zero uniform `icon + heading + subtitle` filler grids?
+7. **Bento & Media Substance:** Does each picture show something real and needed? No uniform `icon + heading + subtitle` filler grids?
 8. **Dashboard & Mobile IA Fit:** Does app chrome match the persona's 80% loop with concise signal discipline and bottom-thumb ergonomics on mobile?
 9. **Optical Typesetting, Rail Alignment & Mobile (`1280px` & `375px`):** Trace the vertical left rail from **header logo → hero `<h1>` → section heads → cards** (flagging accidental off-rail floating shifts from narrowed centered containers or unanchored column offsets) and inspect **side-by-side vertical axis** (no `align-items: end` vertical voids). Verify display weight/tracking polarity, `48–68ch` prose measure, `tabular-nums`, true curly quotes/dashes/minus (`—`, `–`, `−`), AA contrast (including open mobile menu CTAs in both light and dark modes), `>= 44px` tap targets, and zero horizontal overflow.
-10. **`Distill` + `Bolder` Pass:** Cut unneeded borders/chrome (**Distill**) and, where the message is weak, push one contrast further (**Bolder**). Never thin a portal’s content just to look calm.
+10. **`Distill` + `Bolder` Pass:** Cut what is not needed (**Distill**); where the message is weak, make it clearer (**Bolder**). Never thin a portal’s content just to look calm.
 
 **Text, CTA and section tests:** Squint at every text block (`craft.md` §3, Neat Text Blocks). Cover each button and ask what the visitor wants next: does the label match (`content.md` §5)? Read only the section headings in order: do they answer a visitor’s questions with no repeats (`content.md` §4)?
 
@@ -28,7 +28,7 @@ Inspect real screenshots honestly — **fix all visual, structural, and copy def
 
 **Reason test:** Point at anything on the screenshot. Why is it there, why there, why that size? “Without this, the visitor could not ___.” (`content.md` §6). Cover it with your hand: if nothing is lost, cut it.
 
-**Hi-fi upgrade test:** Put each hi-fi section beside its mid-fi. If only colour and font changed, it is an undressed wireframe: give the idea a visual form or a different layout. Locked structure means the same content and order, not the same table.
+**Hi-fi upgrade test:** Put each hi-fi section beside its mid-fi. Is it finished, or only coloured in? Better type, spacing or arrangement can finish it; a picture is only one way.
 
 Fix the **top 3 real weaknesses**, re-run `audit.mjs`, and re-screenshot until clean.
 

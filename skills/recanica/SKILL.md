@@ -16,11 +16,11 @@ Every rule here is one of three kinds. Know which before applying it:
 Adding a rule? If a person could reasonably disagree on taste, it is not Fixed.
 
 ## Craft Dials (1–10)
-Set each from the brief or `DESIGN.md`. `5` is only the middle of the scale, not a target:
-- `DESIGN_VARIANCE` (`5`): 1–3 calm/institutional · 4–7 purposeful asymmetry · 8–10 bold editorial
-- `VISUAL_DENSITY` (`5`): 1–3 spacious · 4–7 balanced product · 8–10 dense tool/console
-- `MOTION_INTENSITY` (`5`): 1–3 hover/focus only · 4–7 crisp transitions · 8–10 expressive choreography
-- `WARMTH` (`5`): 1–3 crisp monochrome/technical · 4–7 tactile neutrals + 1 accent · 8–10 warm editorial
+Set each from the brief or `DESIGN.md`, with the fact that decided it. They say *how much*, never which look:
+- `DESIGN_VARIANCE`: 1 one steady layout · 10 changes often
+- `VISUAL_DENSITY`: 1 little on screen · 10 a lot
+- `MOTION_INTENSITY`: 1 none but feedback · 10 movement carries the message
+- `WARMTH`: 1 formal · 10 friendly
 - `FIDELITY` (`hifi`): `wireframe` monochrome sitemap, flows & section jobs · `midfi` grayscale real copy & states · `hifi` full visual craft (`references/wireframing.md`)
 
 ## 1. Domain Fit, Stack & Real Content (Before Code)
@@ -32,22 +32,22 @@ Set each from the brief or `DESIGN.md`. `5` is only the middle of the scale, not
 - **Default `LOGO` Rule:** Render plain typographic **`LOGO`** text in mockups unless the user explicitly provides or names a logo — **never copy or recreate a referring website’s logo**.
 - **Check past corrections:** Read any `Learned` lines in this project’s `DESIGN.md`. They name problems to avoid, never a look to repeat. Today’s request wins over them.
 - **Joining an existing project? Choose Keep, Improve or Fresh first** (`references/existing.md`). In **Fresh**, old fonts, colours, component styling and section order are what to leave behind, and `scripts/fresh-check.mjs` must not say `too-close`. This overrides every “reuse” rule except for behaviour.
-- **Check the repo first:** Inspect `package.json`, Tailwind v3/v4, global CSS, installed UI/icon libraries (`Iconoir` default), and light/dark theme tokens. Keep any `DESIGN.md` **≤ 30 lines** (scaffold/verify via `scripts/design-check.mjs`).
-- **No-Sibling Multi-Mockups & Canonical Frame:** Propose **2–3+ distinct directions within the domain** diverging on spatial placement, Information Architecture, and medium (never centered/50-50 clones or light/dark twins). Wrap multi-mockup folders with `node <path-to-this-skill>/scripts/mockup-frame.mjs <dir>` for a consistent, low-distraction floating switcher (Desktop & `375px` Mobile icons) — **one menu for the whole project**: site, dashboard, app and experiments all go in that folder or a subfolder, never a second preview or port, and preview it with `scripts/mockup-export.mjs <dir> --serve` so its PDF/PNG saving works.
+- **Check the repo first:** Inspect `package.json`, Tailwind v3/v4, global CSS, installed UI/icon libraries, and light/dark theme tokens. Keep any `DESIGN.md` **≤ 30 lines** (scaffold/verify via `scripts/design-check.mjs`).
+- **No-Sibling Multi-Mockups & Canonical Frame:** Propose **2–3+ distinct directions within the domain** that differ by reader first (`references/existing.md` §4), never one page in two colours. Wrap multi-mockup folders with `node <path-to-this-skill>/scripts/mockup-frame.mjs <dir>` for a consistent, low-distraction floating switcher (Desktop & `375px` Mobile icons) — **one menu for the whole project**: site, dashboard, app and experiments all go in that folder or a subfolder, never a second preview or port, and preview it with `scripts/mockup-export.mjs <dir> --serve` so its PDF/PNG saving works.
 - **Real Content (Outside-In):** Load `references/content.md`. Translate facts into **user pain → user value**; cut unproven sections. **Everything on screen needs a reason** (§6). Plan sections and CTAs from the visitor’s questions **before** layout (§4–5).
 
 ## 2. Visual Craft, Optical Typography & Engineering Systems
-- **Optical Typesetting, Breathing Room & Rail Alignment:** Choose fonts and weights from the brand and reader, then apply `<= 3`-line hero `<h1>` fit on desktop, `2.5×–4×` macro/micro spacing, `48–68ch` inner prose measure (never narrow a centered `.container`), size-agnostic shared rail & side-by-side axis alignment (`references/craft.md`), `tabular-nums`, true quotes/dashes/minus (`—`, `–`, `−`), and Stage + Frame media plates.
+- **Optical Typesetting, Breathing Room & Rail Alignment:** Choose fonts and weights from the brand and reader, then apply `<= 3`-line hero `<h1>` fit on desktop, `2.5×–4×` macro/micro spacing, `48–68ch` inner prose measure (never narrow a centered `.container`), size-agnostic shared rail & side-by-side axis alignment (`references/craft.md`), `tabular-nums`, true quotes/dashes/minus (`—`, `–`, `−`).
 - **Images & Illustration:** Before adding any picture, load `references/illustration.md`: decide lead → job → medium → subject → style → fit, keep one visual family across the site, and choose how every edge ends (bleed, contained, fade or framed).
-- **Apps & Workspaces:** Derive app chrome from the operator's 80% loop and bottom-thumb mobile ergonomics (`references/apps.md`) instead of boilerplate `Sidebar + 4 KPI + Table` clones.
-- **Hard Bans:** Zero `01`/`02` numbering; zero eyebrows stacked above `<h1>`/`<h2>`; zero pill-tag soup or fake partner logos; monospace only for code/telemetry; zero `Built for…`/`zero bloat` clichés; zero `border-l-4` stripes; **zero spec or repo leakage** (URS/SRS IDs, `.md`/`.mjs` filenames, wireframe notes, or dev state-bars in UI copy; section-job notes are allowed only at `FIDELITY: wireframe`).
+- **Apps & Workspaces:** Derive app chrome from the operator's 80% loop and bottom-thumb mobile ergonomics (`references/apps.md`) not from a template.
+- **Hard Bans:** Zero `01`/`02` numbering; zero eyebrows stacked above `<h1>`/`<h2>`; zero pill-tag soup or fake partner logos; monospace only for code/telemetry; zero `Built for…`/`zero bloat` clichés; **zero spec or repo leakage** (URS/SRS IDs, `.md`/`.mjs` filenames, wireframe notes, or dev state-bars in UI copy; section-job notes are allowed only at `FIDELITY: wireframe`).
 - **Component & State Contract:** Follow `references/systems.md` — reuse existing parts or installed libraries (`Radix`/`shadcn`/`MUI` — never hand-roll `Dialog`/`Select`/`Tabs`/`Switch`), ship all 5 states (populated, empty, loading, error + retry, action feedback), `:focus-visible`, zero overflow at `1280px` & `375px`, `>= 44px` tap targets, and `prefers-reduced-motion`.
 
 ## 3. MANDATORY Under-the-Rack Guard (Run Before Showing User)
 ```bash
 node <path-to-this-skill>/scripts/audit.mjs <target-dir>
 node <path-to-this-skill>/scripts/design-check.mjs DESIGN.md   # when DESIGN.md exists
-node <path-to-this-skill>/scripts/media-check.mjs <target-dir>  # cut-off art, untidy text, plain hi-fi sections (375–2560px)
+node <path-to-this-skill>/scripts/media-check.mjs <target-dir>  # cut-off art, untidy text (375–2560px)
 node <path-to-this-skill>/scripts/flow-check.mjs <target-dir>   # sections kept lo→mid→hi-fi, CTA labels and links
 node <path-to-this-skill>/scripts/fresh-check.mjs <old-look.json> <target-dir>  # Fresh mode, or two or more directions
 node <path-to-this-skill>/scripts/reason-check.mjs <target-dir> --list   # everything on the page: keep it or cut it
@@ -56,7 +56,7 @@ node <path-to-this-skill>/scripts/reason-check.mjs <target-dir> --list   # every
 
 ## 4. Adversarial Screenshot Roast (Honesty Rule)
 - Inspect real screenshots at **1280px** and **375px** (or run optional `scripts/visual-gate.mjs <url>` when Playwright is installed) — **including open mobile drawers** across Light/Dark themes and zero console/404 errors.
-- Run the 10-point **Creative Director Roast** (`references/critique.md`) — explicitly auditing rail alignment, side-by-side vertical axis, `<= 3`-line hero headline fit, and above-the-fold breathing room — fix the **top 3 real weaknesses**, re-run `audit.mjs`, and re-screenshot. If no browser tool exists, state plainly that visual inspection was not performed.
+- Run the 10-point **Creative Director Roast** (`references/critique.md`) — explicitly auditing rail alignment, side-by-side vertical axis, `<= 3`-line hero headline fit, and one clear focus on the first screen — fix the **top 3 real weaknesses**, re-run `audit.mjs`, and re-screenshot. If no browser tool exists, state plainly that visual inspection was not performed.
 
 ## 5. Learn From Feedback (Rarely)
 Fix what the user corrected. **Then save nothing**, unless it passes all three tests in `references/critique.md` §4. Never change the skill without evidence from two unrelated projects and the user’s yes.

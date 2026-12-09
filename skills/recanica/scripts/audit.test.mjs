@@ -97,7 +97,6 @@ describe("audit.mjs v3.1", () => {
       "fake-proof",
       "spec-leakage",
       "dev-state-switcher",
-      "border-stripe-slop",
       "dead-link",
       "img-missing-alt",
       "duplicate-id",
@@ -122,7 +121,7 @@ describe("audit.mjs v3.1", () => {
     assert.equal(data.summary.failCount, 0);
   });
 
-  it("emits typography-punctuation, pure-black, reduced-motion, vague-cta, text-box-only, and mockup-sameness WARNs", () => {
+  it("emits typography-punctuation, reduced-motion, vague-cta, and mockup-sameness WARNs", () => {
     const { exitCode, data } = runAudit({
       "a.html": `
         <style>.box { background: #000000; transition: all 0.2s; }</style>
@@ -142,10 +141,8 @@ describe("audit.mjs v3.1", () => {
     const warnRules = new Set(data.warns.map((w) => w.rule));
     for (const expected of [
       "typography-punctuation",
-      "pure-black",
       "missing-reduced-motion",
       "vague-cta",
-      "text-box-only",
       "mockup-sameness",
     ]) {
       assert.ok(warnRules.has(expected), `Expected WARN rule: ${expected}`);

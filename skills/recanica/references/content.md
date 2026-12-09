@@ -20,9 +20,9 @@ Internal planning documents describe requirements *for the builder*, not UI copy
 ## 3. Archetype Blueprints (Skip Empty Sections)
 These list what each kind of visitor usually needs **covered**. They are not a page order: the order and shape come from §4.
 
-- **Developer Tool / Open Source / CLI:** Exact install/run command (`>= 14px` readable mono) → **working interactive slice** → concise engineering guarantees → verified docs/benchmark links.
+- **Developer Tool / Open Source / CLI:** Exact install/run command (`>= 14px` readable mono) → proof that it works → concise engineering guarantees → verified docs/benchmark links.
 - **B2B SaaS / Cloud Platform:** Crisp 1-sentence buyer outcome → 2–3 core workflows mapped to real product surfaces → clean transparent pricing → customer proof (only if real).
-- **Hardware / Climate / Physical Product:** Real acoustic, output, efficiency, and operating ratings framed around lived comfort and savings → architectural schematics → verified regional installation partners.
+- **Hardware / Climate / Physical Product:** Real acoustic, output, efficiency, and operating ratings framed around lived comfort and savings → verified regional installation partners.
 - **Marketing / Agency / Creative Brand:** Distinct POV & voice → selected real work artifacts → crisp scope/engagement → direct booking/contact CTA.
 
 - **Corporate / Group / Institution:** several visitors share one front door, so sort by **who is asking**, not by department. Buyer: *what do you do, at what scale, where?* → Partner or tender board: *have you done this before, are you certified?* → Investor: *latest results and filings* → Candidate: *open roles* → Press: *one named contact*. Give the biggest group the page; give each other group one clear door. Leadership, history, values and CSR appear only when a visitor would decide differently because of them (a mission statement rarely does).

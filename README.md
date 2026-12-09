@@ -1,6 +1,6 @@
 # Recanica v3
 
-**Taste + Discipline for AI-built interfaces.** A single, zero-dependency, token-lean skill that pairs opinionated visual craft (tunable dials, content architecture, reference translation, anti-slop) with brief-first structure, complete interactive states, and honest screenshot-first visual self-critique.
+**Taste + Discipline for AI-built interfaces.** A single, zero-dependency, token-lean skill that pairs visual craft (tunable dials, content architecture, reference translation, anti-slop) with brief-first structure, complete interactive states, and honest screenshot-first visual self-critique.
 
 No CLI. No MCP server. No config ceremony. No UI kit.
 
@@ -101,7 +101,7 @@ skills/recanica/
 │   ├── design-check.mjs          # DESIGN.md validator & --init scaffold (≤30 lines, dials 1–10)
 │   ├── mockup-frame.mjs          # Canonical Next.js-style floating preview frame (Desktop/375px Mobile)
 │   ├── mockup-export.mjs         # Preview server + PDF/PNG saving via installed Chrome (--serve)
-│   ├── media-check.mjs           # Cut-off art, untidy card text, plain hi-fi sections at 375–2560px
+│   ├── media-check.mjs           # Cut-off art and untidy card text at 375–2560px
 │   ├── fresh-check.mjs           # Is the new design really different from the old one?
 │   ├── reason-check.mjs          # Things on the page with no reason to be there
 │   ├── flow-check.mjs            # Sections kept from lo-fi to hi-fi, CTA labels and links
@@ -125,10 +125,12 @@ skills/recanica/
 
 Override any dial (`1–10`) in your prompt or your project's optional `DESIGN.md` (capped at ≤ 30 lines):
 
-- `DESIGN_VARIANCE` (default `5`) — symmetric grid (`1–3`) · purposeful asymmetry (`4–7`) · bold editorial (`8–10`)
-- `VISUAL_DENSITY` (default `5`) — spacious editorial (`1–3`) · balanced product (`4–7`) · dense console (`8–10`)
-- `MOTION_INTENSITY` (default `5`) — hover/focus only (`1–3`) · crisp choreography (`4–7`) · expressive motion (`8–10`)
-- `WARMTH` (default `5`) — crisp monochrome (`1–3`) · tactile neutrals (`4–7`) · warm editorial (`8–10`)
+- `DESIGN_VARIANCE` — one steady layout (`1`) to one that changes often (`10`)
+- `VISUAL_DENSITY` — little on screen (`1`) to a lot (`10`)
+- `MOTION_INTENSITY` — almost still (`1`) to movement carries the message (`10`)
+- `WARMTH` — formal (`1`) to friendly (`10`)
+
+They say *how much*, never which look. Left out, the skill sets them from your brief.
 
 ---
 
