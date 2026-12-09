@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Recanica landing pages</title>
-  <meta name="claude:search" content="A preview switcher for five dark landing page concepts for Recanica, a design skill for coding agents. Switch between the pages and between desktop and phone width to compare them. Each page has an interactive hero: dials, an audit terminal, poppable cliché words, a redesign mode switch and a readable skill file." />
+  <meta name="claude:search" content="A preview switcher for five dark landing page concepts for Recanica, a design skill for coding agents. Switch pages and toggle desktop or phone width. Each page uses Inter, a gradient accent and an interactive illustrated hero: a brief that builds a page, a before and after slider, a skill map, a gradient shape with dials, and a playable agent chat." />
   <style>
     :root {
       --stage-bg: #eef1f7;
@@ -452,7 +452,7 @@
             <svg width="20" height="10" viewBox="0 0 24 12" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1" y="1.5" width="19" height="9" rx="2.5"/><rect x="3" y="3.5" width="14" height="5" rx="1" fill="currentColor" stroke="none"/><path d="M22 4.5v3" stroke-linecap="round"/></svg>
           </span>
         </div>
-        <iframe class="preview-frame" id="preview-frame" src="dials.html" title="Recanica landing pages"></iframe>
+        <iframe class="preview-frame" id="preview-frame" src="brief.html" title="Recanica landing pages"></iframe>
         <div class="phone-home-bar" id="phone-home-bar" aria-hidden="true"></div>
       </div>
     </div>
@@ -484,7 +484,7 @@
           </svg>
           <span>375px</span>
         </button>
-        <a href="dials.html" target="_blank" rel="noopener noreferrer" class="open-tab-link" id="open-tab-link" aria-label="Open active mockup in new tab" title="Open in new tab">
+        <a href="brief.html" target="_blank" rel="noopener noreferrer" class="open-tab-link" id="open-tab-link" aria-label="Open active mockup in new tab" title="Open in new tab">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M14 4h6v6M20 4l-9 9M19 13v5a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5"/>
           </svg>
@@ -531,7 +531,7 @@
 
   <script>
     (function () {
-      const items = [{"file":"dials.html","title":"Recanica — turn four dials, watch the page answer","subtitle":"Recanica is a design skill for coding agents. It sets four craft dials from your brief and holds every page to the same checks.","fidelity":""},{"file":"file.html","title":"Recanica — 86 lines your agent actually follows","subtitle":"Recanica is a short design skill for coding agents: one 86-line core file, nine guides loaded only when needed, and checks that fail on real defects.","fidelity":""},{"file":"fresh.html","title":"Recanica — ask for a redesign, get one","subtitle":"Recanica makes your coding agent choose Keep, Improve or Fresh before touching an existing site, then proves a redesign really moved.","fidelity":""},{"file":"guard.html","title":"Recanica — the page fails here, not in review","subtitle":"Recanica gives your coding agent zero-dependency checks that fail on real UI defects before you see the page.","fidelity":""},{"file":"slop.html","title":"Recanica — pop the words every AI site uses","subtitle":"Recanica teaches your coding agent to cut the clichés and say what the product does.","fidelity":""}];
+      const items = [{"file":"brief.html","title":"Recanica — from brief to finished page","subtitle":"Recanica is a design skill for coding agents. It asks who a page is for, plans the content, picks a look and checks the result before showing you.","fidelity":""},{"file":"chat.html","title":"Recanica — watch one run, start to finish","subtitle":"Play a full run of Recanica, a design skill for coding agents: from a one-line prompt to a checked page, with the questions it asks along the way.","fidelity":""},{"file":"compare.html","title":"Recanica — the same page, before and after","subtitle":"Drag to compare a typical AI-generated landing page with the same page built using Recanica, a design skill for coding agents.","fidelity":""},{"file":"map.html","title":"Recanica — everything inside the skill","subtitle":"Explore what is inside Recanica, a design skill for coding agents: one short core file, nine guides it loads when needed, and checks that run before you see a page.","fidelity":""},{"file":"orb.html","title":"Recanica — set the feel, keep the rules","subtitle":"Recanica is a design skill for coding agents. Four dials set how a page feels from your brief, while fixed checks keep it accessible and honest.","fidelity":""}];
       const stage = document.getElementById('preview-stage');
       const frame = document.getElementById('preview-frame');
       const launcher = document.getElementById('dock-launcher');
