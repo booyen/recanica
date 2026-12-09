@@ -13,6 +13,14 @@ Decide in this order: **lead → job → medium → subject → style → fit**.
 | **Interface** | People come to use something: search, pay, book, check | They need to want it first |
 | **Type** | The words are the product: law, policy, writing, records | The reader does not yet know why to read |
 
+**Decide per reader, not per site.** Each reader’s job picks its own lead, from what that reader must do:
+- *believe a real thing exists* (a place, people, goods, an event) → **photo**
+- *compare, check or read a record* (figures, rules, dates, long text) → **type** (numerals, tables, set text)
+- *do something* (search, book, pay, sort, find a contact) → **interface**
+- *grasp a process, system or relationship that cannot be photographed* → **illustration or diagram**
+- *both believe and understand* → **mixed**, with each part keeping its own job
+How easy a lead is to make is not a reason. A set of pages for different readers that all end on the same lead needs a stated reason for each, and a set where no page uses a photo, though readers must see real places or people and photos can be had, is a sign the choice was made by habit.
+
 Never rule a lead out because *you* lack its pictures: use free open-licence photos by default, generated images only if the user asks (`art-direction.md` §0), or leave marked slots. Three questions settle most cases: **What must the visitor see to believe it? What pictures really exist? Who will make the next one?** Write the winner, the runner-up and the fact that decided it. If two are close, show both. One section may differ from the lead when its job does.
 
 A section needs a picture only if *“Without it, the visitor would not ___”* has an ending. Setting a mood or showing a place counts on a photo-led site.

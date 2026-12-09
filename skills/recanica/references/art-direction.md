@@ -35,6 +35,8 @@ Six lines, in `DESIGN.md` as `Art direction:` plus `Field:` (the sites studied):
 6. **What carries from the studies:** traits only (how a thing behaves), never drawings, copy, logos or a sequence of sections.
 
 ## 4. Several directions
+Before building, **show the user one table** (columns in `existing.md` §4) with, for each direction: reader, visual lead and the fact that decided it, and the axes it departs on. Check the set: do the leads follow from the readers’ jobs (`illustration.md` §1, “Decide per reader”), and does the set cover the range its readers call for? Do not add or remove a lead for variety’s sake; do not leave one out out of habit.
+
 Each direction studies the field for **its own reader**, so the studies differ before the pages do. Directions must not share a *depart* on the same axis for the same reason; differences start with *Speaks to* (`existing.md` §4).
 
 ## 5. Keep it fresh
