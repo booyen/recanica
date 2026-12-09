@@ -767,7 +767,8 @@ const outputHtml = `<!DOCTYPE html>
       const syncHash = () => {
         const nextHash = '#file=' + encodeURIComponent(items[activeIdx].file) + '&vp=' + viewport;
         if (window.location.hash !== nextHash) {
-          history.replaceState(null, '', nextHash);
+          // Sandboxed previews (srcdoc iframes) refuse history changes; remembering the page is optional.
+          try { history.replaceState(null, '', nextHash); } catch (e) {}
         }
       };
 
