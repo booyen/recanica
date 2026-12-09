@@ -1,0 +1,270 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Recanica — turn four dials, watch the page answer</title>
+<meta name="description" content="Recanica is a design skill for coding agents. It sets four craft dials from your brief and holds every page to the same checks." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,500;12..96,700;12..96,800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+<style>
+:root{
+  --bg:#0a0c10; --panel:#11141b; --line:#222733; --ink:#eef0f4; --muted:#949cad; --lime:#c6f432; --lime-ink:#11160a;
+  --rail:min(1180px, calc(100% - 48px));
+  --sans:"Bricolage Grotesque", system-ui, sans-serif; --mono:"DM Mono", ui-monospace, monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);font-size:1rem;line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+p,dd,li,small{text-wrap:pretty}
+:focus-visible{outline:2px solid var(--lime);outline-offset:3px;border-radius:6px}
+.rail{width:var(--rail);margin-inline:auto}
+.skip{position:absolute;left:-999px}.skip:focus{left:16px;top:16px;background:var(--lime);color:var(--lime-ink);padding:8px 12px;z-index:9}
+
+header{padding:22px 0}
+.head{display:flex;justify-content:space-between;align-items:center}
+.mark{font-weight:800;font-size:1.15rem;letter-spacing:-.02em;text-decoration:none;display:flex;align-items:center;gap:10px;min-height:44px}
+.mark i{width:14px;height:14px;border-radius:50%;border:3px solid var(--lime);display:inline-block}
+.head a.gh{font-size:.95rem;color:var(--muted);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+.head a.gh:hover{color:var(--ink)}
+
+/* hero */
+.hero{padding:48px 0 96px}
+.hero-grid{display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:56px;align-items:center}
+h1{font-size:clamp(2.6rem,5.4vw,4.6rem);line-height:1.02;letter-spacing:-.035em;margin:0 0 22px;font-weight:800;text-wrap:balance}
+h1 em{font-style:normal;color:var(--lime)}
+.lead{color:var(--muted);font-size:1.125rem;max-width:46ch;margin:0 0 32px;text-wrap:pretty}
+.install{display:flex;align-items:center;gap:6px;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:6px 6px 6px 18px;max-width:460px}
+.install code{font-family:var(--mono);font-size:.95rem;flex:1;white-space:nowrap;overflow:auto}
+.install code::before{content:"$ ";color:var(--muted)}
+.btn{font:600 .95rem var(--sans);border:0;border-radius:10px;padding:0 18px;min-height:44px;cursor:pointer;background:var(--lime);color:var(--lime-ink);transition:transform .15s}
+.btn:active{transform:scale(.97)}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.status{font-size:.875rem;color:var(--muted);margin-top:12px;min-height:1.4em}
+
+/* board */
+.board{background:var(--panel);border:1px solid var(--line);border-radius:22px;padding:22px;display:grid;grid-template-columns:200px 1fr;gap:22px}
+.controls{display:flex;flex-direction:column;gap:18px}
+.dial label{display:flex;justify-content:space-between;font-family:var(--mono);font-size:.75rem;letter-spacing:.04em;color:var(--muted)}
+.dial output{color:var(--lime);font-variant-numeric:tabular-nums}
+input[type=range]{width:100%;accent-color:var(--lime);height:28px;margin:4px 0 0;cursor:pointer}
+.presets{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}
+.presets button{font:500 .8rem var(--sans);background:transparent;color:var(--muted);border:1px solid var(--line);border-radius:999px;padding:0 12px;min-height:44px;cursor:pointer}
+.presets button[aria-pressed=true]{color:var(--lime-ink);background:var(--lime);border-color:var(--lime)}
+.presets-label{font-size:.8rem;color:var(--muted);margin:0}
+
+.preview{background:#f4f2ec;border-radius:14px;overflow:hidden;min-height:340px;display:flex;flex-direction:column;--r:6px;--hue:215;--gap:12px;--speed:6s;transition:background .4s}
+.pv-bar{display:flex;gap:6px;padding:10px 12px;background:rgba(0,0,0,.06)}
+.pv-bar span{width:8px;height:8px;border-radius:50%;background:rgba(0,0,0,.18)}
+.pv-body{flex:1;padding:16px;display:grid;gap:var(--gap);grid-template-columns:var(--cols);align-content:start;transition:all .45s cubic-bezier(.2,.8,.2,1)}
+.blk{background:hsl(var(--hue) 30% 82%);border-radius:var(--r);min-height:36px;transition:all .45s cubic-bezier(.2,.8,.2,1)}
+.blk.title{background:hsl(var(--hue) 35% 22%);min-height:var(--th,54px);grid-column:var(--tspan,1 / -1)}
+.blk.accent{background:hsl(var(--hue) 75% 55%)}
+.blk.float{animation:bob var(--speed) ease-in-out infinite}
+.blk.tilt{transform:rotate(var(--tilt,0deg))}
+.blk.hide{display:none}
+@keyframes bob{50%{translate:0 -8px}}
+
+/* sections */
+section{padding:96px 0;border-top:1px solid var(--line)}
+h2{font-size:clamp(1.75rem,3vw,2.25rem);line-height:1.15;letter-spacing:-.02em;margin:0 0 16px;font-weight:700;text-wrap:balance}
+.prose{color:var(--muted);max-width:56ch;margin:0;text-wrap:pretty}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:56px;align-items:start}
+pre{margin:0;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:22px;font:400 .9rem/1.8 var(--mono);overflow:auto;white-space:pre-wrap}
+pre .k{color:var(--lime)} pre .c{color:var(--muted)}
+
+.locks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px;margin-top:40px;list-style:none;padding:0}
+.locks button{width:100%;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:18px 20px;color:var(--ink);font:500 1rem var(--sans);cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:64px}
+.locks button svg{flex:none;color:var(--muted)}
+.locks button.shake{animation:shake .4s}
+@keyframes shake{20%,60%{transform:translateX(-5px)}40%,80%{transform:translateX(5px)}}
+.lock-note{margin-top:16px;color:var(--muted);min-height:1.6em}
+.lock-note strong{color:var(--lime);font-weight:500}
+
+.end{text-align:center}
+.end h2{font-size:clamp(2rem,4vw,3rem)}
+.end .install{margin:28px auto 14px}
+.agents{color:var(--muted);margin:0}
+.end-links{margin-top:24px;display:flex;justify-content:center;gap:12px;flex-wrap:wrap}
+.end-links a{min-height:44px;display:inline-flex;align-items:center;padding:0 18px;border:1px solid var(--line);border-radius:10px;text-decoration:none}
+footer{padding:32px 0 48px;color:var(--muted);font-size:.875rem}
+
+@media (max-width:980px){
+  .hero-grid,.split{grid-template-columns:minmax(0,1fr);gap:40px}
+  .board{grid-template-columns:minmax(0,1fr)}
+}
+@media (max-width:560px){
+  .locks{grid-template-columns:1fr}
+  .install code{font-size:.75rem}
+  .install{padding-left:12px}
+  .preview{order:-1}
+  section{padding:72px 0}
+  .preview{min-height:280px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+section.hero{border-top:0}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header>
+  <div class="rail head">
+    <a class="mark" href="#main" aria-label="Recanica, back to top"><i aria-hidden="true"></i>Recanica</a>
+    <a class="gh" href="https://github.com/booyen/recanica">GitHub ↗</a>
+  </div>
+</header>
+
+<main id="main" data-structure="DIALS → WATCH THE PAGE CHANGE → COPY INSTALL">
+  <section class="hero" data-section="hero" data-job="What is it, and what do I get?">
+    <div class="rail hero-grid">
+      <div>
+        <h1>Turn four dials. Watch the page <em>answer.</em></h1>
+        <p class="lead">Recanica is a design skill for your coding agent. It reads your brief, decides how varied, dense, lively and warm a page should be, then checks the result before you ever see it.</p>
+        <div class="install" role="group" aria-label="Install command">
+          <code id="cmd-hero">npx skills add booyen/recanica</code>
+          <button class="btn" type="button" data-copy="cmd-hero">Copy</button>
+        </div>
+        <p class="status" aria-live="polite" data-status-for="cmd-hero"></p>
+      </div>
+
+      <div class="board" data-why="Trying the dials shows what they change faster than describing it">
+        <div class="controls">
+          <div class="dial"><label for="d-var">DESIGN_VARIANCE <output id="o-var" for="d-var">5</output></label><input id="d-var" type="range" min="1" max="10" value="5" /></div>
+          <div class="dial"><label for="d-den">VISUAL_DENSITY <output id="o-den" for="d-den">5</output></label><input id="d-den" type="range" min="1" max="10" value="5" /></div>
+          <div class="dial"><label for="d-mot">MOTION_INTENSITY <output id="o-mot" for="d-mot">3</output></label><input id="d-mot" type="range" min="1" max="10" value="3" /></div>
+          <div class="dial"><label for="d-war">WARMTH <output id="o-war" for="d-war">5</output></label><input id="d-war" type="range" min="1" max="10" value="5" /></div>
+          <p class="presets-label" id="pl">Or try a brief:</p>
+          <div class="presets" role="group" aria-labelledby="pl">
+            <button type="button" data-p="bill" aria-pressed="false">Pay a bill</button>
+            <button type="button" data-p="game" aria-pressed="false">Game launch</button>
+            <button type="button" data-p="ops" aria-pressed="false">Ops console</button>
+            <button type="button" data-p="bakery" aria-pressed="false">Bakery</button>
+          </div>
+        </div>
+        <div class="preview" id="preview" role="img" aria-label="A sketch of a web page that rearranges as the dials change">
+          <div class="pv-bar" aria-hidden="true"><span></span><span></span><span></span></div>
+          <div class="pv-body" id="pv" aria-hidden="true"></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section id="numbers" data-section="numbers" data-job="Where do the numbers come from, and do I have to set them?">
+    <div class="rail split">
+      <div>
+        <h2>You don’t set them. Your brief does.</h2>
+        <p class="prose">Leave the dials out and the agent sets each one from a fact in your brief, then writes the fact down beside it. Someone paying a bill wants little surprise. Someone opening a game launch page wants a lot. Change one only when the result feels wrong.</p>
+      </div>
+      <pre aria-live="polite" id="design-md"></pre>
+    </div>
+  </section>
+
+  <section id="fixed" data-section="fixed" data-job="Can the dials make it inaccessible or broken?">
+    <div class="rail">
+      <h2>Some things have no dial.</h2>
+      <p class="prose">The dials say how much. They never touch the checks that catch real defects. Try to move one.</p>
+      <ul class="locks">
+        <li><button type="button" data-lock="Contrast below AA fails the audit, whatever the palette.">Contrast <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button></li>
+        <li><button type="button" data-lock="Every page is opened at 375px and 1280px. Sideways scroll is a fail.">Overflow on phones <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button></li>
+        <li><button type="button" data-lock="Dead links and missing images fail before you see the page.">Broken links <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button></li>
+        <li><button type="button" data-lock="Empty, loading, error and success states ship with every interactive part.">Missing states <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button></li>
+        <li><button type="button" data-lock="No invented user counts, logos or testimonials. Unknown facts are marked, not made up.">Invented facts <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button></li>
+        <li><button type="button" data-lock="A section agreed in the wireframe can’t quietly vanish in the final build.">Lost sections <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg></button></li>
+      </ul>
+      <p class="lock-note" aria-live="polite" id="lock-note"></p>
+    </div>
+  </section>
+
+  <section class="end" id="install" data-section="install" data-job="How do I start?">
+    <div class="rail">
+      <h2>Give your agent the dials.</h2>
+      <div class="install" role="group" aria-label="Install command">
+        <code id="cmd-end">npx skills add booyen/recanica</code>
+        <button class="btn" type="button" data-copy="cmd-end">Copy</button>
+      </div>
+      <p class="status" aria-live="polite" data-status-for="cmd-end"></p>
+      <p class="agents">Works in Claude Code, Cursor, Codex, Antigravity and Windsurf. MIT licensed.</p>
+      <div class="end-links"><a href="https://github.com/booyen/recanica/blob/main/skills/recanica/SKILL.md">Read the skill on GitHub</a></div>
+    </div>
+  </section>
+</main>
+<footer><div class="rail">Recanica v3.4 · MIT</div></footer>
+
+<script>
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+// copy
+$$('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
+  const text=document.getElementById(b.dataset.copy).textContent.trim();
+  const out=$(`[data-status-for="${b.dataset.copy}"]`);
+  try{await navigator.clipboard.writeText(text);b.textContent='Copied';out.textContent='Copied. Paste it in your project folder.';}
+  catch(e){out.textContent='Copy was blocked. Select the command and copy it by hand.';}
+  setTimeout(()=>{b.textContent='Copy'},1800);
+}));
+
+// dials
+const ids={var:'d-var',den:'d-den',mot:'d-mot',war:'d-war'};
+const reasons={
+  bill:{var:[2,'visitors are paying, not exploring'],den:[3,'one task per screen'],mot:[1,'feedback only'],war:[4,'calm and plain']},
+  game:{var:[9,'visitors came to be surprised'],den:[4,'big moments, few of them'],mot:[8,'movement sells the world'],war:[9,'loud and friendly']},
+  ops:{var:[3,'operators return every hour'],den:[9,'many signals at once'],mot:[2,'only alerts move'],war:[2,'formal and exact']},
+  bakery:{var:[5,'one story, a few surprises'],den:[4,'photos need room'],mot:[3,'gentle reveals'],war:[9,'a family business']},
+};
+let reasonSet=null;
+const pv=$('#pv'), prev=$('#preview');
+function render(){
+  const v={};for(const k in ids){v[k]=+document.getElementById(ids[k]).value;$('#o-'+k).textContent=v[k];}
+  // variance: column ratios + tilt + title span
+  const cols = v.var<=3?'1fr 1fr 1fr': v.var<=6?'1.6fr 1fr 1fr':'2.4fr .7fr 1.2fr';
+  prev.style.setProperty('--cols',cols);
+  prev.style.setProperty('--tilt',(v.var>7?(v.var-7)*-2.5:0)+'deg');
+  prev.style.setProperty('--tspan',v.var>6?'1 / 3':'1 / -1');
+  prev.style.setProperty('--th',(40+v.var*5)+'px');
+  // density: block count + gap
+  const n=3+Math.round(v.den*1.5);
+  prev.style.setProperty('--gap',(22-v.den*1.7)+'px');
+  // motion
+  prev.style.setProperty('--speed',(11-v.mot)*0.7+'s');
+  // warmth: hue + radius
+  prev.style.setProperty('--hue',215-(v.war-1)*21);
+  prev.style.setProperty('--r',(2+v.war*2.2)+'px');
+  prev.style.background=`hsl(${40-(v.war<5?0:0)} ${10+v.war*3}% ${96-v.war*.4}%)`;
+  let html='<div class="blk title"></div>';
+  for(let i=0;i<n;i++){
+    const cls=['blk'];
+    if(i===1)cls.push('accent');
+    if(v.mot>=4&&i===1)cls.push('float');
+    if(v.mot>=7&&i%3===2)cls.push('float');
+    if(i===0)cls.push('tilt');
+    html+=`<div class="${cls.join(' ')}" style="min-height:${v.den>6?28:44+((i*37)%30)}px${v.mot>=7?`;animation-delay:-${i*.4}s`:''}"></div>`;
+  }
+  pv.innerHTML=html;
+  // DESIGN.md
+  const lines=Object.entries({var:'DESIGN_VARIANCE',den:'VISUAL_DENSITY',mot:'MOTION_INTENSITY',war:'WARMTH'}).map(([k,name])=>{
+    const why = reasonSet && reasonSet[k][0]===v[k] ? reasonSet[k][1] : 'set by hand';
+    return `<span class="k">${name}</span>: ${v[k]} <span class="c">— ${why}</span>`;
+  });
+  $('#design-md').innerHTML=`<span class="c">## Craft Dials · DESIGN.md</span>\n`+lines.join('\n');
+}
+Object.values(ids).forEach(id=>document.getElementById(id).addEventListener('input',()=>{$$('.presets button').forEach(b=>b.setAttribute('aria-pressed','false'));render();}));
+$$('.presets button').forEach(b=>b.addEventListener('click',()=>{
+  reasonSet=reasons[b.dataset.p];
+  for(const k in ids)document.getElementById(ids[k]).value=reasonSet[k][0];
+  $$('.presets button').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  render();
+}));
+reasonSet=reasons.bakery;for(const k in ids)document.getElementById(ids[k]).value=reasonSet[k][0];
+$('[data-p="bakery"]').setAttribute('aria-pressed','true');
+render();
+
+// locks
+$$('[data-lock]').forEach(b=>b.addEventListener('click',()=>{
+  b.classList.remove('shake');void b.offsetWidth;b.classList.add('shake');
+  $('#lock-note').innerHTML='<strong>Fixed.</strong> '+b.dataset.lock;
+}));
+</script>
+</body>
+</html>

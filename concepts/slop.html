@@ -1,0 +1,197 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Recanica — pop the words every AI site uses</title>
+<meta name="description" content="Recanica teaches your coding agent to cut the clichés and say what the product does." />
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400;1,9..144,600&family=Instrument+Sans:wght@400;500;600&family=Fragment+Mono&display=swap" rel="stylesheet" />
+<!-- recanica-allow: ai-hype-copy (the hero shows the banned words on purpose so visitors can pop them) -->
+<!-- recanica-allow: fake-proof (the before/after shows an invented count on purpose, struck out) -->
+
+<style>
+:root{--bg:#15110f;--panel:#1e1916;--line:#2e2723;--ink:#f6efe7;--muted:#a89d93;--pink:#ff5fa8;--pink-ink:#2a0816;
+--rail:min(1160px,calc(100% - 48px));--serif:"Fraunces",Georgia,serif;--sans:"Instrument Sans",system-ui,sans-serif;--mono:"Fragment Mono",ui-monospace,monospace}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--sans);line-height:1.6;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+p,dd,li,small{text-wrap:pretty}
+:focus-visible{outline:2px solid var(--pink);outline-offset:3px;border-radius:6px}
+.rail{width:var(--rail);margin-inline:auto}
+.skip{position:absolute;left:-999px}.skip:focus{left:16px;top:16px;background:var(--pink);color:var(--pink-ink);padding:8px 12px;z-index:9}
+header .rail{display:flex;justify-content:space-between;align-items:center;padding:20px 0}
+.mark{font:600 1.25rem var(--serif);font-style:italic;text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+header a.gh{color:var(--muted);text-decoration:none;min-height:44px;display:inline-flex;align-items:center}
+
+.hero{padding:40px 0 80px;text-align:center}
+h1{font-family:var(--serif);font-weight:400;font-size:clamp(2.6rem,6vw,5.2rem);line-height:1.04;letter-spacing:-.025em;margin:0 auto;max-width:15ch;text-wrap:balance;min-height:2.1em;display:grid;align-content:end}
+h1 em{color:var(--pink)}
+.lead{color:var(--muted);font-size:1.125rem;max-width:50ch;margin:20px auto 0;text-wrap:pretty}
+.field{position:relative;margin:48px auto 0;max-width:980px;display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:14px 18px;min-height:260px;padding:8px}
+.w{font-family:var(--sans);font-weight:500;background:var(--panel);color:var(--ink);border:1px solid var(--line);border-radius:999px;padding:0 20px;min-height:48px;cursor:pointer;transform:rotate(var(--r)) translateY(var(--y));animation:float var(--t) ease-in-out infinite alternate;transition:background .15s,color .15s}
+.w:hover,.w:focus-visible{animation-play-state:paused}
+.w:hover{background:var(--pink);color:var(--pink-ink);border-color:var(--pink)}
+.w.big{font-size:1.35rem;min-height:56px}.w.sm{font-size:.9rem}
+.w.pop{animation:pop .45s forwards;pointer-events:none}
+@keyframes float{to{transform:rotate(calc(var(--r) * -1)) translateY(calc(var(--y) * -1))}}
+@keyframes pop{30%{transform:scale(1.25) rotate(var(--r));background:var(--pink);color:var(--pink-ink)}100%{transform:scale(0);opacity:0}}
+.w.gone{display:none}
+.tally{margin-top:20px;display:flex;justify-content:center;align-items:center;gap:16px;flex-wrap:wrap;color:var(--muted);font-size:.95rem}
+.tally b{color:var(--ink);font-variant-numeric:tabular-nums;font-weight:600}
+.link-btn{font:500 .95rem var(--sans);background:none;border:0;color:var(--ink);text-decoration:underline;text-underline-offset:4px;cursor:pointer;min-height:44px;padding:0 6px}
+.done-msg{font:italic 400 1.6rem/1.3 var(--serif);color:var(--muted);margin:0;display:none;max-width:24ch}
+.field.empty{min-height:120px}
+.field.empty .done-msg{display:block}
+
+.inst{display:inline-flex;align-items:center;gap:8px;background:var(--panel);border:1px solid var(--line);border-radius:999px;padding:6px 6px 6px 22px;margin-top:36px;max-width:100%}
+.inst code{font-family:var(--mono);font-size:.9rem;white-space:nowrap;overflow:auto}
+.btn{font:600 .95rem var(--sans);border:0;border-radius:999px;background:var(--pink);color:var(--pink-ink);min-height:44px;padding:0 20px;cursor:pointer}
+.note{font-size:.85rem;color:var(--muted);min-height:1.3em;margin:10px 0 0}
+
+section{padding:104px 0;border-top:1px solid var(--line)}
+h2{font-family:var(--serif);font-weight:400;font-size:clamp(2rem,3.6vw,3rem);line-height:1.1;letter-spacing:-.02em;margin:0 0 16px;text-wrap:balance}
+.intro{color:var(--muted);max-width:56ch;margin:0;text-wrap:pretty}
+
+.pairs{margin-top:48px;display:grid;gap:0;border-top:1px solid var(--line)}
+.pair{display:grid;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr);gap:20px;align-items:center;padding:26px 0;border-bottom:1px solid var(--line)}
+.pair .was{font-family:var(--serif);font-size:1.35rem;color:var(--muted);text-decoration:line-through;text-decoration-color:var(--pink);text-decoration-thickness:2px}
+.pair .now{font-family:var(--serif);font-size:1.35rem}
+.pair .now small{display:block;font-family:var(--sans);font-size:.85rem;color:var(--muted);margin-top:4px}
+.pair .arrow{color:var(--pink);font-size:1.4rem;text-align:center}
+.need{font-family:var(--mono);font-size:1rem;color:var(--pink)}
+
+.proposal{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:64px;align-items:start}
+.lines{list-style:none;margin:0;padding:0;border-left:1px solid var(--line)}
+.lines li{padding:0 0 26px 28px;position:relative}
+.lines li::before{content:"";position:absolute;left:-5px;top:.55em;width:9px;height:9px;border-radius:50%;background:var(--bg);border:2px solid var(--pink)}
+.lines b{display:block;font-family:var(--serif);font-weight:400;font-size:1.3rem;line-height:1.3}
+.lines span{color:var(--muted);font-size:.95rem}
+
+.end{text-align:center}
+.prompt{max-width:640px;margin:32px auto 0;text-align:left;background:var(--panel);border:1px solid var(--line);border-radius:20px;padding:24px}
+.prompt p{margin:0 0 16px;font-family:var(--mono);font-size:.875rem;line-height:1.75}
+.prompt .row{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.prompt .row span{color:var(--muted);font-size:.85rem}
+.agents{color:var(--muted);margin:24px 0 0}
+footer{padding:28px 0 44px;color:var(--muted);font-size:.85rem;border-top:1px solid var(--line)}
+footer .rail{display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px}
+
+@media (max-width:860px){
+  .proposal{grid-template-columns:minmax(0,1fr);gap:32px}
+  .pair{grid-template-columns:minmax(0,1fr);gap:6px}
+  .pair .arrow{text-align:left;transform:rotate(90deg);width:20px}
+}
+@media (max-width:560px){
+  .w.big{font-size:1.1rem}.w.hide-sm{display:none}
+  .field{gap:10px 10px;min-height:200px}
+  .inst code{font-size:.75rem}.inst{padding-left:14px}
+  section{padding:76px 0}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.w.pop{display:none}}
+section.hero{border-top:0}
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header><div class="rail"><a class="mark" href="#main" aria-label="Recanica, back to top">Recanica</a><a class="gh" href="https://github.com/booyen/recanica">GitHub ↗</a></div></header>
+
+<main id="main" data-structure="CLICHÉ → STRIKE → OWN VOICE">
+  <section class="hero" data-section="hero" data-job="Why would my AI-built site need this?">
+    <div class="rail">
+      <h1 id="headline">Every AI site says the <em>same</em> words.</h1>
+      <p class="lead">Recanica is a design skill for your coding agent. It bans the phrases every generated page reaches for, and makes the agent write what your product actually does. Pop a few.</p>
+      <div class="field" id="field" role="group" aria-label="Clichés to pop" data-why="Popping the clichés makes the ban felt before it is explained">
+        <p class="done-msg" aria-hidden="true">Quieter already. Now say what it does.</p>
+      </div>
+      <div class="tally"><span><b id="left">0</b> clichés left</span><button class="link-btn" type="button" id="popall">Pop them all</button><button class="link-btn" type="button" id="refill">Bring them back</button></div>
+      <p class="note" aria-live="polite" id="said"></p>
+      <div class="inst" role="group" aria-label="Install command"><code id="c1">npx skills add booyen/recanica</code><button class="btn" type="button" data-copy="c1">Copy</button></div>
+      <p class="note" aria-live="polite" data-for="c1"></p>
+    </div>
+  </section>
+
+  <section id="rewrite" data-section="rewrite" data-job="What does it write instead?">
+    <div class="rail">
+      <h2>Not louder. More exact.</h2>
+      <p class="intro">Each line has to answer one question for the reader: what do I get, or what do I avoid? If a fact is missing, the agent marks the gap instead of making one up.</p>
+      <div class="pairs">
+        <div class="pair"><span class="was">Seamlessly elevate your workflow</span><span class="arrow" aria-hidden="true">→</span><span class="now">Turn a week of support tickets into five bugs to fix.<small>The headline names the result.</small></span></div>
+        <div class="pair"><span class="was">Get started now</span><span class="arrow" aria-hidden="true">→</span><span class="now">Upload a ticket export<small>The button says where it goes.</small></span></div>
+        <div class="pair"><span class="was">Trusted by 10,000+ teams</span><span class="arrow" aria-hidden="true">→</span><span class="now"><span class="need">[NEED REAL: customer count]</span><small>No invented numbers, logos or quotes.</small></span></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="look" data-section="look" data-job="How does it avoid the same look, too?">
+    <div class="rail proposal">
+      <div>
+        <h2>Five lines before any pixels.</h2>
+        <p class="intro">Same words usually come with the same purple gradient. So before styling, the agent writes a short look proposal from your brief and shows it to you with the design.</p>
+      </div>
+      <ul class="lines">
+        <li><b>What is this visitor trying to decide?</b><span>Starts from the reader, not from a template.</span></li>
+        <li><b>What gets in their way today?</b><span>The page exists to remove that.</span></li>
+        <li><b>What is this business’s world made of?</b><span>Dough and ovens, or logs and alerts. The look comes from there.</span></li>
+        <li><b>Three looks, each led by something different.</b><span>Photo, illustration, interface or type.</span></li>
+        <li><b>The one chosen, and why the other two lost.</b><span>If it would suit another client unchanged, start again.</span></li>
+      </ul>
+    </div>
+  </section>
+
+  <section class="end" id="install" data-section="install" data-job="How do I start?">
+    <div class="rail">
+      <h2>Give it your words, not ours.</h2>
+      <p class="intro" style="margin-inline:auto">Install it, then start with a reader and an action. This prompt is a good first try.</p>
+      <div class="prompt">
+        <p id="pr">Use recanica to build a site for a family bakery in Penang. It’s for people ordering a birthday cake on their phone. Work out the content first.</p>
+        <div class="row"><span>Swap in your own product and reader.</span><button class="btn" type="button" data-copy="pr">Copy prompt</button></div>
+        <p class="note" aria-live="polite" data-for="pr" style="font-family:var(--sans)"></p>
+      </div>
+      <div class="inst" role="group" aria-label="Install command"><code id="c2">npx skills add booyen/recanica</code><button class="btn" type="button" data-copy="c2">Copy</button></div>
+      <p class="note" aria-live="polite" data-for="c2"></p>
+      <p class="agents">Works in Claude Code, Cursor, Codex, Antigravity and Windsurf.</p>
+    </div>
+  </section>
+</main>
+<footer><div class="rail"><span>Recanica v3.4 · MIT</span><a href="https://github.com/booyen/recanica/blob/main/skills/recanica/references/content.md">Read the copy rules on GitHub</a></div></footer>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+$$('[data-copy]').forEach(b=>b.addEventListener('click',async()=>{
+  const out=$(`[data-for="${b.dataset.copy}"]`),label=b.textContent;
+  try{await navigator.clipboard.writeText(document.getElementById(b.dataset.copy).textContent.trim());b.textContent='Copied';out.textContent='Copied to your clipboard.'}
+  catch(e){out.textContent='Copy was blocked. Select the text and copy it by hand.'}
+  setTimeout(()=>b.textContent=label,1800);
+}));
+const words=[['seamless','big'],['unlock',''],['elevate','big'],['leverage','sm'],['empower',''],['supercharge','big hide-sm'],['streamline','sm'],['next-gen',''],['cutting-edge','sm hide-sm'],['game-changer',''],['robust','sm'],['delve','sm hide-sm'],['all-in-one platform',''],['effortless','sm'],['✨ AI-powered','big'],['10,000+ teams','sm hide-sm'],['In today’s world…',''],['Get started','sm']];
+const lines=['Every AI site says the <em>same</em> words.','Quieter. <em>Keep going.</em>','Almost there.','Now say what it <em>does</em>.'];
+function fill(){
+  const f=$('#field');f.classList.remove('empty');$$('.w').forEach(w=>w.remove());
+  words.forEach(([t,c],i)=>{
+    const b=document.createElement('button');b.type='button';b.className='w '+c;b.textContent=t;
+    b.setAttribute('aria-label','Pop “'+t+'”');
+    b.style.setProperty('--r',((i*37)%9-4)+'deg');b.style.setProperty('--y',((i*53)%7-3)+'px');b.style.setProperty('--t',(3+(i%5)*.7)+'s');
+    b.addEventListener('click',()=>pop(b));f.appendChild(b);
+  });
+  count(true);
+}
+function pop(b){
+  if(b.classList.contains('pop'))return;
+  b.classList.add('pop');$('#said').textContent='Popped “'+b.textContent+'”.';
+  setTimeout(()=>{b.classList.add('gone');if(document.activeElement===b||document.activeElement===document.body){const n=$('.w:not(.pop)');if(n)n.focus();}count()},450);
+}
+function count(reset){
+  const total=words.length, left=$$('.w:not(.pop)').filter(w=>getComputedStyle(w).display!=='none').length;
+  $('#left').textContent=left;
+  const ratio=left/total;
+  $('#headline').innerHTML= reset||ratio>.66?lines[0]: ratio>.33?lines[1]: left>0?lines[2]:lines[3];
+  if(!left)$('#field').classList.add('empty');
+}
+$('#popall').addEventListener('click',()=>$$('.w:not(.pop)').forEach((w,i)=>setTimeout(()=>pop(w),i*70)));
+$('#refill').addEventListener('click',()=>{fill();$('#said').textContent='They’re back. They always are.'});
+fill();
+</script>
+</body>
+</html>
