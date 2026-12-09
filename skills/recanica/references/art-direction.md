@@ -2,8 +2,13 @@
 
 An art direction is a set of choices made on purpose and written down. Without one, an agent falls back on its own habit: the same type, the same cards, the same one-accent look, whatever the client. With a fixed list of styles it falls back on the list. So this skill holds **no presets and no named looks**. It gives a method: look at what the field actually does today, then choose, axis by axis, where to follow it and where to leave it, with a reason each time.
 
-## 0. Ask where the pictures can come from
-Once per project, before any look is chosen, ask: *“Do you have photos, or should I use licensed stock, generated imagery clearly marked as illustrative, or leave marked slots?”* “Unknown” is not “none”: do not rule photography out because you have no pictures yet. A picture that is missing gets a `[NEED REAL: …]` slot, never an invented person, place or result.
+## 0. Where the pictures come from
+**Default: free, openly licensed photos** (for example Unsplash, Pexels, Pixabay, Wikimedia Commons). Use **generated imagery only when the user asks for it**, and mark it as illustrative. The user's or company's own photos always come first when they exist: ask once, early, *“Do you have photos to use? If not I will use free open-licence ones.”* “Unknown” is not “none”: never rule photography out because you have no pictures yet.
+- **Check each licence, per file.** Unsplash, Pexels and Pixabay allow free use without asking; read the current licence page and follow its limits (no reselling the photo as is, no implied endorsement by the person shown). Wikimedia Commons files each carry their own licence and often need credit: give it. When in doubt, skip the image.
+- **Record every image** in `DESIGN.md` (`Images: source, author, licence, URL`) and keep credit where the licence asks for it. Use a real file or its public URL; never hot-link a photo you have not checked.
+- **Stock is not the client’s own place.** An open-licence photo of a refinery, a boardroom or a crowd must not be presented as the client’s own site, staff or customers. Caption it as illustrative, or choose pictures of things that stay true (landscape, sea, weather, materials, hands, tools) over staged people.
+- **No suitable picture?** Leave a `[NEED REAL: …]` slot, never an invented person, place or result.
+- Never take pictures from the client’s own site or a competitor’s without the user’s say-so; those are their assets, not open licence.
 
 ## 1. Study the field (before the look proposal)
 **Explain first, then ask.** Researching and opening a browser reach beyond the project, so do not start silently. Tell the user in a few plain lines: which reader and job you are studying for, which 3–5 sites you plan to open and why each (peer, best of the job, edge), that you will only read and screenshot them and copy nothing, and what you will bring back. Then ask for a yes, and let them add, swap or remove sites. Only open the browser or search after the yes. If they decline, skip the study, label the direction “unstudied”, and carry on from the brief.

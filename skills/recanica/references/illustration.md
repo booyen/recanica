@@ -13,7 +13,7 @@ Decide in this order: **lead → job → medium → subject → style → fit**.
 | **Interface** | People come to use something: search, pay, book, check | They need to want it first |
 | **Type** | The words are the product: law, policy, writing, records | The reader does not yet know why to read |
 
-Never rule a lead out because *you* lack its pictures: ask the user (`art-direction.md` §0), or leave marked slots. Three questions settle most cases: **What must the visitor see to believe it? What pictures really exist? Who will make the next one?** Write the winner, the runner-up and the fact that decided it. If two are close, show both. One section may differ from the lead when its job does.
+Never rule a lead out because *you* lack its pictures: use free open-licence photos by default, generated images only if the user asks (`art-direction.md` §0), or leave marked slots. Three questions settle most cases: **What must the visitor see to believe it? What pictures really exist? Who will make the next one?** Write the winner, the runner-up and the fact that decided it. If two are close, show both. One section may differ from the lead when its job does.
 
 A section needs a picture only if *“Without it, the visitor would not ___”* has an ending. Setting a mood or showing a place counts on a photo-led site.
 
