@@ -2,7 +2,7 @@
 name: recanica
 description: Taste + Discipline UI skill combining domain-fit creative direction, optical typography, under-the-rack automated guards, and adversarial screenshot critique.
 metadata:
-  version: 3.5.1
+  version: 3.6.0
 ---
 
 # Recanica v3 — Creativity + Guard
@@ -41,7 +41,8 @@ Set each from the brief or `DESIGN.md`, with the fact that decided it. They say 
 - **Domain & brand gravity FIRST:** Lock the industry/brand tier before layout choices. For new directions on existing sites, inspect live facts **only** — leave the old palette and motifs behind (`references/inspiration.md`).
 - **Direction before taste:** A direction the user names (“image heavy”, “portal”, “no illustration”) replaces your own. Otherwise pick the **page kind** (focused, portal, story, tool: `content.md` §4) and the **visual lead** (photo, illustration, mixed, interface, type: `illustration.md` §1) from facts in the brief. No option is the default, and a clever idea is not a fact. Two or more directions? Assign their differences first, starting with **who each speaks to** (`references/existing.md` §4).
 - **A structure of its own, before the look:** The visitor’s questions decide what goes in; `references/content.md` §4 turns them into a **structure identifier** (`KEY → MOVE → END`) that fits this organisation. Never go from questions straight to stacked sections.
-- **A new look for every project:** Before styling, write a five-line look proposal: **(1)** what this visitor is trying to decide, **(2)** what gets in their way today, **(3)** what this business's world is physically made of (if nothing, say so: plain grounds and type are a full answer, and invented material such as glow, orbs or gradients needs a fact like any other choice), **(4)** three possible looks with different visual leads, **(5)** the one chosen and why the other two lost. Work only from the brief, the real content and the subject. **Never open, reuse or react against earlier projects' mockups**; if the result would suit another client unchanged, start again at 3. Show the proposal with the design.
+- **Study the field, then write an art direction:** before the look proposal, look at 3–5 real current sites for this reader and job, name the field’s default, and decide axis by axis where to follow it and where to depart, with the reader’s gain (`references/art-direction.md`). There are no preset styles; the direction is derived fresh from the study. No browser? Say the direction is unstudied.
+- **A new look for every project:** Before styling, write a five-line look proposal: **(1)** what this visitor is trying to decide, **(2)** what gets in their way today, **(3)** what this business's world is physically made of (if nothing, say so: plain grounds and type are a full answer, and invented material such as glow, orbs or gradients needs a fact like any other choice), **(4)** three possible looks that differ in visual lead **and** in art direction (which axes depart from the field), **(5)** the one chosen and why the other two lost. Work only from the brief, the real content and the subject. **Never open, reuse or react against earlier projects' mockups**; if the result would suit another client unchanged, start again at 3. Show the proposal with the design.
 - **Your own earlier rounds are an old look too:** after “start fresh”, “something different”, “no bias” or “it looks the same”, treat the previous round as the old site in **Fresh** mode. Save it with `fresh-check.mjs --save`, start from an empty stylesheet, and do not open the old files.
 - **Default `LOGO` Rule:** Render plain typographic **`LOGO`** text in mockups unless the user explicitly provides or names a logo — **never copy or recreate a referring website’s logo**.
 - **Check past corrections:** Read any `Learned` lines in this project’s `DESIGN.md`. They name problems to avoid, never a look to repeat. Today’s request wins over them.
@@ -81,6 +82,7 @@ Fix what the user corrected. **Then save nothing**, unless it passes all three t
 - `references/illustration.md` — Photo, illustration, mixed, interface or type: how to decide, one-family consistency, responsive edges.
 - `references/wireframing.md` — Low-fi / mid-fi / hi-fi levels, sitemap & flow panel, handoff checklist.
 - `references/content.md` — Outside-in copy, section plan, CTA plan, Spec-to-UI Firewall, archetype blueprints, 3-Question Cut Test, copy bans.
+- `references/art-direction.md` — Study the field: what 3–5 real sites do on each axis, the field’s default, and your own written direction. No presets.
 - `references/inspiration.md` — Mode A (*Style Reference*) vs. Mode B (*New Direction*) site inspection & DNA extraction.
 - `references/systems.md` — Component Ladder, shared tokens, all 5 interactive states, forms, mobile drawer nav, safe motion.
 - `references/apps.md` — Persona/80%-loop workspace topologies, signal discipline, and native/responsive mobile ergonomics.
