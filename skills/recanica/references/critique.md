@@ -18,17 +18,17 @@ Inspect real screenshots honestly — **fix all visual, structural, and copy def
 7. **Bento & Media Substance:** Does each picture show something real and needed? No uniform `icon + heading + subtitle` filler grids?
 8. **Dashboard & Mobile IA Fit:** Does app chrome match the persona's 80% loop with concise signal discipline and bottom-thumb ergonomics on mobile?
 9. **Optical Typesetting, Rail Alignment & Mobile (`1280px` & `375px`):** Trace the vertical left rail from **header logo → hero `<h1>` → section heads → cards** (flagging accidental off-rail floating shifts from narrowed centered containers or unanchored column offsets) and inspect **side-by-side vertical axis** (no `align-items: end` vertical voids). Verify display weight/tracking polarity, `48–68ch` prose measure, `tabular-nums`, true curly quotes/dashes/minus (`—`, `–`, `−`), AA contrast (including open mobile menu CTAs in both light and dark modes), `>= 44px` tap targets, and zero horizontal overflow.
-10. **`Distill` + `Bolder` Pass:** Cut what is not needed (**Distill**); where the message is weak, make it clearer (**Bolder**). Never thin a portal’s content just to look calm.
+10. **`Distill` + `Bolder` Pass:** Cut what is not needed (**Distill**); where the message is weak, make it clearer (**Bolder**: plainer words, stronger hierarchy, never more colour or effects). Never thin a portal’s content just to look calm.
 
 **Text, CTA and section tests:** Squint at every text block (`craft.md` §3, Neat Text Blocks). Cover each button and ask what the visitor wants next: does the label match (`content.md` §5)? Read only the section headings in order: do they answer a visitor’s questions with no repeats (`content.md` §4)?
 
-**Bias test:** Name five choices (lead visual, density, page kind, interaction, colour). For each, point to the fact in the brief behind it. “It worked last time”, “it is more original” and “I can draw it” are habits: choose again.
+**Bias test:** Name six choices (lead visual, density, page kind, interaction, colour, font). For each, point to the fact in the brief behind it. “It worked last time”, “it is more original” and “I can draw it” are habits: choose again.
 
 **Structure test (focused pages):** Cover the colours, pictures and names. Could you still tell whose page this is from how it is arranged? Run swap, shuffle and remove-the-key (`content.md` §4).
 
 **Reason test:** Point at anything on the screenshot. Why is it there, why there, why that size? “Without this, the visitor could not ___.” (`content.md` §6). Cover it with your hand: if nothing is lost, cut it.
 
-**Hi-fi upgrade test:** Put each hi-fi section beside its mid-fi. Is it finished, or only coloured in? Better type, spacing or arrangement can finish it; a picture is only one way.
+**Hi-fi upgrade test:** Put each hi-fi section beside its mid-fi. Is it finished, or only coloured in? Better type, spacing or arrangement can finish it; a picture is only one way, and adding colour is not one. A monochrome hi-fi is finished when its type, spacing and material are.
 
 Fix the **top 3 real weaknesses**, re-run `audit.mjs`, and re-screenshot until clean.
 

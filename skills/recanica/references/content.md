@@ -62,7 +62,7 @@ For every section finish: *“Having just read this, the visitor is ready to ___
 Every heading, sentence, number, label, icon, line, badge, button, picture and movement must finish: ***“Without this, the visitor could not ___.”*** Understand, decide, trust, find and do are endings. “It would look empty”, “competitors have one” and “it adds polish” are not: fix emptiness with layout, not with more things.
 - Run `node <skill>/scripts/reason-check.mjs <dir> --list`. It prints every item by section; answer each, cut what has no ending, and **report what you cut**.
 - Record reasons for large pictures and endless motion as `data-why="…"` (never visible text). Naming what it *is* (“hero image”) is not a reason.
-- Not a licence to strip: rhythm, space and one memorable moment earn their place by making the page easier to read or recognise.
+- Not a licence to strip: rhythm, space and one memorable moment (a sentence, a number or a picture as often as an effect) earn their place by making the page easier to read or recognise.
 
 Cards, metrics and sections face 3 more checks:
 1. Does it show a **real, non-invented artifact** from the domain/project or clearly mark `[NEED REAL: ...]`?

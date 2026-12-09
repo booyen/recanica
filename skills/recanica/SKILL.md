@@ -2,7 +2,7 @@
 name: recanica
 description: Taste + Discipline UI skill combining domain-fit creative direction, optical typography, under-the-rack automated guards, and adversarial screenshot critique.
 metadata:
-  version: 3.4.0
+  version: 3.5.0
 ---
 
 # Recanica v3 — Creativity + Guard
@@ -34,14 +34,15 @@ Set each from the brief or `DESIGN.md`, with the fact that decided it. They say 
 - `VISUAL_DENSITY`: 1 little on screen · 10 a lot
 - `MOTION_INTENSITY`: 1 none but feedback · 10 movement carries the message
 - `WARMTH`: 1 formal · 10 friendly
-- `FIDELITY` (`hifi`): `wireframe` monochrome sitemap, flows & section jobs · `midfi` grayscale real copy & states · `hifi` full visual craft (`references/wireframing.md`)
+- `FIDELITY` (`hifi`): `wireframe` monochrome sitemap, flows & section jobs · `midfi` grayscale real copy & states · `hifi` full visual craft in the final palette, which may be monochrome (`references/wireframing.md`)
 
 ## 1. Domain Fit, Stack & Real Content (Before Code)
 - **Precedence Rule:** Explicit user requests & brand traits always override advisory visual defaults — execute them with craft and AA contrast. Accessibility, contrast, zero overflow, complete states, honesty, and the spec-to-UI firewall never yield.
 - **Domain & brand gravity FIRST:** Lock the industry/brand tier before layout choices. For new directions on existing sites, inspect live facts **only** — leave the old palette and motifs behind (`references/inspiration.md`).
 - **Direction before taste:** A direction the user names (“image heavy”, “portal”, “no illustration”) replaces your own. Otherwise pick the **page kind** (focused, portal, story, tool: `content.md` §4) and the **visual lead** (photo, illustration, mixed, interface, type: `illustration.md` §1) from facts in the brief. No option is the default, and a clever idea is not a fact. Two or more directions? Assign their differences first, starting with **who each speaks to** (`references/existing.md` §4).
 - **A structure of its own, before the look:** The visitor’s questions decide what goes in; `references/content.md` §4 turns them into a **structure identifier** (`KEY → MOVE → END`) that fits this organisation. Never go from questions straight to stacked sections.
-- **A new look for every project:** Before styling, write a five-line look proposal: **(1)** what this visitor is trying to decide, **(2)** what gets in their way today, **(3)** what this business's world is physically made of, **(4)** three possible looks with different visual leads, **(5)** the one chosen and why the other two lost. Work only from the brief, the real content and the subject. **Never open, reuse or react against earlier projects' mockups**; if the result would suit another client unchanged, start again at 3. Show the proposal with the design.
+- **A new look for every project:** Before styling, write a five-line look proposal: **(1)** what this visitor is trying to decide, **(2)** what gets in their way today, **(3)** what this business's world is physically made of (if nothing, say so: plain grounds and type are a full answer, and invented material such as glow, orbs or gradients needs a fact like any other choice), **(4)** three possible looks with different visual leads, **(5)** the one chosen and why the other two lost. Work only from the brief, the real content and the subject. **Never open, reuse or react against earlier projects' mockups**; if the result would suit another client unchanged, start again at 3. Show the proposal with the design.
+- **Your own earlier rounds are an old look too:** after “start fresh”, “something different”, “no bias” or “it looks the same”, treat the previous round as the old site in **Fresh** mode. Save it with `fresh-check.mjs --save`, start from an empty stylesheet, and do not open the old files.
 - **Default `LOGO` Rule:** Render plain typographic **`LOGO`** text in mockups unless the user explicitly provides or names a logo — **never copy or recreate a referring website’s logo**.
 - **Check past corrections:** Read any `Learned` lines in this project’s `DESIGN.md`. They name problems to avoid, never a look to repeat. Today’s request wins over them.
 - **Joining an existing project? Choose Keep, Improve or Fresh first** (`references/existing.md`). In **Fresh**, old fonts, colours, component styling and section order are what to leave behind, and `scripts/fresh-check.mjs` must not say `too-close`. This overrides every “reuse” rule except for behaviour.
@@ -62,7 +63,7 @@ node <path-to-this-skill>/scripts/audit.mjs <target-dir>
 node <path-to-this-skill>/scripts/design-check.mjs DESIGN.md   # when DESIGN.md exists
 node <path-to-this-skill>/scripts/media-check.mjs <target-dir>  # cut-off art, untidy text (375–2560px)
 node <path-to-this-skill>/scripts/flow-check.mjs <target-dir>   # sections kept lo→mid→hi-fi, CTA labels and links
-node <path-to-this-skill>/scripts/fresh-check.mjs <old-look.json> <target-dir>  # Fresh mode, or two or more directions
+node <path-to-this-skill>/scripts/fresh-check.mjs <old-look.json> <target-dir>  # Fresh mode, or two or more directions; --fixed fonts,… for what the user set
 node <path-to-this-skill>/scripts/reason-check.mjs <target-dir> --list   # everything on the page: keep it or cut it
 ```
 **Do NOT present work until `audit.mjs`, `media-check.mjs` and `flow-check.mjs` report 0 FAILs** and every WARN is resolved or justified. Passing means *no defects found*, never *good design*: section 4 still has to be done by eye.

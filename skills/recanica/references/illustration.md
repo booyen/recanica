@@ -41,7 +41,7 @@ Write the section’s claim, list its **verbs** (join, hold, pass, protect), the
 
 ## 5. One visual family per site
 Lock these once (for photos: subject, light, crop and grade), as one `Visuals:` line in `DESIGN.md`, then reuse everywhere:
-**motif** (one or two shapes that recur) · **material** · **light direction** · **palette with one reserved accent** · **line or edge weight** · **corner and end style** · **shadow**.
+**motif** (one or two shapes that recur) · **material** · **light direction** · **palette with one reserved accent, or none** · **line or edge weight** · **corner and end style** · **shadow**.
 - Drawings: build later pictures **from the first one’s own parts**. Photos: one grade and one kind of subject.
 - The accent always means the same thing. If yellow marks “the part you picked” in the hero, it is never decoration later.
 - One illustration style plus one icon family. Photos may join if graded to the palette.

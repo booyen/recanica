@@ -19,7 +19,7 @@ Before inspecting a live URL, lock which mode the user asked for so you **never 
 6. **Motion & restraint** (how much moves, and why)
 
 ## 3. Lock Into Dials + `DESIGN.md` (≤ 30 lines)
-In Mode A, map the DNA to the 4 dials and record **one deliberate twist** (own accent hue, font pairing, or content structure). In Mode B, choose palette, medium and structure again from the facts, grounding 100% of copy in real facts.
+In Mode A, map the DNA to the 4 dials and record **one deliberate twist** (content structure, layout, font pairing, or colour). In Mode B, choose palette, medium and structure again from the facts, grounding 100% of copy in real facts.
 
 ## 4. Conflict Rules & Dual Critique
 - **Non-negotiables ALWAYS win:** AA contrast, `:focus-visible`, complete states, zero overflow at `375px`/`1280px`, honest real content.
