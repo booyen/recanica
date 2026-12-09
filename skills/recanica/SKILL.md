@@ -2,7 +2,7 @@
 name: recanica
 description: Taste + Discipline UI skill combining domain-fit creative direction, optical typography, under-the-rack automated guards, and adversarial screenshot critique.
 metadata:
-  version: 3.5.0
+  version: 3.5.1
 ---
 
 # Recanica v3 — Creativity + Guard

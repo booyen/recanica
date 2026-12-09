@@ -22,7 +22,7 @@ describe("fresh-check.mjs", () => {
   it("flags a page that only changed its colour and font", () => {
     const [r] = JSON.parse(run(join(root, "old.html"), join(root, "recolour.html"), "--json"));
     assert.equal(r.tooClose, true);
-    assert.deepEqual(r.same, ["palette", "effects", "content", "opening picture", "section order"]);
+    assert.deepEqual(r.same, ["palette", "content", "opening picture", "section order"]);
   });
 
   it("accepts a page with a new look, content and structure", () => {
@@ -45,6 +45,14 @@ describe("fresh-check.mjs", () => {
     const [r] = JSON.parse(run(join(root, "blue.html"), join(root, "lime.html"), "--json"));
     assert.deepEqual(r.same, ["fonts", "palette", "headline type", "layout", "effects"]);
     assert.equal(r.tooClose, true);
+  });
+
+  it("does not count two plain pages as close only because neither has effects or a split", () => {
+    writeFileSync(join(root, "plain-a.html"), page("Nunito Sans", "#007a74", [["Where are you in your career?", "<p>x</p>"], ["Places to study", LIST]]).replace("<style>", "<style>body{background:#fbf6ec}"));
+    writeFileSync(join(root, "plain-b.html"), page("Inter", "#f2f2f2", [["Net zero by 2050", "<p>x</p>"], ["Read the detail", LIST]]).replace("<style>", "<style>body{background:#141414}"));
+    const [r] = JSON.parse(run(join(root, "plain-a.html"), join(root, "plain-b.html"), "--json"));
+    assert.equal(r.result.effects, "unknown");
+    assert.equal(r.tooClose, false);
   });
 
   it("leaves out what the user fixed, so a required font does not count against a direction", () => {
