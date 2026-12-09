@@ -11,6 +11,8 @@ An art direction is a set of choices made on purpose and written down. Without o
 - Never take pictures from the client’s own site or a competitor’s without the user’s say-so; those are their assets, not open licence.
 
 ## 1. Study the field (before the look proposal)
+
+Start from the confirmed `Identity:` (`identity.md`): study sites of the **same type**, and explore style inside that type's conventions.
 **Explain first, then ask.** Researching and opening a browser reach beyond the project, so do not start silently. Tell the user in a few plain lines: which reader and job you are studying for, which 3–5 sites you plan to open and why each (peer, best of the job, edge), that you will only read and screenshot them and copy nothing, and what you will bring back. Then ask for a yes, and let them add, swap or remove sites. Only open the browser or search after the yes. If they decline, skip the study, label the direction “unstudied”, and carry on from the brief.
 
 Open **3–5 real, current sites** with a browser tool and screenshot each at `1280px` and `375px`. Pick them by the page's job and reader, and spread them:
