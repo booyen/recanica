@@ -5,7 +5,7 @@
  * for multi-mockup directories with Desktop & 375px Mobile icons.
  *
  * Usage:
- *   node scripts/mockup-frame.mjs <mockups-dir> [--title "Mockup Preview"] [--out <path>] [--help]
+ *   node scripts/mockup-frame.mjs <mockups-dir> [--title "Mockup Preview"] [--out <path>] [--single] [--help]
  */
 import { chmodSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, dirname, extname, join, resolve } from "node:path";
@@ -16,6 +16,7 @@ function printHelp() {
 Options:
   --title <text>   Title shown inside the floating preview popover (default: "Mockup Preview")
   --out <path>     Output HTML file path (default: <mockups-dir>/index.html)
+  --single         Embed every page inside index.html, for previews that cannot load side files (sandboxed viewers)
   --help           Show this help message`);
 }
 
@@ -147,6 +148,10 @@ const fidFilterHtml = showFidFilter
       </div>`
   : "";
 const itemsJson = JSON.stringify(items).replace(/</g, "\\u003c");
+const single = args.includes("--single");
+const docsJson = single
+  ? JSON.stringify(Object.fromEntries(items.map((i) => [i.file, readFileSync(join(targetDir, i.file), "utf8")]))).replace(/</g, "\\u003c")
+  : "null";
 const firstFile = escapeHtml(items[0].file);
 const safeFrameTitle = escapeHtml(frameTitle);
 
@@ -603,7 +608,7 @@ const outputHtml = `<!DOCTYPE html>
             <svg width="20" height="10" viewBox="0 0 24 12" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="1" y="1.5" width="19" height="9" rx="2.5"/><rect x="3" y="3.5" width="14" height="5" rx="1" fill="currentColor" stroke="none"/><path d="M22 4.5v3" stroke-linecap="round"/></svg>
           </span>
         </div>
-        <iframe class="preview-frame" id="preview-frame" src="${firstFile}" title="${safeFrameTitle}"></iframe>
+        <iframe class="preview-frame" id="preview-frame" ${single ? "" : `src="${firstFile}"`} title="${safeFrameTitle}"></iframe>
         <div class="phone-home-bar" id="phone-home-bar" aria-hidden="true"></div>
       </div>
     </div>
@@ -683,6 +688,7 @@ const outputHtml = `<!DOCTYPE html>
   <script>
     (function () {
       const items = ${itemsJson};
+      const docs = ${docsJson};
       const stage = document.getElementById('preview-stage');
       const frame = document.getElementById('preview-frame');
       const launcher = document.getElementById('dock-launcher');
@@ -774,7 +780,9 @@ const outputHtml = `<!DOCTYPE html>
 
       const render = () => {
         const current = items[activeIdx];
-        if (frame.getAttribute('src') !== current.file) {
+        if (docs) {
+          if (frame.dataset.cur !== current.file) { frame.dataset.cur = current.file; frame.srcdoc = docs[current.file]; }
+        } else if (frame.getAttribute('src') !== current.file) {
           frame.setAttribute('src', current.file);
         }
         openTab.setAttribute('href', current.file);

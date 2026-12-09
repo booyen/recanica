@@ -134,4 +134,16 @@ describe("mockup-frame.mjs", () => {
     assert.match(html, /try \{ history\.replaceState\(null, '', nextHash\); \} catch/);
     rmSync(dir, { recursive: true, force: true });
   });
+
+  it("--single embeds every page so a sandboxed viewer needs no side files", () => {
+    const dir = mkdtempSync(join(tmpdir(), "recanica-frame-single-"));
+    writeFileSync(join(dir, "a.html"), "<!doctype html><title>a</title><p>page-a-body</p>");
+    writeFileSync(join(dir, "b.html"), "<!doctype html><title>b</title><p>page-b-body</p>");
+    runNode(MOCKUP_FRAME, [dir, "--single"]);
+    const html = readFileSync(join(dir, "index.html"), "utf8");
+    assert.match(html, /page-a-body/);
+    assert.match(html, /page-b-body/);
+    assert.doesNotMatch(html, /<iframe[^>]* src=/);
+    rmSync(dir, { recursive: true, force: true });
+  });
 });
