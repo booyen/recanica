@@ -11,7 +11,6 @@
  *   WARN text-busy       a card using more than three text styles
  *   WARN text-orphan     a last line holding one lonely word
  *   WARN cta-adrift      a small button alone under a wide group of cards, lined up with nothing that balances it
- *   WARN plain-section   hi-fi pages only: a tall section with nothing but text, rules and fields
  * It only reports on geometry. It cannot tell whether a layout is good: look at it (references/critique.md).
  * Usage: node scripts/media-check.mjs <dir|file.html|http url> [--json]
  */
@@ -25,7 +24,7 @@ export const WIDTHS = [375, 768, 1024, 1280, 1728, 2560];
 /* Runs inside the page. */
 async function inspect(width) {
   const found = [];
-  // Taste warnings can be waived where the choice is deliberate: data-allow="plain-section". Defects cannot.
+  // Taste warnings can be waived where the choice is deliberate: data-allow="cta-adrift". Defects cannot.
   const add = (level, rule, el, msg) => (level === "WARN" && el.closest(`[data-allow~="${rule}"]`)) || found.push({ level, rule, msg, where: el.tagName.toLowerCase() + (el.id ? "#" + el.id : el.classList[0] ? "." + el.classList[0] : "") });
   const root = document.scrollingElement;
   root.style.scrollBehavior = "auto";
@@ -167,23 +166,6 @@ async function inspect(width) {
     }
   }
 
-  if (width === 1280 && document.querySelector('meta[name="recanica-fidelity"]')?.content.trim().toLowerCase() === "hifi") {
-    for (const section of document.querySelectorAll("main section")) {
-      const box = section.getBoundingClientRect();
-      if (box.height < 480) continue;
-      // Anything with real visual weight: pictures, or panels with their own surface.
-      const weight = [...section.querySelectorAll("*")].some((el) => {
-        const r = el.getBoundingClientRect();
-        if (r.width * r.height < box.width * box.height * 0.02) return false;
-        if (/^(svg|img|video|canvas|picture)$/i.test(el.tagName)) return true;
-        if (el.ownerSVGElement || /^(TR|TD|TH|TABLE|THEAD|TBODY|INPUT|SELECT|TEXTAREA)$/.test(el.tagName)) return false;
-        const cs = getComputedStyle(el);
-        const bg = cs.backgroundColor.match(/[\d.]+/g) ?? [];
-        return cs.backgroundImage !== "none" || cs.boxShadow !== "none" || bg.length === 3 || Number(bg[3]) > 0.05;
-      });
-      if (!weight) add("WARN", "plain-section", section, "“" + (section.querySelector("h1,h2")?.textContent.trim().slice(0, 40) ?? "Section") + "” is only text and lines, so it still reads as a wireframe. Give its idea a visual form, or add data-allow=\"plain-section\" if the plainness is deliberate.");
-    }
-  }
   // A lone button under side-by-side cards leaves the rest of its row empty.
   if (width >= 1024) for (const btn of [...document.querySelectorAll("main a, main button")].filter((b) => shown(b) && !b.closest("form,dialog") && /(^|[\s_-])(btn|button|cta)([\s_-]|$)/i.test(b.getAttribute("class") ?? ""))) {
     const alone = (el) => [...el.parentElement.children].every((c) => c === el || !shown(c));

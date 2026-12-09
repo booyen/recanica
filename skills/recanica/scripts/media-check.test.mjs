@@ -21,7 +21,7 @@ const card = (inner) => `<article style="background:#eef;padding:20px;height:260
 const hifi = '<meta name="recanica-fidelity" content="hifi">';
 
 describe("media-check.mjs", { skip: !findBrowser() && "no browser installed" }, () => {
-  it("flags sliced art, covered text and plain hi-fi sections, and passes the fixes", async () => {
+  it("flags sliced art and covered text, leaves a plain section alone, and passes the fixes", async () => {
     const found = await check(
       [
         page("cut.html", section(art(""))),
@@ -29,8 +29,6 @@ describe("media-check.mjs", { skip: !findBrowser() && "no browser installed" }, 
         page("fade.html", section(art("-webkit-mask-image:linear-gradient(#000,transparent)"))),
         page("under.html", section(art("overflow:visible;z-index:-1") + '<h1 style="margin:0;position:absolute;right:360px;top:270px">Covered words</h1>')),
         page("plain.html", section("<h2>Plain</h2><table><tr><td>a</td></tr></table>"), hifi),
-        page("chosen.html", section("<h2>Plain</h2>").replace("<section", "<section data-allow='plain-section'"), hifi),
-        page("rich.html", section('<h2>Rich</h2><div style="background:#1535dd;height:300px"></div>'), hifi),
         page("messy.html", '<div style="display:grid;grid-template-columns:400px 400px;gap:20px">' + card("<h3>One</h3><p>Text</p><small>Small</small><b>Bold</b>") + card('<h3 style="margin-top:90px">Two</h3><p>Text</p>') + "</div>"),
         page("neat.html", '<div style="display:grid;grid-template-columns:400px 400px;gap:20px">' + card("<h3>One</h3><p>Text</p>") + card("<h3>Two</h3><p>Text</p>") + "</div>"),
         page("covered.html", '<div style="position:fixed;top:0;left:0"><button style="width:90px;height:44px">Go</button><nav style="position:absolute;inset:0;background:#fff">x</nav></div>'),
@@ -41,6 +39,6 @@ describe("media-check.mjs", { skip: !findBrowser() && "no browser installed" }, 
       ],
       [1280]
     );
-    assert.deepEqual(found.map((f) => `${f.page} ${f.rule}`).sort(), ["adrift.html cta-adrift", "covered.html control-covered", "cut.html art-cut-off", "messy.html text-busy", "messy.html text-misaligned", "orphan.html text-orphan", "plain.html plain-section", "under.html art-behind-text"]);
+    assert.deepEqual(found.map((f) => `${f.page} ${f.rule}`).sort(), ["adrift.html cta-adrift", "covered.html control-covered", "cut.html art-cut-off", "messy.html text-busy", "messy.html text-misaligned", "orphan.html text-orphan", "under.html art-behind-text"]);
   });
 });

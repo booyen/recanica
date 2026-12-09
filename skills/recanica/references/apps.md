@@ -1,6 +1,6 @@
 # Applications: Workspaces, Dashboards & Mobile Screens
 
-Inside web apps, consoles, and mobile tools, utility and speed outrank marketing drama — **but never relapse into boilerplate `Sidebar + 4 KPI cards + Filter tabs + Table` or `Top Balance Card + Action Pills + Transaction List` clones**.
+Inside web apps, consoles, and mobile tools, utility and speed outrank marketing drama. Familiar layouts are fine when they fit the work.
 
 ## 1. Persona & 80% Loop Brief (Before Choosing Any Layout)
 Answer 3 quick lines before drawing the workspace:
@@ -8,17 +8,16 @@ Answer 3 quick lines before drawing the workspace:
 2. **80% Loop Verb:** What action consumes 80% of their session? *(for example: triaging, monitoring, reconciling, scheduling, selling)*
 3. **5-Second First Read & Direct Action:** What must they read and trigger immediately *without* navigating to a sub-page?
 
-## 2. Earned Web Workspace Topologies (Pick or Invent Freely)
-Break default left-sidebar boilerplate whenever a sharper workspace fits the 80% loop:
-1. **Sidebar-Free Command Canopy / Focus Queue:** Compact top switcher + centered high-breathing-room decision stream (`J`/`K` keyboard stepping + inline expandable resolution actions).
-2. **Triage Master-Detail Split:** Compact selectable queue left + **always-open live telemetry & action inspector** right (eliminates modal round-trips).
-3. **Live Telemetry & Stream Workbench:** Single-line system health pulse bar + multi-zone curve/sparkline matrix + live event tail with inline row actions.
-4. **Map / Schedule:** The real space or calendar is the interface, with controls directly on it.
-5. **Ledger & Exception Audit:** Calm `tabular-nums` headline totals + tight reconciliation table + slide-over receipt/diagnostic `Dialog` drawer.
+## 2. Choosing the Workspace
+No layout is the default, and none is banned. Let the 80% loop decide:
+- **One thing after another** → show the next one, with its actions beside it.
+- **Many things, look inside some** → list and detail together.
+- **Watching for change** → current state first, what changed second.
+- **Tied to a place or time** → the map or calendar is the interface.
+- **Checking figures** → the table is the interface.
+- **Many unrelated tools** → familiar navigation, such as a sidebar.
 
-- **Signal Discipline:** Never stamp 4 rounded KPI cards by reflex — use borderless hero figures, single-line pulse strips, or queue counters when cleaner. Put real controls (the domain’s own verbs, plus shortcuts where people work fast) directly where decisions happen.
-
-- **One explaining picture:** If the product moves, joins or transforms something, let the main data view *show that*, in the brand’s own illustration family (`illustration.md` §5), with real proportions. Decoration that ignores the data does not belong in an app.
+Show a number, chart or picture only if this person would act differently on seeing it. Put actions where the decision is made.
 
 ## 3. Native & Responsive Mobile Overlay (SwiftUI, Flutter, Compose, Web Mobile)
 When designing mobile apps or `< 768px` responsive surfaces:

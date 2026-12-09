@@ -124,12 +124,6 @@ const FAIL_RULES = [
     fix: "Remove dev state-preview buttons; trigger loading/empty/error states through real user interactions.",
   },
   {
-    id: "border-stripe-slop",
-    re: /\b(?:border-l-4|border-left:\s*[3-9]px\s+solid)\b/g,
-    msg: "Decorative thick left-border stripe on card",
-    fix: "Use spacing proximity, subtle 1px full borders, or typography weight instead.",
-  },
-  {
     id: "dead-link",
     re: /href\s*=\s*["']\s*#?\s*["']/g,
     msg: "Dead link (href='#' or empty)",
@@ -145,10 +139,10 @@ const WARN_RULES = [
     fix: "Name the exact action (e.g. 'Copy install command', 'Inspect source').",
   },
   {
-    id: "pure-black",
-    re: /background(?:-color)?\s*:\s*#000(?:000)?\b/gi,
-    msg: "Pure #000000 background glare",
-    fix: "Use rich off-black/charcoal (#090a0d–#141418) unless strictly required.",
+    id: "border-stripe-slop",
+    re: /\b(?:border-l-4|border-left:\s*[3-9]px\s+solid)\b/g,
+    msg: "Decorative thick left-border stripe on card",
+    fix: "Use spacing proximity, subtle 1px full borders, or typography weight instead.",
   },
 ];
 
@@ -328,16 +322,6 @@ for (const file of files) {
       const hasSvg = /<svg\b/i.test(visibleSrc);
       const hasPre = /<pre\b/i.test(visibleSrc);
       const hasImg = /<img\b|<canvas\b/i.test(visibleSrc);
-      if (hasPre && !hasSvg && !hasImg) {
-        warns.push({
-          file: rel,
-          line: 1,
-          rule: "text-box-only",
-          match: "<pre> without <svg>/visual artifact",
-          msg: "Page relies on <pre> text boxes with no SVG diagram, iconography, or visual artifact",
-          fix: "Add an interactive diagram, backdrop plate, layered product UI, or real visual focal point.",
-        });
-      }
       const layoutCues = [
         /bento/i.test(visibleSrc) ? "bento" : "",
         /split|aside|sidebar/i.test(visibleSrc) ? "split" : "",
