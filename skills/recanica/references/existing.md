@@ -30,7 +30,7 @@ Working apps: redesign one whole flow, run the existing tests, then go on. Never
 Asking several agents for “something different” gives the same idea several times: they share one first instinct. Differences must be **assigned, starting with content**.
 
 1. Write the page everyone would make (the **obvious page**). At most one direction may use it.
-2. Fill this table. **No two rows may share an answer in any column the user left free.** A column the user fixed (“standard sans”, “dark”, the brand colour) is the same in every row: write *fixed by user* and pass it to `fresh-check.mjs --fixed`. Never make up a lost difference with colour or an unusual font; put it into the free columns, starting with *Speaks to*.
+2. Fill this table. **No two rows may share an answer in any column the user left free.** A column the user fixed (“standard sans”, “dark”, the brand colour) is the same in every row: write *fixed by user* and pass it to `fresh-check.mjs --fixed`. Never make up a lost difference with colour or an unusual font; put it into the free columns. For a company homepage *Speaks to* is “all audiences” in every row, so the difference starts with *Opens by*, *Leaves out* and the lead.
 
 | Direction | Speaks to | Opens by | Leaves out | Page kind | Visual lead | Type and ground |
 |---|---|---|---|---|---|---|
@@ -38,6 +38,6 @@ Asking several agents for “something different” gives the same idea several 
 | 2 | | | | | | |
 | 3 | | | | | | |
 
-3. Each direction runs its own field study for its own reader (`art-direction.md`), so the studies differ before the pages do. Start with **Speaks to**. A different reader brings different facts, so content, structure and pictures change with it. Changing only the last column makes a new coat of paint.
+3. Each direction runs its own field study for its own reader (`art-direction.md`), so the studies differ before the pages do. Where readers truly differ, start with **Speaks to**: a different reader brings different facts. Where one page serves all audiences, start with what it **opens by** and what it carries most; every direction still has the full set of sections. Changing only the last column makes a new coat of paint.
 4. Build the opening screen of each, each from an empty stylesheet (never copy one direction’s CSS into the next), then run `fresh-check.mjs` on them together.
 5. **Headline test:** read only the headings of each. If two could swap pages, redo one.

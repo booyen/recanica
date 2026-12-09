@@ -13,7 +13,7 @@ Decide in this order: **lead → job → medium → subject → style → fit**.
 | **Interface** | People come to use something: search, pay, book, check | They need to want it first |
 | **Type** | The words are the product: law, policy, writing, records | The reader does not yet know why to read |
 
-**Decide per reader, not per site.** A reader usually comes for several jobs (an investor also reads strategy, governance, risk and the transition plan, not only figures). List them, ranked. The top job picks the lead; the others get their own sections, not a smaller copy of the lead. State who the reader is and what they do, and mark it *unchecked* if it is your guess; ask the user when they may know better. Each job picks its lead, from what the reader must do:
+**Guidance, not a gate.** A page for one reader can follow this directly; a page that serves many readers (a company homepage) uses a lead for its main impression and the others by section. Weigh it and explain it; do not treat it as a rule that gives each page a single reader or lead. A reader usually comes for several jobs (an investor also reads strategy, governance, risk and the transition plan, not only figures). List them, ranked. The top job picks the lead; the others get their own sections, not a smaller copy of the lead. State who the reader is and what they do, and mark it *unchecked* if it is your guess; ask the user when they may know better. Each job picks its lead, from what the reader must do:
 - *believe a real thing exists* (a place, people, goods, an event) → **photo**
 - *compare, check or read a record* (figures, rules, dates, long text) → **type** (numerals, tables, set text)
 - *do something* (search, book, pay, sort, find a contact) → **interface**
