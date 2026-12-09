@@ -24,6 +24,8 @@ Inspect real screenshots honestly — **fix all visual, structural, and copy def
 
 **Direction test:** Name the sites you studied and the field’s default. Which axes did you depart on, what does the reader gain, and which did you follow, and why? “Clean and modern” is not a direction. An unstudied direction is labelled as such. Did the user say yes to the study before it started?
 
+**Reader-jobs test:** for each reader, list the jobs they come for. Does the page serve only the first one, or treat the reader as a single label (“investors want numbers”)? Is the reader’s description marked unchecked where it is a guess?
+
 **Lead spread (several directions):** list each direction’s lead and the reader job behind it. Same lead everywhere, or no photo although readers must see real places or people and photos can be had? Say why, or choose again.
 
 **Bias test:** Name six choices (lead visual, density, page kind, interaction, colour, font). For each, point to the fact in the brief behind it. “It worked last time”, “it is more original” and “I can draw it” are habits: choose again.
