@@ -22,6 +22,8 @@ Inspect real screenshots honestly — **fix all visual, structural, and copy def
 
 **Text, CTA and section tests:** Squint at every text block (`craft.md` §3, Neat Text Blocks). Cover each button and ask what the visitor wants next: does the label match (`content.md` §5)? Read only the section headings in order: do they answer a visitor’s questions with no repeats (`content.md` §4)?
 
+**Join test:** where two painted blocks touch (a photo and the bar under it, a band and the next band), do their left and right edges and corner radii match? `media-check.mjs` reports `join-mismatch` when a block rests flush on a different-width one. Fix by giving both the same width and radius, or by leaving a gap.
+
 **Identity test:** is there an `Identity:` block the user confirmed? Could a visitor name the site’s type in five seconds? Does the page follow that type’s conventions (`identity.md` §5), or has it borrowed another type’s look (a corporate page that reads as editorial)?
 
 **Direction test:** Name the sites you studied and the field’s default. Which axes did you depart on, what does the reader gain, and which did you follow, and why? “Clean and modern” is not a direction. An unstudied direction is labelled as such. Did the user say yes to the study before it started?

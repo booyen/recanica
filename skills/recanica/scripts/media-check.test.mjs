@@ -35,10 +35,12 @@ describe("media-check.mjs", { skip: !findBrowser() && "no browser installed" }, 
         page("adrift.html", '<section><div style="display:grid;grid-template-columns:1fr 1fr">' + card("<h3>One</h3><p>Text</p>") + card("<h3>Two</h3><p>Text</p>") + '</div><p><a class="btn" href="#">Go there now</a></p></section>'),
         page("centred.html", '<section><div style="display:grid;grid-template-columns:1fr 1fr">' + card("<h3>One</h3><p>Text</p>") + card("<h3>Two</h3><p>Text</p>") + '</div><p style="text-align:center"><a class="btn" href="#">Go there now</a></p></section>'),
         page("under-text.html", '<section><div><h2>Title</h2><p>Text that leads here</p></div><p><a class="btn" href="#">Go there now</a></p></section>'),
+        page("join.html", '<div style="margin:0 32px;height:200px;background:#678;border-radius:24px"></div><div style="height:80px;background:#0a7a76"></div>'),
+        page("joinok.html", '<div style="margin:0 32px;height:200px;background:#678;border-radius:24px"></div><div style="margin:16px 32px 0;height:80px;background:#0a7a76;border-radius:20px"></div><div style="margin:0 32px;height:80px;background:#abc"></div><div style="margin:0 32px;height:80px;background:#bcd"></div>'),
         page("orphan.html", '<p style="width:200px;font:16px/1.5 monospace">seventeen letters in it</p>'),
       ],
       [1280]
     );
-    assert.deepEqual(found.map((f) => `${f.page} ${f.rule}`).sort(), ["adrift.html cta-adrift", "covered.html control-covered", "cut.html art-cut-off", "messy.html text-busy", "messy.html text-misaligned", "orphan.html text-orphan", "under.html art-behind-text"]);
+    assert.deepEqual(found.map((f) => `${f.page} ${f.rule}`).sort(), ["adrift.html cta-adrift", "covered.html control-covered", "cut.html art-cut-off", "join.html join-mismatch", "messy.html text-busy", "messy.html text-misaligned", "orphan.html text-orphan", "under.html art-behind-text"]);
   });
 });
