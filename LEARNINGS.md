@@ -67,3 +67,6 @@ A corporate homepage kept coming out like an editorial page because nothing deci
 
 ## 3.9.0: reveal motion as an option
 Reveal on load and scroll is cosmetic, so it is asked once with the site-type confirmation (none, subtle, expressive). Subtle uses CSS and IntersectionObserver with no library; only expressive may load GSAP or Motion. The hidden state lives under a `.js` class so content shows without scripts, and `audit.mjs` fails `reveal-hidden-without-js`. QC and seam screenshots emulate reduced motion.
+
+## 3.10.0: motion defaults by site type, researched
+The first reveal rule was a guess: 500ms fades on headings and text, on every screen size. NN/g, Material, Apple, WCAG and WebKit point the other way, and of four corporate peers checked only Ørsted used scroll reveals (600ms, whole sections). Now a starting default by site type (corporate: none; subtle only on photos and card groups, 200–300ms, once, off on phones), always overridable and recorded in DESIGN.md. The only check is the robustness one: content must show without scripts.
