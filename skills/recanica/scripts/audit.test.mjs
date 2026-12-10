@@ -178,4 +178,12 @@ describe("audit.mjs v3.1", () => {
     assert.equal(sameness("hifi", "hifi"), true);
     assert.equal(sameness("hifi", ""), true);
   });
+
+  it("fails a reveal that hides content without a .js scope, and passes the scoped one", () => {
+    const base = (css) => `<!doctype html><html lang="en"><head><meta charset="utf-8"><title>T</title><style>${css}@media (prefers-reduced-motion: reduce){.reveal{transition:none}}</style></head><body><main><h1>Title</h1><p class="reveal">Text</p></main></body></html>`;
+    const bad = runAudit({ "bad.html": base(".reveal{opacity:0;transition:opacity .4s}.reveal.in{opacity:1}") });
+    assert.ok(bad.data.fails.some((f) => f.rule === "reveal-hidden-without-js"));
+    const ok = runAudit({ "ok.html": base(".js .reveal{opacity:0;transition:opacity .4s}.js .reveal.in{opacity:1}") });
+    assert.ok(!ok.data.fails.some((f) => f.rule === "reveal-hidden-without-js"));
+  });
 });

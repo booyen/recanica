@@ -36,4 +36,17 @@ Every interactive data flow must handle all 5 real states gracefully:
 - `1–3`: Crisp `120–160ms` hover, focus, switch, and active transitions only.
 - `4–7`: Purposeful drawer slides, smooth numeric/tab reveals, and staggered mount fades (`transform` + `opacity` only, `< 400ms`).
 - `8–10`: Expressive choreography on dedicated interactive stages.
+- **Reveal on load and scroll (option):** ask once with the site-type confirmation (`identity.md` §3): **none**, **subtle** (default, about `MOTION_INTENSITY 4`) or **expressive**. Cosmetic only; never hide a message behind it. Subtle needs **no library**: CSS plus the browser's `IntersectionObserver`.
+```html
+<head> … <script>if ('IntersectionObserver' in window) document.documentElement.classList.add('js')</script>
+<style>
+.js .reveal{opacity:0;transform:translateY(16px);transition:opacity .5s ease,transform .5s ease;transition-delay:calc(var(--i,0) * 60ms)}
+.js .reveal.in{opacity:1;transform:none}
+@media (prefers-reduced-motion: reduce){.js .reveal{opacity:1;transform:none;transition:none}}
+</style>
+<script>/* end of body */
+const io = new IntersectionObserver((es) => es.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { rootMargin: '0px 0px -10% 0px' });
+document.querySelectorAll('.reveal').forEach((el) => io.observe(el));</script>
+```
+First-screen items carry `.reveal` too and fade in on load; set `--i` (0, 1, 2…) for a short stagger. Rules: the hidden state lives only under `.js`, so content shows when scripts fail (`audit.mjs` fails `reveal-hidden-without-js`); `transform` and `opacity` only, under `600ms`; reveal each thing once; never reveal the `<h1>` late enough to delay what the visitor came for. Only **expressive** may add a library (GSAP, Motion), loaded only for that choice, with the same `.js` and reduced-motion guards. **QC runs with motion off:** `media-check.mjs` and `seam-shots.mjs` emulate `prefers-reduced-motion`, so screenshots never catch content halfway through a fade. Judge the motion itself by watching the page, not by screenshots.
 - **Mandatory Guard:** Wrap transitions/animations inside `@media (prefers-reduced-motion: reduce)` resetting durations/transforms cleanly, and avoid looping idle bounce or decorative glow pulses.

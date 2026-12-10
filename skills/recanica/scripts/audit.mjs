@@ -228,6 +228,21 @@ for (const file of files) {
     });
   }
 
+  // A reveal that starts hidden must be scoped to a ".js" class, or the content is gone when scripts fail.
+  for (const m of styleText.matchAll(/([^{}@]+)\{([^{}]*)\}/g)) {
+    const sel = m[1].trim();
+    if (/reveal|fade-?in|animate-in/i.test(sel) && !/\.(?:js|has-js|motion-ok)\b|:not\(\.no-js\)/.test(sel) && /(?:^|;)\s*opacity\s*:\s*0\s*(?:;|!|$)/.test(m[2])) {
+      fails.push({
+        file: rel,
+        line: lineOf(src, src.indexOf(m[0])),
+        rule: "reveal-hidden-without-js",
+        match: sel.slice(0, 48),
+        msg: "A reveal starts at opacity 0 without a .js scope: the content stays invisible if scripts fail or are blocked",
+        fix: "Scope the hidden state: `.js .reveal{opacity:0}`, add the `js` class to <html> from a script, and show everything under prefers-reduced-motion (references/systems.md §5).",
+      });
+    }
+  }
+
   if (isMarkup) {
     const visibleSrc = stripNonVisibleBlocks(src);
 

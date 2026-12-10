@@ -11,7 +11,7 @@ Choose a primary type, and a secondary if the brief calls for one (corporate wit
 Then write **3–5 main themes** (trust, scale, transition, people, results, craft, price…) and the **visitors** the page serves. Mark anything you guessed as *unchecked*.
 
 ## 3. Confirm
-Say it in one plain line and ask: “This reads as a corporate site, themes: trust, scale, transition, people; visitors: investors, press, job seekers, partners. Right?” The user’s answer is final. Do not skip when you guessed. Do not turn it into a questionnaire.
+Say it in one plain line and ask: “This reads as a corporate site, themes: trust, scale, transition, people; visitors: investors, press, job seekers, partners. Right?” The user’s answer is final. Do not skip when you guessed. Ask for the motion option in the same message (**none, subtle or expressive**; default subtle, `systems.md` §5): “Motion: none, subtle (fade-in on load and scroll, no library) or expressive?” Do not turn it into a questionnaire.
 
 ## 4. Output
 Three lines at the top of `DESIGN.md`:
@@ -19,6 +19,7 @@ Three lines at the top of `DESIGN.md`:
 Identity: [primary type] (+ [secondary])
 Themes: [3–5]
 Visitors: [audiences, unchecked if guessed]
+Motion: [none | subtle | expressive]
 ```
 
 ## 5. Expected conventions (guidance, not rules)
