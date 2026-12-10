@@ -64,3 +64,6 @@
 
 ## 3.7.0: identify the site first
 A corporate homepage kept coming out like an editorial page because nothing decided the site's type before styling. Added `references/identity.md`: pick the type, 3–5 themes and the visitors, confirm in one line, write an `Identity:` block, then study the field and explore style inside the type's conventions. Also: a page for many audiences serves all of them, and reader/lead rules are guidance, not gates.
+
+## 3.9.0: reveal motion as an option
+Reveal on load and scroll is cosmetic, so it is asked once with the site-type confirmation (none, subtle, expressive). Subtle uses CSS and IntersectionObserver with no library; only expressive may load GSAP or Motion. The hidden state lives under a `.js` class so content shows without scripts, and `audit.mjs` fails `reveal-hidden-without-js`. QC and seam screenshots emulate reduced motion.
