@@ -33,7 +33,10 @@ Each type has habits its visitors rely on. Keep them unless you can state what t
 - **Tool / dashboard:** the task and its data; density and states over decoration.
 - **Local business:** hours, place, prices, how to reach them, real photos of the place.
 
-## 6. How later steps use it
+## 6. Range inside the type
+Directions differ **inside** the type’s conventions, in layout, type, imagery and density. A direction that makes the page read as another type (a corporate page that reads as a campaign poster, an investor microsite or a magazine) is out of range, however different it looks. If the field study shows the type is conservative, the spread is narrower; do not widen it for variety’s sake. If the user fixes the brand colours, the directions differ in layout, type, imagery and density only.
+
+## 7. How later steps use it
 - **Study the field** (`art-direction.md`): peers are sites of the same type.
 - **Art direction:** explore style within the type’s conventions. A departure from a convention needs a stated gain.
 - **Several directions:** all the same type; they differ in art direction and emphasis (`art-direction.md` §4).
