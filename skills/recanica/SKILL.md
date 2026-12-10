@@ -2,7 +2,7 @@
 name: recanica
 description: Taste + Discipline UI skill combining domain-fit creative direction, optical typography, under-the-rack automated guards, and adversarial screenshot critique.
 metadata:
-  version: 3.7.0
+  version: 3.8.0
 ---
 
 # Recanica v3 — Creativity + Guard
@@ -73,6 +73,7 @@ node <path-to-this-skill>/scripts/reason-check.mjs <target-dir> --list   # every
 
 ## 4. Adversarial Screenshot Roast (Honesty Rule)
 - Inspect real screenshots at **1280px** and **375px** (or run optional `scripts/visual-gate.mjs <url>` when Playwright is installed) — **including open mobile drawers** across Light/Dark themes and zero console/404 errors.
+- **Seam review:** run `scripts/seam-shots.mjs <page>` and look at every crop of every join at both widths, asking “does this look deliberate?”; fix what is accidental and report the findings or the count of seams checked (`references/critique.md`). Scripts catch what someone wrote a rule for; this catches the rest.
 - Run the 10-point **Creative Director Roast** (`references/critique.md`) — explicitly auditing rail alignment, side-by-side vertical axis, `<= 3`-line hero headline fit, and one clear focus on the first screen — fix the **top 3 real weaknesses**, re-run `audit.mjs`, and re-screenshot. If no browser tool exists, state plainly that visual inspection was not performed.
 
 ## 5. Learn From Feedback (Rarely)

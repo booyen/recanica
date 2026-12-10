@@ -6,6 +6,7 @@
  *   FAIL art-behind-text a drawing running underneath words
  *   FAIL control-covered a button or link hidden under something else on the first screen
  *   FAIL image-broken    an image that did not load
+ *   FAIL join-mismatch   two blocks that touch one above the other but are different widths (an inset photo sitting on a full-width bar)
  *   WARN image-stretched / image-blurry   wrong proportions, or too small for its slot
  *   WARN text-misaligned cards in one row whose headings sit at different heights
  *   WARN text-busy       a card using more than three text styles
@@ -163,6 +164,19 @@ async function inspect(width) {
       range.selectNodeContents(el);
       const w = [...range.getClientRects()].map((r) => r.width);
       if (w.length > 1 && w.at(-1) < Math.max(...w) * 0.2) add("WARN", "text-orphan", el, "“" + el.textContent.trim().slice(0, 40) + "” ends on a lonely word. Use text-wrap: balance or pretty, or trim the copy.");
+    }
+  }
+
+  // Blocks stacked flush must share their edges. A narrower block resting on a full-width one leaves gaps at the corners.
+  for (const parent of [document.body, document.querySelector("main")].filter(Boolean)) {
+    const kids = [...parent.children].filter((c) => shown(c) && !/^(SCRIPT|STYLE|LINK|TEMPLATE)$/.test(c.tagName) && getComputedStyle(c).position !== "fixed" && getComputedStyle(c).position !== "absolute");
+    for (let i = 1; i < kids.length; i++) {
+      const a = kids[i - 1].getBoundingClientRect(), b = kids[i].getBoundingClientRect();
+      const painted = (el) => { const c = getComputedStyle(el); return !/rgba?\([^)]*,\s*0\)$|^transparent$/.test(c.backgroundColor) || c.backgroundImage !== "none" || parseFloat(c.borderTopWidth) > 0 || parseFloat(c.borderBottomWidth) > 0; };
+      if (!painted(kids[i - 1]) || !painted(kids[i])) continue; // an unpainted block has no visible edge
+      if (a.height < 24 || b.height < 24 || a.width < vw * 0.5 || b.width < vw * 0.5) continue;
+      if (Math.abs(b.top - a.bottom) > 2) continue;
+      if (Math.abs(a.left - b.left) > 2 || Math.abs(a.right - b.right) > 2) add("FAIL", "join-mismatch", kids[i], "Touches the block above it but is " + Math.round(Math.abs(a.width - b.width)) + "px different in width, so the edges and corners do not meet. Give both the same width and radius, or leave a gap between them.");
     }
   }
 
