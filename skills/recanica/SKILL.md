@@ -2,7 +2,7 @@
 name: recanica
 description: Taste + Discipline UI skill combining domain-fit creative direction, optical typography, under-the-rack automated guards, and adversarial screenshot critique.
 metadata:
-  version: 3.10.0
+  version: 3.11.0
 ---
 
 # Recanica v3 — Creativity + Guard
@@ -12,13 +12,7 @@ Recanica balances **strict quality guards** on universal defects (a11y, contrast
 ## 0. Up to Date?
 Once per conversation, before other work: `node <path-to-this-skill>/scripts/update-check.mjs`. If it prints `UPDATE`, tell the user both version numbers and **ask**. Run the command it prints only after a clear yes, then tell them to start a new chat (this one keeps the old skill). No answer, a no, or offline: carry on with this version.
 
-**Missing the basics?** If a request for a new site, page or app does not say **who it is for** or **what they should do**, ask before designing. Show this starter in chat for them to fill in, and fill in what you already know:
-```text
-Use recanica on [page] for [company]. It's for [reader], who should [action].
-Facts: [link or paste]. Keep: [logo, colour, legal text].
-Show me [three] opening screens, each for a different reader, then build the one I pick.
-```
-Say that the two brackets after “It’s for” matter most, and that numbers (dials) are optional. A request that already names the reader and the action needs no starter: begin.
+**Infer the audience yourself, before any design.** Do not ask the user who the page is for: work it out from the brief, the site's copy, the offer, prices, location and language (`references/audience.md`). Post an `Audience / Decision / Questions / Evidence` block in chat, write it at the top of `DESIGN.md`, and go on; the user corrects it if wrong. Every concept, section and device must trace to those ranked questions, and `design-check.mjs` FAILs a `DESIGN.md` without them. Ask only if the evidence points two ways and the choice changes the page. Only if there is almost nothing to infer from (no brief, no site, no offer), ask for the offer and the action in one line.
 
 ## Fixed, Guided, Free
 Every rule here is one of three kinds. Know which before applying it:
@@ -38,6 +32,7 @@ Set each from the brief or `DESIGN.md`, with the fact that decided it. They say 
 
 ## 1. Domain Fit, Stack & Real Content (Before Code)
 - **Precedence Rule:** Explicit user requests & brand traits always override advisory visual defaults — execute them with craft and AA contrast. Accessibility, contrast, zero overflow, complete states, honesty, and the spec-to-UI firewall never yield.
+- **Audience before everything:** `references/audience.md` runs first. Concepts differ in look, never in skipping the reader’s questions.
 - **Domain & brand gravity FIRST:** Lock the industry/brand tier before layout choices. For new directions on existing sites, inspect live facts **only** — leave the old palette and motifs behind (`references/inspiration.md`).
 - **Say your visual lead and why:** whichever lead you pick (photo, illustration, mixed, interface, type), state it with the fact that decided it and show it to the user with the look proposal. Never drop photos silently, and use free open-licence photos by default, generated ones only if asked, never ruling photos out for lack of any (`references/art-direction.md` §0).
 - **Direction before taste:** A direction the user names (“image heavy”, “portal”, “no illustration”) replaces your own. Otherwise pick the **page kind** (focused, portal, story, tool: `content.md` §4) and the **visual lead** (photo, illustration, mixed, interface, type: `illustration.md` §1) from facts in the brief. No option is the default, and a clever idea is not a fact. A company or institution homepage serves all its audiences at once (investors, press, careers, partners, the public); never trim it to one reader. Two or more directions of such a page differ in **art direction and emphasis** (type, colour, shape, layout, how much photography, what leads), each still a complete homepage. Directions for genuinely different products or readers may differ by reader (`references/existing.md` §4).
@@ -63,7 +58,7 @@ Set each from the brief or `DESIGN.md`, with the fact that decided it. They say 
 ## 3. MANDATORY Under-the-Rack Guard (Run Before Showing User)
 ```bash
 node <path-to-this-skill>/scripts/audit.mjs <target-dir>
-node <path-to-this-skill>/scripts/design-check.mjs DESIGN.md   # when DESIGN.md exists
+node <path-to-this-skill>/scripts/design-check.mjs DESIGN.md   # always: FAILs if the audience was not inferred
 node <path-to-this-skill>/scripts/media-check.mjs <target-dir>  # cut-off art, untidy text (375–2560px)
 node <path-to-this-skill>/scripts/flow-check.mjs <target-dir>   # sections kept lo→mid→hi-fi, CTA labels and links
 node <path-to-this-skill>/scripts/fresh-check.mjs <old-look.json> <target-dir>  # Fresh mode, or two or more directions; --fixed fonts,… for what the user set
@@ -85,6 +80,7 @@ Fix what the user corrected. **Then save nothing**, unless it passes all three t
 - `references/illustration.md` — Photo, illustration, mixed, interface or type: how to decide, one-family consistency, responsive edges.
 - `references/wireframing.md` — Low-fi / mid-fi / hi-fi levels, sitemap & flow panel, handoff checklist.
 - `references/content.md` — Outside-in copy, section plan, CTA plan, Spec-to-UI Firewall, archetype blueprints, 3-Question Cut Test, copy bans.
+- `references/audience.md` — Infer who the page is for, what they decide and ask, with evidence, before any design.
 - `references/identity.md` — Identify the site type, themes and visitors first; the conventions each type keeps; how later steps use it.
 - `references/art-direction.md` — Study the field: what 3–5 real sites do on each axis, the field’s default, and your own written direction. No presets.
 - `references/inspiration.md` — Mode A (*Style Reference*) vs. Mode B (*New Direction*) site inspection & DNA extraction.
