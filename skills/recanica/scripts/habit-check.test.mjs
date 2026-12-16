@@ -10,11 +10,13 @@ const SCRIPT = join(dirname(fileURLToPath(import.meta.url)), "habit-check.mjs");
 const root = mkdtempSync(join(tmpdir(), "recanica-habit-test-"));
 after(() => rmSync(root, { recursive: true, force: true }));
 
-const run = (files) => {
+const raw = (files) => {
   const dir = mkdtempSync(join(root, "c-"));
   for (const [n, c] of Object.entries(files)) writeFileSync(join(dir, n), c);
-  return JSON.parse(execFileSync(process.execPath, [SCRIPT, dir, "--json"], { encoding: "utf8" })).warns.map((w) => w.rule);
+  try { return { code: 0, ...JSON.parse(execFileSync(process.execPath, [SCRIPT, dir, "--json"], { encoding: "utf8" })) }; }
+  catch (e) { return { code: e.status, ...JSON.parse(e.stdout) }; }
 };
+const run = (files) => raw(files).warns.map((w) => w.rule).filter((r) => r !== "habit-stack");
 const html = (css) => `<!DOCTYPE html><html><head><style>${css}</style></head><body><h1>T</h1></body></html>`;
 
 describe("habit-check.mjs", () => {
@@ -55,5 +57,15 @@ describe("habit-check.mjs", () => {
     assert.deepEqual(one("body{font-family:Georgia,serif;background:#fff} .a{transition:transform .2s ease-out;box-shadow:0 1px 3px rgba(0,0,0,.2)}", '<img src="a.jpg" alt="A boy moving a knight"><p>Weekly classes in Bangi for ages 6 to 12.</p>').filter((r) => r !== "habit-serif-headline"), []);
     const css = "body{font-family:Inter,sans-serif}";
     assert.deepEqual(run({ "a.html": `<html><head><style>${css}</style></head><body></body></html>`, "DESIGN.md": "- Habits: default font (Inter is the client brand font)\n" }), []);
+  });
+  it("fails when three or more defaults stack up unexplained, and passes once each is named with a source", () => {
+    const css = "body{background:#f4f1e4;font-family:Inter,sans-serif} h1{font-family:Fraunces,serif}";
+    const r = raw({ "a.html": `<html><head><style>${css}</style></head><body><h1>T</h1></body></html>` });
+    assert.equal(r.code, 1);
+    assert.ok(r.warns.some((w) => w.rule === "habit-stack"));
+    const two = raw({ "a.html": `<html><head><style>${css}</style></head><body><h1>T</h1></body></html>`, "DESIGN.md": "- Habits: serif headlines (client brand book)\n" });
+    assert.equal(two.code, 0, "two left is a warning, not a failure");
+    const none = raw({ "a.html": `<html><head><style>${css}</style></head><body><h1>T</h1></body></html>`, "DESIGN.md": "- Habits: warm ground (brand); serif headlines (brand); default font (brand)\n" });
+    assert.equal(none.warns.length, 0);
   });
 });

@@ -1,7 +1,7 @@
 # Screenshot-First Critique, Anti-Slop Guard & Redesign
 
 ## 1. Capture
-Run `node <skill>/scripts/visual-gate.mjs <dir>` (required; it uses the installed Chrome, Chromium or Playwright's download, and saves the screenshots and evidence). Other tools (Chrome MCP, a browser subagent) may add more views:
+Run `node <skill>/scripts/visual-gate.mjs <dir>` (required; it uses the installed Chrome, Chromium or Playwright's download, and saves the screenshots and evidence). Then score each section (`quality.md`). Other tools (Chrome MCP, a browser subagent) may add more views:
 - Desktop `1280×800` (above-the-fold + interactive views/modals)
 - Mobile `375×812` (full flow + **open mobile navigation drawer**)
 - **Honesty Rule:** No browser is a FAIL (`qc-not-run`), not a skip. Only the user can waive it, and then say plainly in the reply that nothing was rendered. Never fake pixel sign-off from source code.

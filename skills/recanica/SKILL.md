@@ -2,7 +2,7 @@
 name: recanica
 description: Taste + Discipline UI skill combining domain-fit creative direction, optical typography, under-the-rack automated guards, and adversarial screenshot critique.
 metadata:
-  version: 3.17.0
+  version: 3.18.0
 ---
 
 # Recanica v3 — Creativity + Guard
@@ -70,14 +70,14 @@ node <path-to-this-skill>/scripts/fresh-check.mjs <old-look.json> <target-dir>  
 node <path-to-this-skill>/scripts/fact-check.mjs <target-dir>    # warns on prices, phones, dates not in FACTS.md or the brief
 node <path-to-this-skill>/scripts/marketing-check.mjs <target-dir>  # warns on title, description, one h1, share tags, tracking slots
 node <path-to-this-skill>/scripts/brand-check.mjs <target-dir>   # with BRAND.md: warns if a supplied logo or fixed font is unused
-node <path-to-this-skill>/scripts/habit-check.mjs <target-dir>   # warns on common AI defaults (warm ground, gradients, glass, card bars, default font, copy tics…); never fails
+node <path-to-this-skill>/scripts/habit-check.mjs <target-dir>   # warns on common AI defaults; FAILs when three or more stack up unexplained
 node <path-to-this-skill>/scripts/reason-check.mjs <target-dir> --list   # everything on the page: keep it or cut it
 ```
 **Do NOT present work until `audit.mjs`, `media-check.mjs`, `flow-check.mjs` and `visual-gate.mjs` report 0 FAILs** and every WARN is resolved or justified. "No browser" is `qc-not-run`, a FAIL, never a skip: fix it or get the user's explicit OK to waive (`--waive`). Passing means *no defects found*, never *good design*: section 4 still has to be done by eye.
 
 ## 4. Adversarial Screenshot Roast (Required, with Evidence)
 - Open **every screenshot** `visual-gate.mjs` saved (`<target>/qc/`: fold and full page at **375px** and **1280px**, plus the open phone menu in both themes). Pass means the *measurements* found nothing; your eyes still judge crops, faces cut off, heroes that feel empty. Local images only: run `visual-gate.mjs <dir> --localize` so a blocked host cannot empty a hero.
-- Write at least **3 critique items** into `qc/qc-evidence.json` (`{weakness, status: fixed|justified, note}`), fix, re-run the gate (a re-run resets the critique), then run `visual-gate.mjs <dir> --verify`. It fails on missing, stale (files changed since) or unreviewed evidence. **Do not present until it passes, and attach the screenshots it lists to your reply.**
+- **Score every section** against the reader, the hierarchy guide and the slop list (`references/quality.md`): the gate saves a crop of each section; add `rubric` entries (answers, hierarchy, fresh, fit, each 0–2). A weak section (any 0, or under 6) is fixed or justified in writing. Also write at least **3 critique items** into `qc/qc-evidence.json` (`{weakness, status: fixed|justified, note}`). Fix, re-run the gate (a re-run resets both), then run `visual-gate.mjs <dir> --verify`. It fails on missing, stale (files changed since) or unreviewed evidence. **Do not present until it passes. Attach the screenshots it lists, show the person the worst three sections, and report every `OVERRIDDEN` line (an override needs a written reason of 15+ characters).**
 - **Seam review:** run `scripts/seam-shots.mjs <page>` and look at every crop of every join at both widths, asking “does this look deliberate?”; fix what is accidental and report the findings or the count of seams checked (`references/critique.md`). Scripts catch what someone wrote a rule for; this catches the rest.
 - Run the 10-point **Creative Director Roast** (`references/critique.md`) — explicitly auditing rail alignment, side-by-side vertical axis, `<= 3`-line hero headline fit, and one clear focus on the first screen — fix the **top 3 real weaknesses**, re-run `audit.mjs`, and re-screenshot. If no browser tool exists, state plainly that visual inspection was not performed.
 
@@ -91,6 +91,7 @@ Fix what the user corrected. **Then save nothing**, unless it passes all three t
 - `references/wireframing.md` — Low-fi / mid-fi / hi-fi levels, sitemap & flow panel, handoff checklist.
 - `references/content.md` — Outside-in copy, section plan, CTA plan, Spec-to-UI Firewall, archetype blueprints, 3-Question Cut Test, copy bans.
 - `references/audience.md` — Infer who the page is for, what they decide and ask, with evidence, before any design.
+- `references/quality.md` — Quality gate: stacked defaults, plain-link actions, places with no map, orphaned key info, the per-section rubric, overrides with written reasons.
 - `references/hierarchy.md` — Type scale, heading steps, one focal point and primary action, scannable cards, spacing rhythm, squint test.
 - `references/slop.md` — Common AI-made defaults (colour, type, layout, imagery, motion, copy), why each is a tell, and what to do instead.
 - `references/brand.md` — Use supplied brand assets (logo, fixed palette, named fonts); everything else free.

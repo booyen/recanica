@@ -146,7 +146,7 @@ skills/recanica/
 │   ├── reason-check.mjs          # Things on the page with no reason to be there
 │   ├── flow-check.mjs            # Sections kept from lo-fi to hi-fi, CTA labels and links
 │   ├── update-check.mjs          # Is a newer version published? (asks before updating)
-│   ├── visual-gate.mjs           # REQUIRED render gate: 375/1280 screenshots, contrast, header, logo, images; qc-evidence.json; --verify, --localize
+│   ├── visual-gate.mjs           # REQUIRED render gate: 375/1280 screenshots, contrast, header, logo, images; qc-evidence.json, section crops + rubric, quality fails; --verify, --localize
 │   └── *.test.mjs                # Zero-dep node --test suite for scripts
 └── references/
     ├── apps.md                   # Persona/80%-loop workspaces, signal discipline & mobile UI ergonomics
