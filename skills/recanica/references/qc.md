@@ -18,7 +18,16 @@ Rules and their layer live in `scripts/qc-rules.mjs`. The same rule has the same
 
 **Quality is not optional.** `qc.mjs --verify` prints `DEFECTS` and `QUALITY` separately. A page with no defects still fails quality until every section has a 0–2 score (answers, hierarchy, fresh, fit), weak sections are fixed or justified, 3+ critique items are written, and every major is fixed or acknowledged.
 
-Use `--before old-look.json` to compare against an earlier look, `--localize` to download linked images, `--waive "<reason>"` only when the user agreed to skip a missing browser. **Regression fixtures:** `scripts/fixtures/*.html` holds a tiny page for every real bug we have met (stray opening hours, missing map, split price, competing buttons, flush heading, red-bar cards, stacked defaults…). Each names the rules that must fire (`expect`) and must not (`expect-not`); `fixtures.test.mjs` runs them through `qc.mjs`. When a new bug turns up, add its fixture first, then the rule.
+Use `--before old-look.json` to compare against an earlier look, `--localize` to download linked images, `--waive "<reason>"` only when the user agreed to skip a missing browser. **Scoring that does not drift.** The anchors live in `scripts/qc-rules.mjs` and are copied into the evidence (`rubricGuide`):
+- *answers:* 0 = the opening says nothing about the section's reader question; 1 = answer present but buried or vague; 2 = the first line answers a ranked question in the reader's words.
+- *hierarchy:* 0 = three or more things compete or nothing leads; 1 = one leads but the action or key fact is weak; 2 = one focal point, one primary action, key fact stands out.
+- *fresh:* 0 = two or more `slop.md` defaults without reason; 1 = one default, or a layout that suits any site; 2 = the form comes from this content and reader.
+- *fit:* 0 = content served wrongly (place without map, price hard to find); 1 = right content, a detail missing or awkward; 2 = shape suits the content at both widths.
+Every score carries a `cite` (the screenshot file or measurement it rests on). The three lowest sections are then scored again **blind** into `rubric2`, without looking at the first scores; a gap of 2 on any criterion needs a written `reconciled` (20+ characters). Both are checked by `--verify`.
+
+**Originality between mockups:** when a folder holds two or more pages, `qc.mjs` compares them (fonts, palette, effects, opening, section order, via `fresh-check.mjs`) and reports `too-close` as a major: change the art direction, not only the colours, or acknowledge why they are meant to match.
+
+**Regression fixtures:** `scripts/fixtures/*.html` holds a tiny page for every real bug we have met (stray opening hours, missing map, split price, competing buttons, flush heading, red-bar cards, stacked defaults…). Each names the rules that must fire (`expect`) and must not (`expect-not`); `fixtures.test.mjs` runs them through `qc.mjs`. When a new bug turns up, add its fixture first, then the rule.
 
 The sections below describe the rendered-page rules.
 

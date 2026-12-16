@@ -49,7 +49,7 @@ describe("qc-rules.mjs", () => {
     assert.equal(classify("habit-whatever", "WARN", "visual-gate").layer, "originality");
   });
   it("knows every rule the scripts can print", () => {
-    const src = readdirSync(HERE).filter((f) => /^(audit|media-check|flow-check|design-check|fact-check|marketing-check|brand-check|habit-check|reason-check|visual-gate)\.mjs$/.test(f)).map((f) => readFileSync(join(HERE, f), "utf8")).join("\n");
+    const src = readdirSync(HERE).filter((f) => /^(audit|media-check|flow-check|design-check|fact-check|marketing-check|brand-check|habit-check|reason-check|visual-gate|qc)\.mjs$/.test(f)).map((f) => readFileSync(join(HERE, f), "utf8")).join("\n");
     const ids = new Set([...src.matchAll(/(?:rule: |add\(|push\()?"([a-z]+(?:-[a-z0-9]+)+)"/g)].map((m) => m[1]));
     const missing = Object.keys(RULES).filter((r) => !ids.has(r) && !/^(habit-default-font|habit-layout-animation|too-close|missing-scale|qc-major-unacknowledged|qc-no-report|section-no-job)$/.test(r));
     assert.deepEqual(missing, [], "registry entries no script prints");
@@ -69,7 +69,17 @@ describe("qc.mjs", { skip: !findBrowser() && "no browser installed" }, () => {
     assert.equal(early.code, 1, "critique and rubric still missing");
     assert.match(early.out, /QUALITY\s+FAIL/, "a clean-of-defects page still fails without the quality review");
     ev.critique.items = [1, 2, 3].map((n) => ({ weakness: `Weakness number ${n} noticed`, status: "justified", note: "left on purpose" }));
-    ev.rubric = ev.pages.flatMap((p) => p.sections).map((x) => ({ section: x.id, answers: 2, hierarchy: 2, fresh: 2, fit: 2, note: "ok" }));
+    const secs = ev.pages.flatMap((p) => p.sections);
+    ev.rubric = secs.map((x) => ({ section: x.id, answers: 2, hierarchy: 2, fresh: 2, fit: 2, note: "ok" }));
+    writeFileSync(evPath, JSON.stringify(ev));
+    assert.match(sh("qc.mjs", [d, "--verify"]).out, /qc-score-uncited/, "a score needs its evidence");
+    ev.rubric = ev.rubric.map((r) => ({ ...r, cite: "qc/a-375-sec1.png, h1 is 40px against 16px body" }));
+    writeFileSync(evPath, JSON.stringify(ev));
+    assert.match(sh("qc.mjs", [d, "--verify"]).out, /qc-second-pass-missing/, "the weakest sections are scored twice");
+    ev.rubric2 = secs.map((x) => ({ section: x.id, answers: 0, hierarchy: 2, fresh: 2, fit: 2 }));
+    writeFileSync(evPath, JSON.stringify(ev));
+    assert.match(sh("qc.mjs", [d, "--verify"]).out, /qc-score-drift/, "two passes that differ by 2 are not accepted silently");
+    ev.rubric2 = secs.map((x) => ({ section: x.id, answers: 0, hierarchy: 2, fresh: 2, fit: 2, reconciled: "Second pass is right: the opening line does not answer a question." }));
     writeFileSync(evPath, JSON.stringify(ev));
     const majors = ev.report.findings.filter((f) => f.severity === "major");
     const v = sh("qc.mjs", [d, "--verify"]);
