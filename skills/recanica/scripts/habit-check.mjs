@@ -1,8 +1,8 @@
 #!/usr/bin/env node
 /**
- * Recanica habit check (zero dependencies, Node 20+). Warnings only, exit 0.
- * Flags two defaults an agent drifts into without a reason: a warm cream/beige page ground and a serif headline.
- * Either is fine when the brief, the brand or the studied references call for it. It is a prompt to say why, not a ban.
+ * Recanica habit check (zero dependencies, Node 20+). Each default is a warning; a STACK of three
+ * or more unexplained defaults on one page is a FAIL (`habit-stack`, exit 1): it means nobody chose the look.
+ * Any single default is fine when the brief, the brand or the studied references call for it. Say why, and it stops counting.
  *   WARN habit-warm-ground     page or section background is a pale warm tone (cream, beige, paper)
  *   WARN habit-serif-headline  h1/h2 set in a serif
  *   WARN habit-gradient-text / habit-ai-gradient / habit-glass / habit-glow / habit-bounce / habit-layout-animation
@@ -16,26 +16,21 @@
  */
 import { existsSync, readFileSync, readdirSync, statSync } from "node:fs";
 import { dirname, extname, join, resolve } from "node:path";
+import { pathToFileURL } from "node:url";
 
-const args = process.argv.slice(2);
-const json = args.includes("--json");
-const di = args.indexOf("--design");
-const designArg = di >= 0 ? args[di + 1] : null;
-const target = args.find((a, i) => !a.startsWith("-") && (di < 0 || i !== di + 1));
-if (!target) {
-  console.log("Usage: node habit-check.mjs <dir|file.html> [--design DESIGN.md] [--json]");
-  process.exit(args.includes("--help") ? 0 : 1);
-}
-const root = resolve(target);
-const files = (function walk(p) {
+const SERIFS = /^(georgia|times|times new roman|playfair|fraunces|cormorant|lora|merriweather|source serif|eb garamond|garamond|libre baskerville|baskerville|dm serif|newsreader|instrument serif|crimson|spectral|pt serif|noto serif|cambria|palatino|bodoni|tiempos|canela|gt sectra)/i;
+const HABIT_RULES_NOTE = "habit-stack counts how many of these defaults a page uses without a stated reason";
+
+export const listFiles = (root) => (function walk(p) {
   if (statSync(p).isFile()) return [".html", ".css"].includes(extname(p)) ? [p] : [];
   return readdirSync(p, { withFileTypes: true }).flatMap((e) => (e.name === "node_modules" || e.name === ".git" ? [] : walk(join(p, e.name))));
 })(root);
-const base = statSync(root).isDirectory() ? root : dirname(root);
-const designPath = designArg ? resolve(designArg) : [join(base, "DESIGN.md"), join(base, "..", "DESIGN.md")].find(existsSync);
-const habitsLine = designPath && existsSync(designPath) ? (readFileSync(designPath, "utf8").match(/^\s*[-*]?\s*Habits\s*:(.*)$/im)?.[1] ?? "") : "";
 
-const SERIFS = /^(georgia|times|times new roman|playfair|fraunces|cormorant|lora|merriweather|source serif|eb garamond|garamond|libre baskerville|baskerville|dm serif|newsreader|instrument serif|crimson|spectral|pt serif|noto serif|cambria|palatino|bodoni|tiempos|canela|gt sectra)/i;
+/** The Habits: line of the DESIGN.md beside (or above) the target, or "". */
+export function habitsFor(base, designArg = null) {
+  const designPath = designArg ? resolve(designArg) : [join(base, "DESIGN.md"), join(base, "..", "DESIGN.md")].find(existsSync);
+  return designPath && existsSync(designPath) ? (readFileSync(designPath, "utf8").match(/^\s*[-*]?\s*Habits\s*:(.*)$/im)?.[1] ?? "") : "";
+}
 
 function hsl(color) {
   let r, g, b;
@@ -55,6 +50,8 @@ function hsl(color) {
 }
 const warm = (c) => { const x = hsl(c.trim()); return !!x && x.l >= 0.88 && x.l < 0.99 && x.h >= 20 && x.h <= 65 && x.s >= 0.15; };
 
+/** Warnings for each default a page uses without a stated reason. */
+export function scanHabits(files, habitsLine) {
 const warns = [];
 for (const file of files) {
   const src = readFileSync(file, "utf8");
@@ -109,8 +106,39 @@ for (const file of files) {
   const tics = (text.match(/\b(?:no \w+\.\s+no \w+\.\s+just|not (?:just|only) [^.,;]{2,40}[,;—-]\s*(?:it['’]s|but)|in today['’]s|fast-paced world|the question no one asked|welcome to)\b/gi) ?? []).length;
   if (words > 60 && (dashes / words > 0.02 || tics >= 1)) flag("habit-copy-tics", /copy tic|em.?dash/i, `Copy reads as machine-written (${dashes} em dashes in ${words} words${tics ? ", stock phrasing" : ""}). Use full stops and plain sentences, and cut stock openers and “not X, it’s Y” framing.`);
 }
-if (json) console.log(JSON.stringify({ warnCount: warns.length, warns }, null, 2));
+return warns;
+}
+
+/** How many distinct defaults a single file stacks up. Three or more is a page nobody designed. */
+export function stacked(warns) {
+  const byFile = new Map();
+  for (const w of warns) byFile.set(w.file, new Set([...(byFile.get(w.file) ?? []), w.rule]));
+  return [...byFile].filter(([, rules]) => rules.size >= 3).map(([file, rules]) => ({ file, rules: [...rules] }));
+}
+
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+const args = process.argv.slice(2);
+const json = args.includes("--json");
+const di = args.indexOf("--design");
+const designArg = di >= 0 ? args[di + 1] : null;
+const target = args.find((a, i) => !a.startsWith("-") && (di < 0 || i !== di + 1));
+if (!target) {
+  console.log("Usage: node habit-check.mjs <dir|file.html> [--design DESIGN.md] [--json]");
+  process.exit(args.includes("--help") ? 0 : 1);
+}
+const root = resolve(target);
+const files = listFiles(root);
+const base = statSync(root).isDirectory() ? root : dirname(root);
+const warns = scanHabits(files, habitsFor(base, designArg));
+const stack = stacked(warns);
+for (const st of stack) warns.push({ file: st.file, line: 1, rule: "habit-stack", msg: `${st.rules.length} defaults stacked without a reason (${st.rules.join(", ")}). A page nobody designed: take the look from the brief, the brand or the studied references, or name each with its source in DESIGN.md: Habits: ...` });
+
+const SERIFS = /^(georgia|times|times new roman|playfair|fraunces|cormorant|lora|merriweather|source serif|eb garamond|garamond|libre baskerville|baskerville|dm serif|newsreader|instrument serif|crimson|spectral|pt serif|noto serif|cambria|palatino|bodoni|tiempos|canela|gt sectra)/i;
+
+if (json) console.log(JSON.stringify({ warnCount: warns.length, stacked: stack, warns }, null, 2));
 else {
-  for (const w of warns) console.log(`WARN  ${w.file}:${w.line}  [${w.rule}] ${w.msg}`);
-  console.log(`recanica habit-check · ${files.length} file(s) · ${warns.length} WARN (taste prompts, never a failure)`);
+  for (const w of warns) console.log(`${w.rule === "habit-stack" ? "FAIL" : "WARN"}  ${w.file}:${w.line}  [${w.rule}] ${w.msg}`);
+  console.log(`recanica habit-check · ${files.length} file(s) · ${warns.length - stack.length} WARN · ${stack.length} FAIL (only a stack of three or more defaults fails)`);
+}
+process.exitCode = stack.length ? 1 : 0;
 }

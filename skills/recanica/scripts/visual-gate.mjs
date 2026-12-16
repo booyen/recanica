@@ -35,6 +35,7 @@ import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSy
 import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { inflateSync } from "node:zlib";
+import { habitsFor, scanHabits, stacked } from "./habit-check.mjs";
 import { findBrowser, open, withBrowser } from "./mockup-export.mjs";
 
 export const VIEWPORTS = [
@@ -237,6 +238,112 @@ async function measure(vp) {
     }
   }
 
+  // Quality (references/quality.md): what this kind of content needs, found by shape, not by taste.
+  const sections = [];
+  {
+    const transparent = (c) => /rgba?\([^)]*,\s*0\)$|^transparent$/.test(c);
+    const bgOf = (el) => { for (let p = el; p; p = p.parentElement) { const c = getComputedStyle(p).backgroundColor; if (!transparent(c)) return c; } return "rgb(255, 255, 255)"; };
+    const secEls = (() => {
+      const found = [...document.querySelectorAll("main > section, main > div > section, main > article, body > section")].filter((e) => shown(e) && e.getBoundingClientRect().height >= 60);
+      if (found.length) return found.slice(0, 12);
+      const main = document.querySelector("main");
+      return main && shown(main) ? [main] : [];
+    })();
+    secEls.forEach((el) => {
+      const r = el.getBoundingClientRect();
+      const heading = (el.querySelector("h1,h2,h3")?.textContent ?? el.getAttribute("aria-label") ?? "").trim().replace(/\s+/g, " ").slice(0, 60) || "(no heading)";
+      sections.push({ heading, top: Math.round(r.top + scrollY), height: Math.round(r.height) });
+    });
+    const sectionOf = (el) => secEls.find((s) => s.contains(el)) ?? document.body;
+    const buttonLike = (a) => {
+      const cs = getComputedStyle(a), r = a.getBoundingClientRect();
+      const filled = !transparent(cs.backgroundColor) && cs.backgroundColor !== bgOf(a.parentElement);
+      const outlined = parseFloat(cs.borderTopWidth) >= 1 && cs.borderTopStyle !== "none";
+      return (filled || outlined) && r.height >= 36;
+    };
+    // (2) The action a visitor came for is a plain link.
+    const ACTION_HREF = /^(tel:|mailto:|sms:)|wa\.me|whatsapp|maps\.|google\.[a-z.]+\/maps|goo\.gl\/maps|\/maps/i;
+    const ACTION_TEXT = /^(whatsapp|call|text us|directions|get directions|book|register|enrol|enroll|sign up|apply|buy|order|reserve|enquire|contact)\b/i;
+    const actions = [...document.querySelectorAll("main a, main button")].filter((a) => {
+      if (!shown(a) || a.closest("nav,header,footer")) return false;
+      const t = (a.textContent || "").trim();
+      if (t.length < 2 || t.length > 40) return false;
+      if (!ACTION_HREF.test(a.getAttribute("href") ?? "") && !ACTION_TEXT.test(t)) return false;
+      const host = a.closest("p,li,dd");
+      return !(host && (host.textContent || "").trim().length > t.length + 60); // a link inside a sentence is just a link
+    });
+    const bySection = new Map();
+    for (const a of actions) bySection.set(sectionOf(a), [...(bySection.get(sectionOf(a)) ?? []), a]);
+    for (const [sec, list] of bySection) if (!list.some(buttonLike)) add("FAIL", "action-is-link", list[0], `The actions in this section (“${list.slice(0, 3).map((a) => a.textContent.trim().slice(0, 20)).join("”, “")}”) are plain links. The thing a visitor came to do needs a real button: filled for the main one, outlined for the others.`);
+    // (4) A place with no map, picture or pin.
+    for (const sec of secEls) {
+      const text = sec.innerText ?? "";
+      const head = (sec.querySelector("h1,h2,h3")?.textContent ?? "") + " " + (sec.id ?? "") + " " + (sec.className ?? "");
+      const isPlace = /(find us|visit|branch|location|where (?:we|to)|our (?:address|studio|shop|clinic|school)|directions)/i.test(head) && (/\b(jalan|jln|street|road|avenue|lorong|taman|level \d|floor)\b|\b\d{5}\b/i.test(text) || sec.querySelector("a[href*='maps']"));
+      if (!isPlace) continue;
+      const visual = [...sec.querySelectorAll("iframe,img,video,canvas,svg,picture,[class*=map i],[style*='background-image']")].some((v) => { const r = v.getBoundingClientRect(); return shown(v) && r.width >= 120 && r.height >= 80; }) || (getComputedStyle(sec).backgroundImage !== "none");
+      if (!visual) add("FAIL", "location-no-visual", sec, `“${(sec.querySelector("h1,h2,h3")?.textContent ?? "Location").trim().slice(0, 30)}” gives an address with no map, photo of the place, or pin. Parents picture a place from a picture. Add one.`);
+    }
+    // (4) Key information that breaks badly across lines.
+    const KEY = /(\bjalan\b|\bjln\b|\bstreet\b|\broad\b|\bavenue\b|\b\d{5}\b|\bRM\s?\d|\b\d{1,2}[:.]\d{2}\s?(?:am|pm)?\b|\+?\d[\d\s-]{8,}\d)/i;
+    const seenInfo = new Set();
+    for (const el of document.querySelectorAll("main p, main dd, main li, main address, main div, main span")) {
+      if (!shown(el) || el.children.length > 3) continue;
+      const own = [...el.childNodes].filter((n) => n.nodeType === 3);
+      const text = own.map((n) => n.textContent).join(" ").replace(/\s+/g, " ").trim();
+      if (text.length < 12 || !KEY.test(text) || seenInfo.has(text)) continue;
+      const lines = [];
+      for (const node of own) {
+        const re = /\S+/g;
+        for (let m; (m = re.exec(node.textContent)); ) {
+          const range = document.createRange();
+          range.setStart(node, m.index);
+          range.setEnd(node, m.index + m[0].length);
+          const q = range.getClientRects()[0];
+          if (!q) continue;
+          const y = Math.round(q.top / 4);
+          if (!lines.length || lines.at(-1).y !== y) lines.push({ y, words: [] });
+          lines.at(-1).words.push(m[0]);
+        }
+      }
+      if (lines.length < 2) continue;
+      const last = lines.at(-1).words, prev = lines.at(-2).words;
+      const orphan = last.length === 1;
+      const splitName = /^[A-Z][a-z]+$/.test(prev.at(-1)) && /^[A-Z][a-z]+$/.test(last[0]) && !/[,.;:]$/.test(prev.at(-1)) && last.length <= 2;
+      if (orphan || splitName) { seenInfo.add(text); add("FAIL", "info-orphan", el, `Key information breaks badly: “…${prev.slice(-2).join(" ")} / ${last.join(" ")}”. ${orphan ? "One word is left alone on the last line" : "A name is split across lines"}; widen the block, use text-wrap: balance, or put the parts on lines of their own.`); }
+    }
+    // (4) Repeated blocks side by side (branches, plans): hours scope, and text that strays off their grid.
+    const columnBlocks = (sec) => [...sec.querySelectorAll("*")].filter((e) => shown(e) && e.children.length >= 2 && e.getBoundingClientRect().height > 60).flatMap((p) => { const sibs = [...p.children].filter((c) => shown(c) && c.textContent.trim().length >= 80); const cls = new Map(); sibs.forEach((c) => cls.set(c.tagName + "." + c.className, [...(cls.get(c.tagName + "." + c.className) ?? []), c])); return [...cls.values()].filter((v) => v.length >= 2); })[0];
+    for (const sec of secEls) {
+      const blocks = columnBlocks(sec);
+      if (!blocks) continue;
+      const HOURS = /\b(?:open|hours|mon|tue|wed|thu|fri|sat|sun)[a-z]*\b[^.]{0,80}\d{1,2}[:.]\d{2}/i;
+      if (!blocks.some((b) => HOURS.test(b.textContent))) {
+        const outside = [...sec.querySelectorAll("p,small,span,div,dd,li")].find((e) => shown(e) && e.children.length === 0 && HOURS.test(e.textContent) && !blocks.some((b) => b.contains(e)));
+        if (outside) add("WARN", "hours-scope-unclear", outside, `“${outside.textContent.trim().slice(0, 40)}…” sits outside the ${blocks.length} blocks above or beside it. Do the hours apply to all of them? Say so (“Both branches:”), or put them in each.`);
+      }
+      // Text under side-by-side columns that crosses the gutter and stops mid-column: it follows neither column nor the full width.
+      const rs = blocks.map((b) => b.getBoundingClientRect());
+      const side = rs.filter((r) => Math.abs(r.top - rs[0].top) < 12);
+      if (side.length < 2) continue;
+      const left = Math.min(...side.map((r) => r.left)), right = Math.max(...side.map((r) => r.right));
+      const firstRight = Math.min(...side.map((r) => r.right)), bottom = Math.max(...side.map((r) => r.bottom));
+      for (const e of sec.querySelectorAll("p,small,span,div,dd,li")) {
+        if (!shown(e) || blocks.some((b) => b.contains(e))) continue;
+        const own = [...e.childNodes].filter((n) => n.nodeType === 3 && n.textContent.trim());
+        if (!own.length) continue;
+        const range = document.createRange(), qs = [];
+        for (const n of own) { range.selectNodeContents(n); for (const q of range.getClientRects()) if (q.width > 1) qs.push(q); }
+        if (!qs.length) continue;
+        const top = Math.min(...qs.map((q) => q.top)), l = Math.min(...qs.map((q) => q.left)), r = Math.max(...qs.map((q) => q.right));
+        if (top < bottom - 2 || top > bottom + 160) continue;
+        const centered = getComputedStyle(e).textAlign === "center" && Math.abs((l + r) / 2 - (left + right) / 2) < 12;
+        const crosses = l < firstRight - 4 && r > firstRight + 8 && r < right - 24;
+        if (crosses && !centered) add("FAIL", "grid-stray-text", e, `“${e.textContent.trim().slice(0, 40)}…” runs across the gap between the columns above and stops in the middle of the last one, so it lines up with nothing. Put it inside the column it belongs to, or make it full width, or give it a band of its own.`);
+      }
+    }
+  }
+
   // Everything in the first screen, for the empty-gap test, and all text for the contrast pass.
   const boxes = [];
   for (const el of document.querySelectorAll("body *")) {
@@ -285,7 +392,7 @@ async function measure(vp) {
     const med = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
     if (inner.length >= 3 && outer.length >= 2 && med(outer) < 1.5 * Math.max(med(inner), 8)) add("WARN", "spacing-flat", document.body, `Space between sections (~${Math.round(med(outer))}px) is barely more than space inside them (~${Math.round(med(inner))}px), so groups blur together. Make gaps between groups at least 2× the gaps within.`);
   }
-  return { found, texts: texts.slice(0, 400) };
+  return { found, texts: texts.slice(0, 400), sections };
 }
 
 /** Collects the text of the page (drawer open, theme toggled…) so the contrast pass can run again on that state. */
@@ -338,6 +445,19 @@ async function pixelsBehindText(browser, width, height) {
   return decodePng(Buffer.from(bare.data, "base64"));
 }
 
+/** Adds a finding to a page. A rule can be waived in the page with <!-- recanica-allow: rule (written reason) -->; the reason is kept in the evidence and shown to the person. */
+export function addFinding(page, src, f, width) {
+  const m = src.match(new RegExp(`recanica-allow:\\s*${f.rule}\\s*\\(([^)]*)\\)`, "i"));
+  if (m && m[1].trim().length >= 15) {
+    if (!page.waived.some((w) => w.rule === f.rule && w.where === f.where)) page.waived.push({ rule: f.rule, where: f.where, reason: m[1].trim() });
+    return;
+  }
+  if (m) f = { ...f, msg: f.msg + " (A waiver needs a written reason of at least 15 characters.)" };
+  const same = page.findings.find((p) => p.rule === f.rule && p.where === f.where && p.msg === f.msg);
+  const widths = width === undefined ? [] : [width];
+  if (same) { for (const w of widths) if (!same.widths.includes(w)) same.widths.push(w); } else page.findings.push({ ...f, widths });
+}
+
 export async function run(targets, outDir, { drawerSelector, themeSelector } = {}) {
   const results = [];
   await withBrowser(async (browser) => {
@@ -346,18 +466,14 @@ export async function run(targets, outDir, { drawerSelector, themeSelector } = {
       const src = file ? readFileSync(file, "utf8") : "";
       const page = { page: name, shots: {}, findings: [] };
       const stem = basename(name, extname(name)).replace(/[^\w-]+/g, "_") || "page";
-      const record = (found, width) => {
-        for (const f of found) {
-          if (new RegExp(`recanica-allow:\\s*${f.rule}\\s*\\(`, "i").test(src)) continue;
-          const same = page.findings.find((p) => p.rule === f.rule && p.where === f.where && p.msg === f.msg);
-          if (same) { if (!same.widths.includes(width)) same.widths.push(width); } else page.findings.push({ ...f, widths: [width] });
-        }
-      };
+      page.waived = [];
+      page.sections = [];
+      const record = (found, width) => { for (const f of found) addFinding(page, src, f, width); };
       for (const vp of VIEWPORTS) {
         await browser.cdp("Emulation.setDeviceMetricsOverride", { width: vp.width, height: vp.height, deviceScaleFactor: 1, mobile: vp.mobile });
         await browser.cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
         await open(browser, url);
-        const { found, texts } = await browser.evaluate(`(${measure})(${JSON.stringify(vp)})`);
+        const { found, texts, sections } = await browser.evaluate(`(${measure})(${JSON.stringify(vp)})`);
         const save = async (suffix, params) => {
           const data = await browser.cdp("Page.captureScreenshot", { format: "png", ...params });
           const path = join(outDir, `${stem}-${vp.width}-${suffix}.png`);
@@ -382,6 +498,13 @@ export async function run(targets, outDir, { drawerSelector, themeSelector } = {
             found.push(...contrastFindings(drawerTexts, await pixelsBehindText(browser, vp.width, vp.height), "drawer-contrast"));
             await browser.evaluate(`document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))`);
           }
+        }
+        sections.forEach((sec, k) => { page.sections[k] ??= { id: `${stem}#${k + 1}`, heading: sec.heading, shots: {} }; });
+        for (const [k, sec] of sections.entries()) {
+          const data = await browser.cdp("Page.captureScreenshot", { format: "png", captureBeyondViewport: true, clip: { x: 0, y: Math.max(0, sec.top), width: vp.width, height: Math.max(40, Math.min(sec.height, 1600)), scale: vp.width > 600 ? 0.5 : 0.6 } });
+          const path = join(outDir, `${stem}-${vp.width}-sec${k + 1}.png`);
+          writeFileSync(path, Buffer.from(data.data, "base64"));
+          page.sections[k].shots[vp.width] = relative(dirname(outDir), path);
         }
         page.shots[vp.width] = shots;
         record(found, vp.width);
@@ -457,7 +580,22 @@ export function verify(evidencePath, base) {
   const items = ev.critique?.items ?? [];
   const good = items.filter((i) => i && String(i.weakness ?? "").trim().length >= 10 && ["fixed", "justified"].includes(i.status) && String(i.note ?? "").trim().length >= 5);
   if (ev.critique?.runId !== ev.runId || good.length < 3) problems.push({ rule: "qc-critique-missing", msg: `The critique needs at least 3 items {weakness, status: fixed|justified, note} for this run (has ${good.length}). Look at every screenshot first.` });
-  return { ok: !problems.length, problems, notes, ev, shots };
+  // Section rubric: every section scored, the weak ones fixed or justified, the worst three shown to the person.
+  const rubric = new Map((ev.rubric ?? []).map((r) => [r.section, r]));
+  const scored = [];
+  for (const p of ev.pages ?? []) for (const sec of p.sections ?? []) {
+    const r = rubric.get(sec.id);
+    const keys = ["answers", "hierarchy", "fresh", "fit"];
+    if (!r || !keys.every((k) => Number.isInteger(r[k]) && r[k] >= 0 && r[k] <= 2)) { problems.push({ rule: "qc-rubric-missing", msg: `Section ${sec.id} (“${sec.heading}”) has no valid score. Give answers, hierarchy, fresh and fit each 0–2.` }); continue; }
+    const total = keys.reduce((n, k) => n + r[k], 0);
+    scored.push({ id: sec.id, heading: sec.heading, total, shots: sec.shots, justified: r.justified });
+    if ((keys.some((k) => r[k] === 0) || total < 6) && String(r.justified ?? "").trim().length < 20) problems.push({ rule: "qc-weak-section", msg: `Section ${sec.id} (“${sec.heading}”) scores ${total}/8${keys.some((k) => r[k] === 0) ? " with a 0" : ""}. Fix it and re-run, or give a justified reason of 20+ characters.` });
+  }
+  scored.sort((a, b) => a.total - b.total);
+  const worst = scored.slice(0, 3).flatMap((x) => Object.values(x.shots ?? {}).map((f) => join(dirname(evidencePath), "..", f)));
+  for (const x of scored.slice(0, 3)) notes.push(`WORST ${x.total}/8  ${x.id} “${x.heading}”${x.justified ? ` — justified: ${x.justified}` : ""}`);
+  for (const p of ev.pages ?? []) for (const w of p.waived ?? []) notes.push(`OVERRIDDEN ${p.page} · ${w.rule} · ${w.where} — “${w.reason}”`);
+  return { ok: !problems.length, problems, notes, ev, shots, worst };
 }
 
 async function main() {
@@ -487,7 +625,7 @@ async function main() {
     const v = verify(evidencePath, base);
     for (const n of v.notes) console.log(`NOTE  ${n}`);
     for (const p of v.problems) console.log(`FAIL  [${p.rule}] ${p.msg}`);
-    if (v.ok) console.log(`visual-gate verify · PASS · attach these screenshots to your reply:\n  ${(v.shots ?? []).map((s) => resolve(s)).join("\n  ")}`);
+    if (v.ok) console.log(`visual-gate verify · PASS · attach these screenshots to your reply:\n  ${(v.shots ?? []).map((s) => resolve(s)).join("\n  ")}\nShow the person the worst three sections, and every OVERRIDDEN line above (they are overrides with a written reason):\n  ${(v.worst ?? []).map((s) => resolve(s)).join("\n  ")}`);
     else console.log("visual-gate verify · FAIL · do not present the work yet.");
     process.exit(v.ok ? 0 : 1);
   }
@@ -505,12 +643,26 @@ async function main() {
     const targets = isUrl ? [[target, target, null]] : files.map((f) => [basename(f), pathToFileURL(f).href, f]);
     evidence.pages = await run(targets, outDir, { drawerSelector: flag("--drawer-selector", '[aria-label*="menu" i], [data-mobile-menu-trigger]'), themeSelector: flag("--theme-selector", '[aria-label*="theme" i], [data-theme-toggle]') });
   }
+  if (!isUrl && evidence.status === "ran") {
+    // Stacked defaults: three or more unexplained habits on one page means nobody chose the look.
+    const hab = scanHabits(files, habitsFor(base));
+    const stack = stacked(hab);
+    for (const page of evidence.pages) {
+      const file = files.find((f) => basename(f) === page.page);
+      if (!file) continue;
+      const src = readFileSync(file, "utf8");
+      for (const w of hab.filter((h) => h.file === file)) addFinding(page, src, { level: "WARN", rule: w.rule, where: "page", msg: w.msg }, undefined);
+      for (const st of stack.filter((x) => x.file === file)) addFinding(page, src, { level: "FAIL", rule: "habit-stack", where: "page", msg: `${st.rules.length} defaults are stacked with no reason given (${st.rules.map((r) => r.replace("habit-", "")).join(", ")}). Nobody chose this look. Take it from the brief, the brand or the studied references, or name each in DESIGN.md: Habits: … (source).` }, undefined);
+    }
+    evidence.rubric = [];
+    evidence.rubricGuide = "For every section in pages[].sections add {section: <id>, answers: 0-2, hierarchy: 0-2, fresh: 0-2, fit: 0-2, note}. answers: does it answer the reader's question for this section? hierarchy: does one thing lead (hierarchy.md)? fresh: free of the defaults in slop.md? fit: right content for what the section is (a place has a map, a price is findable)? Any 0, or a total under 6, needs a justified reason of 20+ characters, or fix it and re-run.";
+  }
   writeFileSync(evidencePath, JSON.stringify(evidence, null, 2));
   const all = evidence.pages.flatMap((p) => p.findings.map((f) => ({ ...f, page: p.page })));
   const fails = all.filter((f) => f.level === "FAIL").length;
   if (args.includes("--json")) console.log(JSON.stringify(evidence, null, 2));
   else {
-    for (const f of all) console.log(`${f.level}  ${f.rule}  ${f.page}  ${f.where}  at ${f.widths.join(", ")}px\n      ${f.msg}`);
+    for (const f of all) console.log(`${f.level}  ${f.rule}  ${f.page}  ${f.where}${f.widths.length ? `  at ${f.widths.join(", ")}px` : ""}\n      ${f.msg}`);
     console.log(`recanica visual-gate · ${evidence.pages.length} page(s) × ${VIEWPORTS.length} widths · ${fails} FAIL · ${all.length - fails} WARN`);
     console.log(`evidence: ${relative(process.cwd(), evidencePath)}\nNext: open every screenshot, fix what is wrong and re-run; then fill at least 3 critique items in the evidence file and run with --verify.`);
   }
