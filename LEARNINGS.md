@@ -70,3 +70,12 @@ Reveal on load and scroll is cosmetic, so it is asked once with the site-type co
 
 ## 3.10.0: motion defaults by site type, researched
 The first reveal rule was a guess: 500ms fades on headings and text, on every screen size. NN/g, Material, Apple, WCAG and WebKit point the other way, and of four corporate peers checked only Ørsted used scroll reveals (600ms, whole sections). Now a starting default by site type (corporate: none; subtle only on photos and card groups, 200–300ms, once, off on phones), always overridable and recorded in DESIGN.md. The only check is the robustness one: content must show without scripts.
+
+## 3.11.0: infer the audience first, visibly
+On the DK Chess Academy redesign the agent guessed "parents of kids 6–12", wrote it as unchecked in a file the user never saw, and built five pages on one content skeleton plus devices no parent wanted. The skill only said "ask who it is for", so the guess drove everything unseen. Now `references/audience.md`: the agent infers the reader from the brief, copy, offer, prices and location without asking, posts an Audience / Decision / Questions / Evidence block in chat, and every concept and section must trace to those ranked questions. `design-check.mjs` FAILs a DESIGN.md with no audience, fewer than 3 questions, or no evidence. The user corrects the block; the agent asks only when the evidence points two ways.
+
+## 3.11.1: text flush against a coloured band
+A built page had a heading touching the top edge of a coloured section (zero top padding) under a large empty gap. No check looked at the space inside a band. `media-check.mjs` now FAILs `edge-flush` (text under 12px from the top or bottom edge of a coloured band) and WARNs `spacing-lopsided` (more than 2.5× and 48px difference between room above and below the content).
+
+## 3.12.0: reference board, scaled
+Round review of 11 concept mockups: all passed every check and still looked AI-made. Designs came from the agent's habits (warm cream ground, serif headline, drawn clip-art for missing photos) with no real sites behind them. Added `references/reference-board.md` as a default scaled to the job (full board for a new site, 2–3 sites for a page, none for a tweak; skipping needs a one-line reason), a reference pair per mockup, neutral tool UI, and `habit-check.mjs` (warn only). The one new hard failure is `audit.mjs` `drawn-photo-slot`: a photo slot filled with drawn shapes, waivable when illustration is the stated lead.

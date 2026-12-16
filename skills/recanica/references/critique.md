@@ -30,7 +30,7 @@ Inspect real screenshots honestly — **fix all visual, structural, and copy def
 
 **Direction test:** Name the sites you studied and the field’s default. Which axes did you depart on, what does the reader gain, and which did you follow, and why? “Clean and modern” is not a direction. An unstudied direction is labelled as such. Did the user say yes to the study before it started?
 
-**Reader-jobs test (guidance):** a page for many audiences (a company homepage) must serve them all, with the lead used for the main impression only. for each reader, list the jobs they come for. Does the page serve only the first one, or treat the reader as a single label (“investors want numbers”)? Is the reader’s description marked unchecked where it is a guess?
+**Reader-jobs test (guidance):** a page for many audiences (a company homepage) must serve them all, with the lead used for the main impression only. for each reader, list the jobs they come for. Does the page serve only the first one, or treat the reader as a single label (“investors want numbers”)? Does every section trace to a ranked question in the `Audience` block, and is a guess marked `guess` in Evidence and told to the user?
 
 **Lead spread (several directions):** list each direction’s lead and the reader job behind it. Same lead everywhere, or no photo although readers must see real places or people and photos can be had? Say why, or choose again.
 

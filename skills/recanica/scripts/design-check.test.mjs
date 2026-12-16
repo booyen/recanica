@@ -39,10 +39,33 @@ describe("design-check.mjs", () => {
     assert.ok(lines <= 30, `Expected <= 30 lines, got ${lines}`);
 
     const valRes = runCheck([file, "--json"]);
-    assert.equal(valRes.exitCode, 0);
     const data = JSON.parse(valRes.stdout);
-    assert.equal(data.summary.failCount, 0);
-    assert.equal(data.summary.warnCount, 0);
+    // The untouched scaffold must fail until the audience is inferred.
+    assert.deepEqual(data.fails.map((f) => f.rule), ["missing-audience"]);
+    const filled = readFileSync(file, "utf8")
+      .replace(/^(- Audience:).*$/m, "$1 parents of children 6–12 choosing a class")
+      .replace(/^(- Decision:).*$/m, "$1 enrol or not, RM180 a month")
+      .replace(/^(- Questions:).*$/m, "$1 right level?; cost?; who teaches?")
+      .replace(/^(- Evidence:).*$/m, "$1 prices in RM; class list by age")
+      .replace(/\[[^\]]*\]/g, "filled")
+      .replace(/Structure ID: .*/, "Structure ID: level → pick → book");
+    writeFileSync(file, filled, "utf8");
+    const ok = JSON.parse(runCheck([file, "--json"]).stdout);
+    assert.deepEqual(ok.summary, { failCount: 0, warnCount: 0 });
+  });
+
+  it("fails when the audience is missing, has too few questions, or has no evidence", () => {
+    const rest = "- Structure ID: a → b → c\n- DESIGN_VARIANCE: 6\n- VISUAL_DENSITY: 5\n- MOTION_INTENSITY: 4\n- WARMTH: 5\n";
+    const rules = (head) => {
+      const file = join(scratchRoot, "aud.md");
+      writeFileSync(file, head + rest, "utf8");
+      return JSON.parse(runCheck([file, "--json"]).stdout).fails.map((f) => f.rule);
+    };
+    const aud = "- Audience: parents\n- Decision: enrol\n";
+    assert.deepEqual(rules(""), ["missing-audience"]);
+    assert.deepEqual(rules(aud + "- Questions: cost?; level?\n- Evidence: prices; ages\n"), ["audience-few-questions"]);
+    assert.deepEqual(rules(aud + "- Questions: cost?; level?; teacher?\n- Evidence: guess\n"), ["audience-no-evidence"]);
+    assert.deepEqual(rules(aud + "- Questions: cost?; level?; teacher?\n- Evidence: prices; ages\n"), []);
   });
 
   it("fails when DESIGN.md exceeds 30 lines", () => {
@@ -79,7 +102,7 @@ describe("design-check.mjs", () => {
   });
 
   it("accepts a valid FIDELITY and fails on an unknown or empty one", () => {
-    const dials = "- Structure ID: part → pick it → price\n- DESIGN_VARIANCE: 6\n- VISUAL_DENSITY: 5\n- MOTION_INTENSITY: 4\n- WARMTH: 5\n";
+    const dials = "- Audience: parents\n- Decision: enrol\n- Questions: cost?; level?; teacher?\n- Evidence: prices; ages\n- Structure ID: part → pick it → price\n- DESIGN_VARIANCE: 6\n- VISUAL_DENSITY: 5\n- MOTION_INTENSITY: 4\n- WARMTH: 5\n";
     const check = (value) => {
       const file = join(scratchRoot, "fidelity.md");
       writeFileSync(file, `${dials}- FIDELITY: ${value}\n`, "utf8");
@@ -94,7 +117,7 @@ describe("design-check.mjs", () => {
   });
 
   it("warns on Learned lines with no evidence, or too many of them", () => {
-    const base = "- Structure ID: part → pick it → price\n- DESIGN_VARIANCE: 6\n- VISUAL_DENSITY: 5\n- MOTION_INTENSITY: 4\n- WARMTH: 5\n## Learned\n";
+    const base = "- Audience: parents\n- Decision: enrol\n- Questions: cost?; level?; teacher?\n- Evidence: prices; ages\n- Structure ID: part → pick it → price\n- DESIGN_VARIANCE: 6\n- VISUAL_DENSITY: 5\n- MOTION_INTENSITY: 4\n- WARMTH: 5\n## Learned\n";
     const rules = (body) => {
       const file = join(scratchRoot, "learned.md");
       writeFileSync(file, base + body, "utf8");

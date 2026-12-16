@@ -7,6 +7,8 @@
  *   FAIL control-covered a button or link hidden under something else on the first screen
  *   FAIL image-broken    an image that did not load
  *   FAIL join-mismatch   two blocks that touch one above the other but are different widths (an inset photo sitting on a full-width bar)
+ *   FAIL edge-flush      text touching the top or bottom edge of a coloured band (heading with no padding above it)
+ *   WARN spacing-lopsided a coloured band with far more room above its content than below, or the reverse
  *   WARN image-stretched / image-blurry   wrong proportions, or too small for its slot
  *   WARN text-misaligned cards in one row whose headings sit at different heights
  *   WARN text-busy       a card using more than three text styles
@@ -177,6 +179,32 @@ async function inspect(width) {
       if (a.height < 24 || b.height < 24 || a.width < vw * 0.5 || b.width < vw * 0.5) continue;
       if (Math.abs(b.top - a.bottom) > 2) continue;
       if (Math.abs(a.left - b.left) > 2 || Math.abs(a.right - b.right) > 2) add("FAIL", "join-mismatch", kids[i], "Touches the block above it but is " + Math.round(Math.abs(a.width - b.width)) + "px different in width, so the edges and corners do not meet. Give both the same width and radius, or leave a gap between them.");
+    }
+  }
+
+  // A coloured band is a box the reader sees the edge of. Words touching that edge, or far more room on one side than the other, look like a mistake.
+  {
+    const bgOf = (el) => { for (let p = el; p; p = p.parentElement) { const c = getComputedStyle(p).backgroundColor; if (!/rgba?\([^)]*,\s*0\)$|^transparent$/.test(c)) return c; } return "rgb(255, 255, 255)"; };
+    const bands = new Set(document.querySelectorAll("body > *, main > *, section, header, footer"));
+    for (const band of bands) {
+      if (!shown(band) || /^(SCRIPT|STYLE|LINK|TEMPLATE|NAV)$/.test(band.tagName) || getComputedStyle(band).position === "fixed") continue;
+      const r = band.getBoundingClientRect();
+      if (r.height < 80 || r.width < vw * 0.5) continue;
+      const own = getComputedStyle(band).backgroundColor;
+      const coloured = !/rgba?\([^)]*,\s*0\)$|^transparent$/.test(own) && own !== bgOf(band.parentElement);
+      if (!coloured) continue;
+      let top = Infinity, bottom = -Infinity;
+      const walker = document.createTreeWalker(band, NodeFilter.SHOW_TEXT);
+      for (let n; (n = walker.nextNode()); ) {
+        if (!n.textContent.trim() || !n.parentElement.checkVisibility({ opacityProperty: true, visibilityProperty: true }) || n.parentElement.closest("script,style,svg,[aria-hidden=true]")) continue;
+        const range = document.createRange();
+        range.selectNodeContents(n);
+        for (const q of range.getClientRects()) if (q.width > 0 && q.height > 0) { top = Math.min(top, q.top); bottom = Math.max(bottom, q.bottom); }
+      }
+      if (top === Infinity) continue;
+      const above = top - r.top, below = r.bottom - bottom;
+      if (above < 12 || below < 12) add("FAIL", "edge-flush", band, "Text sits " + Math.round(Math.min(above, below)) + "px from the " + (above < below ? "top" : "bottom") + " edge of its coloured band. Give the band padding so the words have room before the colour ends.");
+      else if (Math.max(above, below) > 2.5 * Math.min(above, below) && Math.max(above, below) - Math.min(above, below) > 48) add("WARN", "spacing-lopsided", band, "Room inside the band is " + Math.round(above) + "px above its content and " + Math.round(below) + "px below. Use the same padding on both sides, or say why not.");
     }
   }
 

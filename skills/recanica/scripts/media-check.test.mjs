@@ -37,10 +37,13 @@ describe("media-check.mjs", { skip: !findBrowser() && "no browser installed" }, 
         page("under-text.html", '<section><div><h2>Title</h2><p>Text that leads here</p></div><p><a class="btn" href="#">Go there now</a></p></section>'),
         page("join.html", '<div style="margin:0 32px;height:200px;background:#678;border-radius:24px"></div><div style="height:80px;background:#0a7a76"></div>'),
         page("joinok.html", '<div style="margin:0 32px;height:200px;background:#678;border-radius:24px"></div><div style="margin:16px 32px 0;height:80px;background:#0a7a76;border-radius:20px"></div><div style="margin:0 32px;height:80px;background:#abc"></div><div style="margin:0 32px;height:80px;background:#bcd"></div>'),
+        page("flush.html", '<div style="height:120px"></div><section style="background:#f4f1e4;padding:0 0 60px"><h2 style="margin:0">Two branches</h2><p>Open daily</p></section>'),
+        page("lopsided.html", '<div style="height:120px"></div><section style="background:#f4f1e4;padding:200px 0 40px"><h2 style="margin:0">Two branches</h2><p>Open daily</p></section>'),
+        page("padded.html", '<div style="height:120px"></div><section style="background:#f4f1e4;padding:64px 0"><h2 style="margin:0">Two branches</h2><p>Open daily</p></section>'),
         page("orphan.html", '<p style="width:200px;font:16px/1.5 monospace">seventeen letters in it</p>'),
       ],
       [1280]
     );
-    assert.deepEqual(found.map((f) => `${f.page} ${f.rule}`).sort(), ["adrift.html cta-adrift", "covered.html control-covered", "cut.html art-cut-off", "join.html join-mismatch", "messy.html text-busy", "messy.html text-misaligned", "orphan.html text-orphan", "under.html art-behind-text"]);
+    assert.deepEqual(found.map((f) => `${f.page} ${f.rule}`).sort(), ["adrift.html cta-adrift", "covered.html control-covered", "cut.html art-cut-off", "flush.html edge-flush", "lopsided.html spacing-lopsided", "join.html join-mismatch", "messy.html text-busy", "messy.html text-misaligned", "orphan.html text-orphan", "under.html art-behind-text"].sort());
   });
 });

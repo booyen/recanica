@@ -16,6 +16,12 @@ const PLACEHOLDER_RE = /\b(?:lorem ipsum|TBD|TODO|TK)\b/i;
 
 const TEMPLATE = `# DESIGN.md
 
+## Audience (inferred first, references/audience.md)
+- Audience: [primary reader, who decides and pays; secondary at most two]
+- Decision: [what they decide here, what it costs them, what makes them hesitate]
+- Questions: [top 3–5 ranked questions in their words, separated by ;]
+- Evidence: [fact behind each claim, separated by ;  e.g. prices in RM; class list by age; address]
+
 ## Brief
 - Domain & Reader: [Product / user urgency]
 - 80% Action: [Primary task users complete in 5 seconds]
@@ -132,6 +138,37 @@ if (!existsSync(targetPath)) {
       msg: "No Structure ID (KEY → MOVE → END), so the page may fall back to a stock stack of sections",
       fix: "Follow references/content.md section 4, From questions to structure.",
     });
+  }
+
+  const field = (name) => raw.match(new RegExp(`^\\s*[-*]?\\s*[\`*]*${name}[\`*]*\\s*:[\`*]*\\s*(.*)`, "im"))?.[1]?.trim() ?? "";
+  const isBlank = (v) => !v || /^\[.*\]$/.test(v);
+  const audienceMissing = ["Audience", "Decision", "Questions", "Evidence"].filter((n) => isBlank(field(n)));
+  if (audienceMissing.length) {
+    fails.push({
+      rule: "missing-audience",
+      line: 1,
+      msg: `No inferred audience: ${audienceMissing.join(", ")} missing or unfilled`,
+      fix: "Infer the reader from the brief and site facts, show it in chat, and write Audience / Decision / Questions / Evidence (references/audience.md). Do not skip it or ask the user to supply it.",
+    });
+  } else {
+    const nQuestions = field("Questions").split(/;|·|\|/).filter((x) => x.trim()).length;
+    const evidence = field("Evidence").split(/;|·|\|/).filter((x) => x.trim());
+    if (nQuestions < 3) {
+      fails.push({
+        rule: "audience-few-questions",
+        line: 1,
+        msg: `Only ${nQuestions} reader question(s); sections cannot be driven by fewer than 3`,
+        fix: "List the reader's top 3–5 questions, separated by ;",
+      });
+    }
+    if (evidence.length < 2 || evidence.every((e) => /^(unchecked|guess|assumed|unknown)\b/i.test(e.trim()))) {
+      fails.push({
+        rule: "audience-no-evidence",
+        line: 1,
+        msg: "Audience has no evidence behind it (needs 2+ facts from the brief, copy, prices, location or offer)",
+        fix: "Read the site and brief again and cite the facts, or mark single claims as guess and tell the user.",
+      });
+    }
   }
 
   let learned = 0;
