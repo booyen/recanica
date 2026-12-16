@@ -76,3 +76,6 @@ On the DK Chess Academy redesign the agent guessed "parents of kids 6–12", wro
 
 ## 3.11.1: text flush against a coloured band
 A built page had a heading touching the top edge of a coloured section (zero top padding) under a large empty gap. No check looked at the space inside a band. `media-check.mjs` now FAILs `edge-flush` (text under 12px from the top or bottom edge of a coloured band) and WARNs `spacing-lopsided` (more than 2.5× and 48px difference between room above and below the content).
+
+## 3.12.0: reference board, scaled
+Round review of 11 concept mockups: all passed every check and still looked AI-made. Designs came from the agent's habits (warm cream ground, serif headline, drawn clip-art for missing photos) with no real sites behind them. Added `references/reference-board.md` as a default scaled to the job (full board for a new site, 2–3 sites for a page, none for a tweak; skipping needs a one-line reason), a reference pair per mockup, neutral tool UI, and `habit-check.mjs` (warn only). The one new hard failure is `audit.mjs` `drawn-photo-slot`: a photo slot filled with drawn shapes, waivable when illustration is the stated lead.

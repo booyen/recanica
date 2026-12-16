@@ -186,4 +186,15 @@ describe("audit.mjs v3.1", () => {
     const ok = runAudit({ "ok.html": base(".js .reveal{opacity:0;transition:opacity .4s}.js .reveal.in{opacity:1}") });
     assert.ok(!ok.data.fails.some((f) => f.rule === "reveal-hidden-without-js"));
   });
+
+  it("fails a drawn stand-in in a photo slot, passes a photo, and lets a stated illustration lead waive it", () => {
+    const svg = '<svg viewBox="0 0 10 10"><circle cx="5" cy="3" r="2"/><path d="M1 9h8"/><rect x="2" y="5" width="6" height="3"/></svg>';
+    const page = (inner, extra = "") => `<!DOCTYPE html><html lang="en"><head><title>T</title></head><body>${extra}<main><h1>Coaches</h1>${inner}</main></body></html>`;
+    const bad = runAudit({ "a.html": page(`<div class="coach-photo">${svg}</div>`) });
+    assert.ok(bad.data.fails.some((f) => f.rule === "drawn-photo-slot"));
+    const ok = runAudit({ "a.html": page('<div class="coach-photo"><img src="c.jpg" alt="Coach at a board"></div>') });
+    assert.ok(!ok.data.fails.some((f) => f.rule === "drawn-photo-slot"));
+    const waived = runAudit({ "a.html": page(`<div class="coach-photo">${svg}</div>`, "<!-- recanica-allow: drawn-photo-slot (illustration is the chosen lead) -->") });
+    assert.ok(!waived.data.fails.some((f) => f.rule === "drawn-photo-slot"));
+  });
 });

@@ -134,6 +134,7 @@ skills/recanica/
 ├── SKILL.md                      # Core Creativity + Guard loop, 4 craft dials, ≤30-line DESIGN.md cap
 ├── scripts/
 │   ├── audit.mjs                 # Zero-dep guard (slop, a11y/unlabeled inputs, focus, punctuation, --json)
+│   ├── habit-check.mjs           # warns on unsupported warm ground / serif headline
 │   ├── design-check.mjs          # DESIGN.md validator & --init scaffold (≤30 lines, dials 1–10)
 │   ├── mockup-frame.mjs          # Canonical Next.js-style floating preview frame (Desktop/375px Mobile)
 │   ├── mockup-export.mjs         # Preview server + PDF/PNG saving via installed Chrome (--serve)

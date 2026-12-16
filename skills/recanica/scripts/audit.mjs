@@ -13,7 +13,7 @@ import { basename, extname, join, relative, resolve } from "node:path";
 
 const EXTS = new Set([".html", ".astro", ".tsx", ".jsx", ".vue", ".svelte", ".css"]);
 const IGNORE_DIRS = new Set(["node_modules", "dist", ".next", ".astro", ".git", ".turbo", "build", "coverage"]);
-const WAIVABLE = new Set(["ai-numbering", "eyebrow-above-headline", "border-stripe-slop", "ai-hype-copy"]);
+const WAIVABLE = new Set(["ai-numbering", "eyebrow-above-headline", "border-stripe-slop", "ai-hype-copy", "drawn-photo-slot"]);
 const SHELL_FILE_RE = /^(?:App|_app|layout|Root)\.(?:tsx|jsx|ts|js)$/i;
 
 function collectFiles(target) {
@@ -252,6 +252,18 @@ for (const file of files) {
     while ((m = imgRe.exec(visibleSrc))) {
       if (!/\balt\s*=/.test(m[0])) {
         fails.push({ file: rel, line: lineOf(src, m.index), rule: "img-missing-alt", match: m[0].slice(0, 48), msg: "<img> missing alt attribute", fix: "Add descriptive alt text or alt='' for decorative images." });
+      }
+    }
+
+    // A photo slot filled with a drawing: the stand-in for a missing picture must be a credited photo or a marked [NEED REAL] slot.
+    if (!waived.has("drawn-photo-slot")) {
+      const slotRe = /<(?:div|figure|span|picture|a)\b[^>]*\b(?:class|id|data-slot)\s*=\s*["'][^"']*(?:photo|portrait|headshot|placeholder|thumb|avatar)[^"']*["'][^>]*>\s*(<svg\b[\s\S]*?<\/svg>)/gi;
+      let sm;
+      while ((sm = slotRe.exec(visibleSrc))) {
+        const shapes = (sm[1].match(/<(?:path|circle|ellipse|rect|polygon|polyline|line)\b/gi) ?? []).length;
+        if (shapes >= 3 && !/<text\b|<image\b/i.test(sm[1])) {
+          fails.push({ file: rel, line: lineOf(src, sm.index), rule: "drawn-photo-slot", match: sm[0].slice(0, 48), msg: "A photo slot is filled with a drawn shape (clip-art stand-in)", fix: "Use a credited open-licence photo (Unsplash, Pexels), marked for replacement in DESIGN.md, or leave a [NEED REAL: …] slot. If the visual lead is illustration on purpose: <!-- recanica-allow: drawn-photo-slot (reason) -->." });
+        }
       }
     }
 
