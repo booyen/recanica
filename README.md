@@ -147,6 +147,7 @@ skills/recanica/
 │   ├── flow-check.mjs            # Sections kept from lo-fi to hi-fi, CTA labels and links
 │   ├── update-check.mjs          # Is a newer version published? (asks before updating)
 │   ├── qc.mjs                    # THE QC run: intake + source checks + rendered gate, one evidence file, layers × severities, --verify (defects AND quality)
+│   ├── fixtures/                 # one small page per bug we have met, with expected rules; fixtures.test.mjs runs them through qc.mjs
 │   ├── qc-rules.mjs              # every rule's layer and severity, one list
 │   ├── visual-gate.mjs           # REQUIRED render gate: 375/1280 screenshots, contrast, header, logo, images; qc-evidence.json, section crops + rubric, quality fails; --verify, --localize
 │   └── *.test.mjs                # Zero-dep node --test suite for scripts

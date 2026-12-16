@@ -18,7 +18,9 @@ Rules and their layer live in `scripts/qc-rules.mjs`. The same rule has the same
 
 **Quality is not optional.** `qc.mjs --verify` prints `DEFECTS` and `QUALITY` separately. A page with no defects still fails quality until every section has a 0–2 score (answers, hierarchy, fresh, fit), weak sections are fixed or justified, 3+ critique items are written, and every major is fixed or acknowledged.
 
-Use `--before old-look.json` to compare against an earlier look, `--localize` to download linked images, `--waive "<reason>"` only when the user agreed to skip a missing browser. The sections below describe the rendered-page rules.
+Use `--before old-look.json` to compare against an earlier look, `--localize` to download linked images, `--waive "<reason>"` only when the user agreed to skip a missing browser. **Regression fixtures:** `scripts/fixtures/*.html` holds a tiny page for every real bug we have met (stray opening hours, missing map, split price, competing buttons, flush heading, red-bar cards, stacked defaults…). Each names the rules that must fire (`expect`) and must not (`expect-not`); `fixtures.test.mjs` runs them through `qc.mjs`. When a new bug turns up, add its fixture first, then the rule.
+
+The sections below describe the rendered-page rules.
 
 The measured gates find defects. This step asks whether each section is *good for the reader*, and the gate makes the answer visible and hard to skip. Everything here can be overridden with a written reason the person sees; nothing is a silent block.
 
