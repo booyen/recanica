@@ -2,7 +2,7 @@
 name: recanica
 description: Taste + Discipline UI skill combining domain-fit creative direction, optical typography, under-the-rack automated guards, and adversarial screenshot critique.
 metadata:
-  version: 3.14.0
+  version: 3.15.0
 ---
 
 # Recanica v3 — Creativity + Guard
@@ -64,6 +64,7 @@ node <path-to-this-skill>/scripts/audit.mjs <target-dir>
 node <path-to-this-skill>/scripts/design-check.mjs DESIGN.md   # always: FAILs if the audience was not inferred
 node <path-to-this-skill>/scripts/media-check.mjs <target-dir>  # cut-off art, untidy text, text flush against a coloured band (375–2560px)
 node <path-to-this-skill>/scripts/flow-check.mjs <target-dir>   # sections kept lo→mid→hi-fi, CTA labels and links
+node <path-to-this-skill>/scripts/visual-gate.mjs <target-dir>  # REQUIRED: renders 375 + 1280, measures contrast, header, logo, images; writes qc/qc-evidence.json
 node <path-to-this-skill>/scripts/fresh-check.mjs <old-look.json> <target-dir>  # Fresh mode, or two or more directions; --fixed fonts,… for what the user set
 node <path-to-this-skill>/scripts/fact-check.mjs <target-dir>    # warns on prices, phones, dates not in FACTS.md or the brief
 node <path-to-this-skill>/scripts/marketing-check.mjs <target-dir>  # warns on title, description, one h1, share tags, tracking slots
@@ -71,10 +72,11 @@ node <path-to-this-skill>/scripts/brand-check.mjs <target-dir>   # with BRAND.md
 node <path-to-this-skill>/scripts/habit-check.mjs <target-dir>   # warns on unsupported warm ground / serif headline (never fails)
 node <path-to-this-skill>/scripts/reason-check.mjs <target-dir> --list   # everything on the page: keep it or cut it
 ```
-**Do NOT present work until `audit.mjs`, `media-check.mjs` and `flow-check.mjs` report 0 FAILs** and every WARN is resolved or justified. Passing means *no defects found*, never *good design*: section 4 still has to be done by eye.
+**Do NOT present work until `audit.mjs`, `media-check.mjs`, `flow-check.mjs` and `visual-gate.mjs` report 0 FAILs** and every WARN is resolved or justified. "No browser" is `qc-not-run`, a FAIL, never a skip: fix it or get the user's explicit OK to waive (`--waive`). Passing means *no defects found*, never *good design*: section 4 still has to be done by eye.
 
-## 4. Adversarial Screenshot Roast (Honesty Rule)
-- Inspect real screenshots at **1280px** and **375px** (or run optional `scripts/visual-gate.mjs <url>` when Playwright is installed) — **including open mobile drawers** across Light/Dark themes and zero console/404 errors.
+## 4. Adversarial Screenshot Roast (Required, with Evidence)
+- Open **every screenshot** `visual-gate.mjs` saved (`<target>/qc/`: fold and full page at **375px** and **1280px**, plus the open phone menu in both themes). Pass means the *measurements* found nothing; your eyes still judge crops, faces cut off, heroes that feel empty. Local images only: run `visual-gate.mjs <dir> --localize` so a blocked host cannot empty a hero.
+- Write at least **3 critique items** into `qc/qc-evidence.json` (`{weakness, status: fixed|justified, note}`), fix, re-run the gate (a re-run resets the critique), then run `visual-gate.mjs <dir> --verify`. It fails on missing, stale (files changed since) or unreviewed evidence. **Do not present until it passes, and attach the screenshots it lists to your reply.**
 - **Seam review:** run `scripts/seam-shots.mjs <page>` and look at every crop of every join at both widths, asking “does this look deliberate?”; fix what is accidental and report the findings or the count of seams checked (`references/critique.md`). Scripts catch what someone wrote a rule for; this catches the rest.
 - Run the 10-point **Creative Director Roast** (`references/critique.md`) — explicitly auditing rail alignment, side-by-side vertical axis, `<= 3`-line hero headline fit, and one clear focus on the first screen — fix the **top 3 real weaknesses**, re-run `audit.mjs`, and re-screenshot. If no browser tool exists, state plainly that visual inspection was not performed.
 
