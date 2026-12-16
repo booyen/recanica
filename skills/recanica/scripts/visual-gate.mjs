@@ -238,7 +238,7 @@ async function measure(vp) {
     }
   }
 
-  // Quality (references/quality.md): what this kind of content needs, found by shape, not by taste.
+  // Quality (references/qc.md): what this kind of content needs, found by shape, not by taste.
   const sections = [];
   {
     const transparent = (c) => /rgba?\([^)]*,\s*0\)$|^transparent$/.test(c);
