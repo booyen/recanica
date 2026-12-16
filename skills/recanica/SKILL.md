@@ -2,7 +2,7 @@
 name: recanica
 description: Taste + Discipline UI skill combining domain-fit creative direction, optical typography, under-the-rack automated guards, and adversarial screenshot critique.
 metadata:
-  version: 3.15.0
+  version: 3.16.0
 ---
 
 # Recanica v3 — Creativity + Guard
@@ -69,7 +69,7 @@ node <path-to-this-skill>/scripts/fresh-check.mjs <old-look.json> <target-dir>  
 node <path-to-this-skill>/scripts/fact-check.mjs <target-dir>    # warns on prices, phones, dates not in FACTS.md or the brief
 node <path-to-this-skill>/scripts/marketing-check.mjs <target-dir>  # warns on title, description, one h1, share tags, tracking slots
 node <path-to-this-skill>/scripts/brand-check.mjs <target-dir>   # with BRAND.md: warns if a supplied logo or fixed font is unused
-node <path-to-this-skill>/scripts/habit-check.mjs <target-dir>   # warns on unsupported warm ground / serif headline (never fails)
+node <path-to-this-skill>/scripts/habit-check.mjs <target-dir>   # warns on common AI defaults (warm ground, gradients, glass, card bars, default font, copy tics…); never fails
 node <path-to-this-skill>/scripts/reason-check.mjs <target-dir> --list   # everything on the page: keep it or cut it
 ```
 **Do NOT present work until `audit.mjs`, `media-check.mjs`, `flow-check.mjs` and `visual-gate.mjs` report 0 FAILs** and every WARN is resolved or justified. "No browser" is `qc-not-run`, a FAIL, never a skip: fix it or get the user's explicit OK to waive (`--waive`). Passing means *no defects found*, never *good design*: section 4 still has to be done by eye.
@@ -90,6 +90,7 @@ Fix what the user corrected. **Then save nothing**, unless it passes all three t
 - `references/wireframing.md` — Low-fi / mid-fi / hi-fi levels, sitemap & flow panel, handoff checklist.
 - `references/content.md` — Outside-in copy, section plan, CTA plan, Spec-to-UI Firewall, archetype blueprints, 3-Question Cut Test, copy bans.
 - `references/audience.md` — Infer who the page is for, what they decide and ask, with evidence, before any design.
+- `references/slop.md` — Common AI-made defaults (colour, type, layout, imagery, motion, copy), why each is a tell, and what to do instead.
 - `references/brand.md` — Use supplied brand assets (logo, fixed palette, named fonts); everything else free.
 - `references/marketing.md` — Fact sheet, first-screen headline, voice, honest proof and urgency, one goal, persuasion order, objections, SEO basics, tracking slots.
 - `references/reference-board.md` — Scale a board of real references to the job, a reference pair per page, neutral tool UI, photo fallback, habit check.
