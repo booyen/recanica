@@ -45,6 +45,25 @@ describe("visual-gate.mjs", { skip: !findBrowser() && "no browser installed" }, 
     assert.equal(stale.code, 1);
     assert.match(stale.out, /qc-stale/);
   });
+  it("fails weak heading steps, a scatter of near-equal sizes, competing buttons and flat cards; leaves repeated card buttons alone", () => {
+    const sizes = [12, 13, 14, 15, 16, 17, 18, 19, 20, 22].map((z) => `<p style="font-size:${z}px;margin:4px 16px">Paragraph set at ${z} pixels, long enough to count as real text.</p>`).join("");
+    const weak = dirWith(page(`<main><h1 style="font-size:17px;margin:16px">Chess classes for children</h1>${sizes}</main>`));
+    sh([weak]);
+    const got = new Set(rules(weak));
+    for (const r of ["FAIL:heading-ratio-weak", "FAIL:type-sizes-too-many", "FAIL:type-steps-too-close"]) assert.ok(got.has(r), r + " in " + [...got]);
+    const btn = (label, bg = "#c8102e") => `<a href="#${label.length}" style="display:inline-block;padding:12px 20px;background:${bg};color:#fff;margin:8px;border-radius:6px">${label}</a>`;
+    const rivals = dirWith(page(`<main><section><h1 style="font-size:40px;margin:16px">Join us</h1><p style="margin:16px">Weekly classes.</p>${btn("Register your child")}${btn("Download the brochure")}</section></main>`));
+    sh([rivals]);
+    assert.ok(rules(rivals).includes("FAIL:buttons-compete"));
+    const card = (t) => `<article class="c" style="border:1px solid #ccc;border-radius:12px;padding:16px;width:260px;display:inline-block;vertical-align:top;margin:8px"><h3 style="font-size:16px;font-weight:400;margin:0">${t}</h3><p style="margin:0;font-size:16px;font-weight:400">Tue and Wed evenings, Sat and Sun mornings. RM 150 group, RM 320 one-to-one a month, paid monthly.</p></article>`;
+    const flat = dirWith(page(`<main><h1 style="font-size:40px;margin:16px">Levels</h1>${card("Beginner")}${card("Pro")}</main>`));
+    sh([flat]);
+    assert.ok(rules(flat).includes("FAIL:card-flat-text"));
+    const withCta = (t) => `<article class="c" style="border:1px solid #ccc;border-radius:12px;padding:16px;width:260px;display:inline-block;margin:8px"><h3 style="font-size:24px;margin:0">${t}</h3><p style="margin:8px 0;font-size:16px">Weekly class for ${t} players.</p>${btn("Register")}</article>`;
+    const ok = dirWith(page(`<main><section><h1 style="font-size:40px;margin:16px">Levels</h1>${withCta("beginner")}${withCta("pro")}</section></main>`));
+    sh([ok]);
+    assert.ok(!rules(ok).some((r) => /buttons-compete|card-flat-text|heading-ratio-weak/.test(r)), rules(ok).join());
+  });
   it("flags an image that did not load and a page with no viewport meta", () => {
     const d = dirWith('<!DOCTYPE html><html lang="en"><head><title>T</title></head><body><img src="missing.jpg" alt="Hero" style="width:300px;height:200px"><h1>Hello</h1></body></html>');
     sh([d]);

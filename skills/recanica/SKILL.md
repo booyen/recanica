@@ -2,7 +2,7 @@
 name: recanica
 description: Taste + Discipline UI skill combining domain-fit creative direction, optical typography, under-the-rack automated guards, and adversarial screenshot critique.
 metadata:
-  version: 3.16.0
+  version: 3.17.0
 ---
 
 # Recanica v3 — Creativity + Guard
@@ -48,6 +48,7 @@ Set each from the brief or `DESIGN.md`, with the fact that decided it. They say 
 - **Check the repo first:** Inspect `package.json`, Tailwind v3/v4, global CSS, installed UI/icon libraries, and light/dark theme tokens. Keep any `DESIGN.md` **≤ 30 lines** (scaffold/verify via `scripts/design-check.mjs`).
 - **No-Sibling Multi-Mockups & Canonical Frame:** Propose **2–3+ distinct directions within the domain**, each a complete page that differs in art direction and emphasis (by reader only when the readers truly differ, `references/existing.md` §4), never one page in two colours. Wrap multi-mockup folders with `node <path-to-this-skill>/scripts/mockup-frame.mjs <dir>` for a consistent, low-distraction floating switcher (Desktop & `375px` Mobile icons) — **one menu for the whole project**: site, dashboard, app and experiments all go in that folder or a subfolder, never a second preview or port, and preview it with `scripts/mockup-export.mjs <dir> --serve` so its PDF/PNG saving works.
 - **Brand assets only:** if the project supplies a logo, a fixed palette or named fonts, use them (note them in `BRAND.md`). They may also inspire motifs and shapes. Everything else about the brand is free; these are mockups (`references/brand.md`).
+- **Hierarchy:** state a `Scale:` line (3–6 sizes, 2–3 weights, steps of 1.25× or more), let the heading lead, one focal point and one primary action per screen, cards with a key fact that stands out (`references/hierarchy.md`). `visual-gate.mjs` fails a flat or scattered scale.
 - **Facts, headline and conversion:** write a `FACTS.md` (given / site / missing, never invented), set one `Goal`, and make the headline answer the reader’s first question in their words (`references/marketing.md`). Scale or skip with a one-line reason.
 - **Real Content (Outside-In):** Load `references/content.md`. Translate facts into **user pain → user value**; cut unproven sections. **Everything on screen needs a reason** (§6). Plan sections and CTAs from the visitor’s questions **before** layout (§4–5).
 
@@ -90,6 +91,7 @@ Fix what the user corrected. **Then save nothing**, unless it passes all three t
 - `references/wireframing.md` — Low-fi / mid-fi / hi-fi levels, sitemap & flow panel, handoff checklist.
 - `references/content.md` — Outside-in copy, section plan, CTA plan, Spec-to-UI Firewall, archetype blueprints, 3-Question Cut Test, copy bans.
 - `references/audience.md` — Infer who the page is for, what they decide and ask, with evidence, before any design.
+- `references/hierarchy.md` — Type scale, heading steps, one focal point and primary action, scannable cards, spacing rhythm, squint test.
 - `references/slop.md` — Common AI-made defaults (colour, type, layout, imagery, motion, copy), why each is a tell, and what to do instead.
 - `references/brand.md` — Use supplied brand assets (logo, fixed palette, named fonts); everything else free.
 - `references/marketing.md` — Fact sheet, first-screen headline, voice, honest proof and urgency, one goal, persuasion order, objections, SEO basics, tracking slots.

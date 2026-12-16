@@ -102,7 +102,7 @@ describe("design-check.mjs", () => {
   });
 
   it("accepts a valid FIDELITY and fails on an unknown or empty one", () => {
-    const dials = "- Audience: parents\n- Decision: enrol\n- Questions: cost?; level?; teacher?\n- Evidence: prices; ages\n- Goal: trial booking\n- Facts: FACTS.md\n- Voice: plain\n- Structure ID: part → pick it → price\n- DESIGN_VARIANCE: 6\n- VISUAL_DENSITY: 5\n- MOTION_INTENSITY: 4\n- WARMTH: 5\n";
+    const dials = "- Audience: parents\n- Decision: enrol\n- Questions: cost?; level?; teacher?\n- Evidence: prices; ages\n- Goal: trial booking\n- Facts: FACTS.md\n- Voice: plain\n- Scale: 16 · 24 · 40; 400 / 700\n- Structure ID: part → pick it → price\n- DESIGN_VARIANCE: 6\n- VISUAL_DENSITY: 5\n- MOTION_INTENSITY: 4\n- WARMTH: 5\n";
     const check = (value) => {
       const file = join(scratchRoot, "fidelity.md");
       writeFileSync(file, `${dials}- FIDELITY: ${value}\n`, "utf8");
@@ -117,7 +117,7 @@ describe("design-check.mjs", () => {
   });
 
   it("warns on Learned lines with no evidence, or too many of them", () => {
-    const base = "- Audience: parents\n- Decision: enrol\n- Questions: cost?; level?; teacher?\n- Evidence: prices; ages\n- Goal: trial booking\n- Facts: FACTS.md\n- Voice: plain\n- Structure ID: part → pick it → price\n- DESIGN_VARIANCE: 6\n- VISUAL_DENSITY: 5\n- MOTION_INTENSITY: 4\n- WARMTH: 5\n## Learned\n";
+    const base = "- Audience: parents\n- Decision: enrol\n- Questions: cost?; level?; teacher?\n- Evidence: prices; ages\n- Goal: trial booking\n- Facts: FACTS.md\n- Voice: plain\n- Scale: 16 · 24 · 40; 400 / 700\n- Structure ID: part → pick it → price\n- DESIGN_VARIANCE: 6\n- VISUAL_DENSITY: 5\n- MOTION_INTENSITY: 4\n- WARMTH: 5\n## Learned\n";
     const rules = (body) => {
       const file = join(scratchRoot, "learned.md");
       writeFileSync(file, base + body, "utf8");
@@ -140,13 +140,13 @@ describe("design-check.mjs", () => {
     };
     const bare = run("");
     assert.equal(bare.summary.failCount, 0);
-    assert.deepEqual(bare.warns.map((w) => w.rule).sort(), ["missing-facts", "missing-goal", "missing-voice"]);
-    assert.deepEqual(run("- Goal: none (internal tool)\n- Facts: none (tweak)\n- Voice: none (tweak)\n").summary, { failCount: 0, warnCount: 0 });
+    assert.deepEqual(bare.warns.map((w) => w.rule).sort(), ["missing-facts", "missing-goal", "missing-scale", "missing-voice"]);
+    assert.deepEqual(run("- Goal: none (internal tool)\n- Facts: none (tweak)\n- Voice: none (tweak)\n- Scale: none (tweak)\n").summary, { failCount: 0, warnCount: 0 });
   });
 
   it("warns when a BRAND.md sits beside DESIGN.md without a Brand line", () => {
     const dir = mkdtempSync(join(scratchRoot, "brand-"));
-    const body = "- Audience: parents\n- Decision: enrol\n- Questions: a?; b?; c?\n- Evidence: x; y\n- Goal: form\n- Facts: FACTS.md\n- Voice: plain\n- Structure ID: a → b → c\n- DESIGN_VARIANCE: 6\n- VISUAL_DENSITY: 5\n- MOTION_INTENSITY: 4\n- WARMTH: 5\n";
+    const body = "- Audience: parents\n- Decision: enrol\n- Questions: a?; b?; c?\n- Evidence: x; y\n- Goal: form\n- Facts: FACTS.md\n- Voice: plain\n- Scale: 16 · 24 · 40; 400 / 700\n- Structure ID: a → b → c\n- DESIGN_VARIANCE: 6\n- VISUAL_DENSITY: 5\n- MOTION_INTENSITY: 4\n- WARMTH: 5\n";
     writeFileSync(join(dir, "DESIGN.md"), body, "utf8");
     writeFileSync(join(dir, "BRAND.md"), "- logo: logo.svg\n", "utf8");
     assert.deepEqual(JSON.parse(runCheck([join(dir, "DESIGN.md"), "--json"]).stdout).warns.map((w) => w.rule), ["missing-brand-id"]);

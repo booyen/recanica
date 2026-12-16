@@ -17,6 +17,8 @@
  *   FAIL viewport-meta-missing  no viewport meta, so a phone shows the desktop layout shrunk
  *   FAIL console-error / http-error / tap-target-too-small / drawer-contrast
  *   FAIL header-rail-mismatch / rail-drift / stacked-headline / sibling-vertical-drift   (layout discipline, craft.md)
+ *   FAIL type-sizes-too-many (>8 sizes) / type-steps-too-close (2+ near-equal pairs) / heading-ratio-weak / buttons-compete / card-flat-text   (visual hierarchy, hierarchy.md)
+ *   WARN focal-crowded / spacing-flat / cta-looks-like-link / 7–8 text sizes / one near-equal pair
  *   WARN first-screen-empty  a gap over 35% of the first screen with nothing in it
  *   WARN remote-image        a picture linked from another site (run with --localize)
  * Waive one rule on one page with <!-- recanica-allow: <rule> (reason) -->.
@@ -163,6 +165,78 @@ async function measure(vp) {
     if (r.width && r.height && (r.height < 44 || r.width < 44)) add("FAIL", "tap-target-too-small", el, `${el.tagName.toLowerCase()}("${(el.textContent || el.getAttribute("aria-label") || "").trim().slice(0, 20)}") is ${Math.round(r.width)}×${Math.round(r.height)}, under 44px.`);
   }
 
+  // Visual hierarchy (references/hierarchy.md): a scale, a clear heading step, one primary action, cards with emphasis, rhythm.
+  {
+    const ownText = (el) => [...el.childNodes].filter((n) => n.nodeType === 3).map((n) => n.textContent).join(" ").replace(/\s+/g, " ").trim();
+    const items = [];
+    for (const el of document.querySelectorAll("body *")) {
+      if (!shown(el) || el.closest("svg,script,style,[aria-hidden=true]")) continue;
+      const t = ownText(el);
+      if (t.length < 2) continue;
+      const cs = getComputedStyle(el);
+      items.push({ el, chars: t.length, size: parseFloat(cs.fontSize), weight: parseInt(cs.fontWeight), color: cs.color, tag: el.tagName });
+    }
+    const bySize = new Map();
+    for (const i of items) bySize.set(Math.round(i.size), (bySize.get(Math.round(i.size)) ?? 0) + i.chars);
+    const sizes = [...bySize].filter(([, c]) => c >= 20).map(([z]) => z).sort((a, b) => a - b);
+    if (sizes.length > 8) add("FAIL", "type-sizes-too-many", document.body, `${sizes.length} different text sizes (${sizes.join(", ")}px). Keep a scale of 3 to 6 steps.`);
+    else if (sizes.length > 6) add("WARN", "type-sizes-too-many", document.body, `${sizes.length} text sizes (${sizes.join(", ")}px). 3 to 6 steps read as a scale.`);
+    const close = [];
+    for (let k = 1; k < sizes.length; k++) if (sizes[k - 1] >= 14 && sizes[k] / sizes[k - 1] < 1.15) close.push(`${sizes[k - 1]}/${sizes[k]}`);
+    if (close.length >= 2) add("FAIL", "type-steps-too-close", document.body, `Sizes ${close.join(", ")}px are almost the same, so they read as a mistake, not a step. Merge them or separate by 1.25× or more.`);
+    else if (close.length === 1) add("WARN", "type-steps-too-close", document.body, `Sizes ${close[0]}px are almost the same. Merge them or separate by 1.25× or more.`);
+
+    const bodyItems = items.filter((i) => !/^H[1-6]$/.test(i.tag) && !i.el.closest("h1,h2,h3,h4,h5,h6,button,nav,header,footer,a"));
+    const bodyBySize = new Map();
+    for (const i of bodyItems) bodyBySize.set(Math.round(i.size), (bodyBySize.get(Math.round(i.size)) ?? 0) + i.chars);
+    const body = [...bodyBySize].sort((a, b) => b[1] - a[1])[0]?.[0];
+    if (body) {
+      const hh = (tag) => items.find((i) => i.tag === tag);
+      const h1i = hh("H1"), h2i = hh("H2");
+      if (h1i && h1i.size / body < (vp.mobile ? 1.4 : 1.6)) add("FAIL", "heading-ratio-weak", h1i.el, `The main heading is ${h1i.size.toFixed(0)}px against ${body}px text (${(h1i.size / body).toFixed(2)}×). Make it at least ${vp.mobile ? "1.4" : "1.6"}×, so it clearly leads.`);
+      if (h2i && h2i.size / body < 1.25 && h2i.weight - 400 < 200) add("FAIL", "heading-ratio-weak", h2i.el, `Section headings are ${h2i.size.toFixed(0)}px and weight ${h2i.weight} against ${body}px text. Make them larger or clearly heavier.`);
+    }
+
+    // Buttons: solid-filled, readable as a button, distinct labels in one section compete.
+    const pageBg = (el) => { for (let p = el; p; p = p.parentElement) { const c = getComputedStyle(p).backgroundColor; if (!/rgba?\([^)]*,\s*0\)$|^transparent$/.test(c)) return c; } return "rgb(255, 255, 255)"; };
+    const solid = [...document.querySelectorAll("a, button, [role=button]")].filter((b) => {
+      if (!shown(b) || b.closest("nav,[role=navigation]") || ownText(b).length + (b.textContent || "").trim().length === 0) return false;
+      const cs = getComputedStyle(b), bg = cs.backgroundColor;
+      return !/rgba?\([^)]*,\s*0\)$|^transparent$/.test(bg) && bg !== pageBg(b.parentElement) && b.getBoundingClientRect().height >= 28;
+    });
+    const sectionOf = (b) => b.closest("section, header, main > *, footer") ?? document.body;
+    // A button repeated in sibling blocks (one per branch, level or plan) is one action offered several times, not competition.
+    const repeated = (b) => { for (let p = b.parentElement; p && p !== sectionOf(b); p = p.parentElement) { const sibs = [...(p.parentElement?.children ?? [])].filter((x) => x !== p && x.tagName === p.tagName && x.className === p.className); if (sibs.some((x) => solid.some((o) => x.contains(o)))) return true; } return false; };
+    const groups = new Map();
+    for (const b of solid.filter((x) => (x.textContent || "").trim().length >= 3 && !x.hasAttribute("aria-pressed") && !x.closest("[role=radiogroup],[role=tablist]") && !repeated(x))) { const k = sectionOf(b); groups.set(k, [...(groups.get(k) ?? []), b]); }
+    for (const [sec, list] of groups) {
+      const labels = new Map();
+      for (const b of list) labels.set((b.textContent || "").trim().toLowerCase().replace(/\s+/g, " "), getComputedStyle(b).backgroundColor);
+      const byColour = new Map();
+      for (const [label, bg] of labels) byColour.set(bg, [...(byColour.get(bg) ?? []), label]);
+      for (const [, names] of byColour) if (names.length >= 2 && !sec.matches("footer")) { add("FAIL", "buttons-compete", sec, `Buttons “${names.slice(0, 3).join("”, “")}” share one solid style in the same section, so nothing is the main action. Keep one filled; make the others outlined or plain.`); break; }
+    }
+    const cta = [...document.querySelectorAll("main a, main button, header a, header button")].find((b) => shown(b) && /(^|[\s_-])(btn|button|cta|primary)([\s_-]|$)/i.test(b.getAttribute("class") ?? ""));
+    if (cta && !solid.length) { const cs = getComputedStyle(cta); if (/rgba?\([^)]*,\s*0\)$|^transparent$/.test(cs.backgroundColor) && parseFloat(cs.borderTopWidth) === 0) add("WARN", "cta-looks-like-link", cta, `The main action “${(cta.textContent || "").trim().slice(0, 24)}” has no fill or border, so it reads as a link. Give it weight.`); }
+
+    // Cards whose text is all one style cannot be scanned.
+    const cardLike = (el) => { const cs = getComputedStyle(el); return el !== document.body && (parseFloat(cs.borderTopWidth) > 0 || cs.boxShadow !== "none" || (cs.backgroundColor !== pageBg(el.parentElement) && !/rgba?\([^)]*,\s*0\)$|^transparent$/.test(cs.backgroundColor))) && parseFloat(cs.borderRadius) > 0; };
+    const seenCards = new Set();
+    for (const el of document.querySelectorAll("main article, main li, main div, main section > *")) {
+      if (!shown(el) || !cardLike(el) || [...el.querySelectorAll("*")].some((d) => d !== el && cardLike(d) && d.getBoundingClientRect().width > el.getBoundingClientRect().width * 0.5)) continue;
+      const r = el.getBoundingClientRect();
+      if (r.width < 120 || r.width > vw * 0.7 || r.height < 60) continue;
+      const parts = [...el.querySelectorAll("*")].filter((d) => shown(d) && ownText(d).length >= 2 && !d.closest("svg,button,a[class*=btn]"));
+      const total = parts.reduce((n, d) => n + ownText(d).length, 0);
+      const styles = new Set(parts.map((d) => { const c = getComputedStyle(d); return Math.round(parseFloat(c.fontSize)) + "|" + c.fontWeight + "|" + c.color; }));
+      const lines = parts.reduce((n, d) => n + Math.max(1, Math.round(d.getBoundingClientRect().height / (parseFloat(getComputedStyle(d).lineHeight) || parseFloat(getComputedStyle(d).fontSize) * 1.3))), 0);
+      if (total >= 60 && lines >= 3 && styles.size === 1) {
+        const key = el.className + "|" + total;
+        if (!seenCards.has(el.className)) { seenCards.add(el.className); add("FAIL", "card-flat-text", el, `A card holds ${lines} lines of text in one size, weight and colour (“${ownText(parts[0]).slice(0, 30)}…”). Give it a title and make the key fact (price, time) stand out.`); }
+      }
+    }
+  }
+
   // Everything in the first screen, for the empty-gap test, and all text for the contrast pass.
   const boxes = [];
   for (const el of document.querySelectorAll("body *")) {
@@ -185,6 +259,32 @@ async function measure(vp) {
   for (const [t, b] of boxes) { gap = Math.max(gap, t - edge); edge = Math.max(edge, b); }
   gap = Math.max(gap, vh - edge);
   if (gap > vh * 0.35) add("WARN", "first-screen-empty", document.body, `A ${Math.round(gap)}px stretch of the first screen (${Math.round((gap / vh) * 100)}%) holds nothing. Is it deliberate?`);
+  // Focal crowding and spacing rhythm (warnings: both need judgement).
+  {
+    const sizesAll = [...document.querySelectorAll("p, li, dd, span, div")].filter((e) => shown(e) && [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim().length > 40));
+    const baseSize = sizesAll.length ? parseFloat(getComputedStyle(sizesAll[0]).fontSize) : 16;
+    const loud = [...document.querySelectorAll("h1,h2,h3,a,button,img,video,[role=button]")].filter((e) => {
+      if (!shown(e) || e.closest("nav,header,footer")) return false;
+      const r = e.getBoundingClientRect();
+      if (r.top > vh || r.bottom < 0 || r.width < 2) return false;
+      const cs = getComputedStyle(e);
+      if (/^H[1-3]$/.test(e.tagName)) return parseFloat(cs.fontSize) >= baseSize * 1.8;
+      if (/^(IMG|VIDEO)$/.test(e.tagName)) return r.width * r.height > innerWidth * vh * 0.25;
+      return !/rgba?\([^)]*,\s*0\)$|^transparent$/.test(cs.backgroundColor) && r.height >= 28;
+    });
+    if (loud.length > 4) add("WARN", "focal-crowded", document.body, `${loud.length} loud things compete on the first screen (big headings, filled buttons, large pictures). Pick one to lead and quiet the rest.`);
+    const secs = [...document.querySelectorAll("main > section, main > div > section")].filter(shown);
+    const inner = [], outer = [];
+    secs.forEach((sec, k) => {
+      const wrap = sec.children.length === 1 ? sec.children[0] : sec;
+      const kids = [...wrap.children].filter(shown);
+      for (let j = 1; j < kids.length; j++) inner.push(kids[j].getBoundingClientRect().top - kids[j - 1].getBoundingClientRect().bottom);
+      const next = secs[k + 1];
+      if (next) outer.push(next.getBoundingClientRect().top - sec.getBoundingClientRect().bottom + parseFloat(getComputedStyle(sec).paddingBottom) + parseFloat(getComputedStyle(next).paddingTop));
+    });
+    const med = (a) => [...a].sort((x, y) => x - y)[Math.floor(a.length / 2)];
+    if (inner.length >= 3 && outer.length >= 2 && med(outer) < 1.5 * Math.max(med(inner), 8)) add("WARN", "spacing-flat", document.body, `Space between sections (~${Math.round(med(outer))}px) is barely more than space inside them (~${Math.round(med(inner))}px), so groups blur together. Make gaps between groups at least 2× the gaps within.`);
+  }
   return { found, texts: texts.slice(0, 400) };
 }
 
