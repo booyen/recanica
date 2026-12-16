@@ -44,11 +44,17 @@ export function findBrowser() {
       }
     } catch {}
   }
+  // Anything on PATH (nix, snap, brew, custom installs, CI images)
+  const onPath = [];
+  for (const dir of (process.env.PATH ?? "").split(process.platform === "win32" ? ";" : ":").filter(Boolean)) {
+    for (const n of ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "chrome", "microsoft-edge", "brave-browser", "brave"]) onPath.push(join(dir, process.platform === "win32" ? n + ".exe" : n));
+  }
   return [
     process.env.CHROME_PATH,
     ...["Google Chrome", "Chromium", "Microsoft Edge", "Brave Browser"].map(mac),
     ...linux,
     ...pw,
+    ...onPath,
     ...win("Google\\Chrome\\Application\\chrome.exe"),
     ...win("Microsoft\\Edge\\Application\\msedge.exe"),
   ].find((p) => p && existsSync(p));

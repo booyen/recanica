@@ -19,10 +19,10 @@
  * Exit: 0 pass · 1 blockers or bad evidence · 2 usage
  */
 import { spawnSync } from "node:child_process";
-import { existsSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
-import { LAYERS, classify } from "./qc-rules.mjs";
+import { ANCHORS, CRITERIA, LAYERS, anchorText, classify, total } from "./qc-rules.mjs";
 import { verify as gateVerify } from "./visual-gate.mjs";
 
 const HERE = dirname(fileURLToPath(import.meta.url));
@@ -60,6 +60,19 @@ export function verifyAll(base, evidencePath) {
     if (f.severity === "blocker" && !problems.some((p) => p.rule === f.rule)) problems.push({ ...f, severity: "blocker" });
     if (f.severity === "major" && !f.waived && !isAcked(f, acks)) problems.push({ rule: "qc-major-unacknowledged", layer: "process", severity: "blocker", msg: `Major finding [${f.rule}] ${f.file} is neither fixed nor acknowledged. Fix it, or add {rule: "${f.rule}", file: "${f.file}", reason: "…15+ characters…"} to "acknowledged" in the evidence.` });
   }
+  if (ev?.rubric?.length) {
+      const uncited = ev.rubric.filter((r) => String(r.cite ?? "").trim().length < 10).map((r) => r.section);
+    if (uncited.length) problems.push({ rule: "qc-score-uncited", layer: "process", severity: "blocker", msg: `Every score cites what it rests on: a screenshot file or a measurement, in "cite" (10+ characters). Missing for: ${uncited.slice(0, 4).join(", ")}${uncited.length > 4 ? ", …" : ""}.` });
+    // Blind second pass on the worst three: scored again without looking at the first scores; a gap of 2+ on any criterion needs a written reconciliation.
+    const worst = [...ev.rubric].sort((a, b) => total(a) - total(b)).slice(0, 3);
+    const second = new Map((ev.rubric2 ?? []).map((r) => [r.section, r]));
+    for (const w of worst) {
+      const r2 = second.get(w.section);
+      if (!r2 || !CRITERIA.every((c) => [0, 1, 2].includes(r2[c]))) { problems.push({ rule: "qc-second-pass-missing", layer: "process", severity: "blocker", msg: `Score ${w.section} again, blind (do not look at the first scores): add {section, ${CRITERIA.join(", ")}} to "rubric2".` }); continue; }
+      const gap = CRITERIA.filter((c) => Math.abs(r2[c] - w[c]) >= 2);
+      if (gap.length && String(r2.reconciled ?? "").trim().length < 20) problems.push({ rule: "qc-score-drift", layer: "process", severity: "blocker", msg: `${w.section}: the two passes differ by 2 on ${gap.join(", ")} (${gap.map((c) => `${w[c]} vs ${r2[c]}`).join("; ")}). Look again and write in "reconciled" (20+ characters) which is right and why.` });
+    }
+  }
   const seen = new Set();
   return { ok: !problems.length, problems: problems.filter((p) => { const k = p.rule + p.file + p.msg; return seen.has(k) ? false : seen.add(k); }), gate, ev };
 }
@@ -82,7 +95,7 @@ async function main() {
   if (args.includes("--verify")) {
     const v = verifyAll(base, evidencePath);
     for (const n of v.gate.notes ?? []) console.log(`NOTE  ${n}`);
-    const group = (p) => (/^qc-(rubric-missing|weak-section|critique-missing)$/.test(p.rule) || ["hierarchy", "content", "originality", "brand"].includes(p.layer) ? "quality" : "defects");
+    const group = (p) => (/^qc-(rubric-missing|weak-section|critique-missing|score-uncited|second-pass-missing|score-drift)$/.test(p.rule) || ["hierarchy", "content", "originality", "brand"].includes(p.layer) ? "quality" : "defects");
     for (const g of ["defects", "quality"]) console.log(`${g.toUpperCase().padEnd(8)} ${v.problems.some((p) => group(p) === g) ? "FAIL" : "PASS"}  (${g === "defects" ? "defects, access, evidence" : "hierarchy, content, originality, brand, section scores, critique"})`);
     for (const p of v.problems) console.log(`FAIL  [${p.layer ?? "process"}] ${p.rule}  ${p.msg}`);
     const ev = v.ev;
@@ -111,6 +124,13 @@ async function main() {
     if (j) { ran.push("fresh-check"); add("fresh-check", j.filter((p) => p.tooClose).map((p) => ({ rule: "too-close", level: "WARN", file: p.b, msg: `${p.a} and ${p.b} are the same on ${p.same.join(", ")}. Make the new one differ in art direction.` }))); }
   }
 
+  // Originality between mockups of one project: pages that share fonts, palette, effects and order are one design twice.
+  const pages = statSync(root).isDirectory() ? readdirSync(root).filter((n) => /\.html$/i.test(n) && n !== "index.html").sort().map((n) => join(root, n)) : [];
+  if (pages.length >= 2) {
+    const j = json(node("fresh-check.mjs", [...pages, "--json"]));
+    if (j) { ran.push("fresh-check"); add("fresh-check", j.filter((p) => p.tooClose).map((p) => ({ rule: "too-close", level: "WARN", file: p.b, msg: `${p.a} and ${p.b} share ${p.same.join(", ")}. If they are meant as different directions, change the art direction, not only the colours.` }))); }
+  }
+
   // Rendered step: the gate writes the evidence file with screenshots, measurements and section crops.
   const gateArgs = [target, "--json", ...["--out", "--waive", "--drawer-selector", "--theme-selector"].flatMap((f) => (flagOf(args, f) !== null ? [f, flagOf(args, f)] : []))];
   const g = node("visual-gate.mjs", gateArgs);
@@ -123,6 +143,9 @@ async function main() {
   // Same rule, same page, same place seen by two scripts is one finding.
   const seen = new Set();
   const merged = findings.filter((f) => { const k = [f.rule, f.file, f.where, f.msg].join("|"); return seen.has(k) ? false : seen.add(k); });
+  ev.rubricGuide = `Score each section 0-2 on four criteria against these anchors, and add a "cite" (the screenshot file or measurement the score rests on):\n${anchorText()}\nThen, WITHOUT looking at those scores, score the three weakest sections again into "rubric2" (same fields); a gap of 2 on any criterion needs "reconciled".`;
+  ev.anchors = ANCHORS;
+  ev.rubric2 = [];
   ev.report = { version: 1, ran, findings: merged, waived, counts: Object.fromEntries(LAYERS.map((l) => [l, Object.fromEntries(["blocker", "major", "minor"].map((s) => [s, merged.filter((f) => f.layer === l && f.severity === s).length]))])) };
   ev.acknowledged = existsSync(evidencePath) && JSON.parse(readFileSync(evidencePath, "utf8")).runId === ev.runId ? (JSON.parse(readFileSync(evidencePath, "utf8")).acknowledged ?? []) : [];
   writeFileSync(evidencePath, JSON.stringify(ev, null, 2));

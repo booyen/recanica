@@ -70,7 +70,7 @@ node <path-to-this-skill>/scripts/qc.mjs <target-dir> --verify   # must PASS bef
 
 ## 4. Quality Review (Required, with Evidence)
 - Open **every screenshot** in `<target>/qc/` (fold and full page at 375 and 1280, the open phone menu, every section crop). Judge crops, faces cut off, heroes that feel empty, the seams between sections (`scripts/seam-shots.mjs`).
-- **Score every section** (`references/qc.md`): add `rubric` entries `{section, answers, hierarchy, fresh, fit, note}`, each 0–2. A weak section (any 0, or under 6) is fixed or justified in writing. Write at least **3 critique items** `{weakness, status: fixed|justified, note}`. Fix, re-run `qc.mjs` (a re-run resets scores), then `--verify`.
+- **Score every section** (`references/qc.md`): add `rubric` entries `{section, answers, hierarchy, fresh, fit, cite, note}`, each 0–2 against the written anchors in the evidence (`rubricGuide`), `cite` naming the screenshot or measurement. Then score the three weakest again, blind, into `rubric2`. A weak section (any 0, or under 6) is fixed or justified in writing. Write at least **3 critique items** `{weakness, status: fixed|justified, note}`. Fix, re-run `qc.mjs` (a re-run resets scores), then `--verify`.
 - Run the 10-point **Creative Director Roast** (`references/critique.md`), fix the top 3 real weaknesses, re-run. No browser tool? Say plainly that visual inspection was not performed.
 - **Attach the screenshots verify lists, show the person the worst three sections, and report every `OVERRIDDEN` and `ACKNOWLEDGED` line** (each has a written reason of 15+ characters).
 
