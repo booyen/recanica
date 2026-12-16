@@ -1,4 +1,24 @@
-# Quality: passing the checks is not the same as being good
+# QC: one run that checks defects and quality
+
+`node <skill>/scripts/qc.mjs <dir>` is the only QC command. It runs the same steps on every project: intake (`DESIGN.md`), source checks, the rendered gate, then merges everything into `<dir>/qc/qc-evidence.json`. Design and layout stay free; QC is where the rigour lives. **Both halves must pass: defects, and quality.**
+
+| Layer | Half | Checks | Leans on |
+|---|---|---|---|
+| defects | defects | broken, cut off, overflow, unloaded, flush against an edge | WCAG 1.4.10 reflow |
+| access | defects | contrast, tap targets, focus, labels, reduced motion | WCAG 1.4.3, 2.4.7, 2.5.8 |
+| hierarchy | quality | type scale, focal point, main action, rhythm | Nielsen 4, 8 |
+| content | quality | reader's questions, real actions, place, facts, hours, SEO basics | Nielsen 1, 2, 5 |
+| originality | quality | stacked defaults, sameness between mockups | `slop.md` |
+| brand | quality | supplied assets used | `brand.md` |
+| process | both | evidence present, fresh, reviewed | |
+
+Rules and their layer live in `scripts/qc-rules.mjs`. The same rule has the same layer whichever script finds it.
+
+**Severity:** `blocker` (a script FAIL) stops the run and is fixed or waived in the page (`<!-- recanica-allow: rule (reason, 15+ characters) -->`). `major` (a script WARN) is fixed, or acknowledged in the evidence under `acknowledged: [{rule, file, reason}]` (reason 15+ characters). `minor` is reported only.
+
+**Quality is not optional.** `qc.mjs --verify` prints `DEFECTS` and `QUALITY` separately. A page with no defects still fails quality until every section has a 0–2 score (answers, hierarchy, fresh, fit), weak sections are fixed or justified, 3+ critique items are written, and every major is fixed or acknowledged.
+
+Use `--before old-look.json` to compare against an earlier look, `--localize` to download linked images, `--waive "<reason>"` only when the user agreed to skip a missing browser. The sections below describe the rendered-page rules.
 
 The measured gates find defects. This step asks whether each section is *good for the reader*, and the gate makes the answer visible and hard to skip. Everything here can be overridden with a written reason the person sees; nothing is a silent block.
 
