@@ -16,11 +16,14 @@ const PLACEHOLDER_RE = /\b(?:lorem ipsum|TBD|TODO|TK)\b/i;
 
 const TEMPLATE = `# DESIGN.md
 
-## Audience (inferred first, references/audience.md)
+## Audience (inferred first, references/audience.md) and copy (references/marketing.md; "none (reason)" skips)
 - Audience: [primary reader, who decides and pays; secondary at most two]
 - Decision: [what they decide here, what it costs them, what makes them hesitate]
 - Questions: [top 3–5 ranked questions in their words, separated by ;]
 - Evidence: [fact behind each claim, separated by ;  e.g. prices in RM; class list by age; address]
+- Goal: [the one conversion this page serves, e.g. WhatsApp enquiry, trial booking, form]
+- Facts: [FACTS.md · N given · N site · N missing]
+- Voice: [reader's words, language, reading level]
 
 ## Brief
 - Domain & Reader: [Product / user urgency]
@@ -169,6 +172,14 @@ if (!existsSync(targetPath)) {
         fix: "Read the site and brief again and cite the facts, or mark single claims as guess and tell the user.",
       });
     }
+  }
+
+  for (const [name, rule, msg] of [
+    ["Goal", "missing-goal", "No conversion goal for the page"],
+    ["Facts", "missing-facts", "No fact sheet line, so details may be invented"],
+    ["Voice", "missing-voice", "No voice line (reader's words, language, reading level)"],
+  ]) {
+    if (isBlank(field(name))) warns.push({ rule, line: 1, msg, fix: `Add "- ${name}: …" (references/marketing.md), or "- ${name}: none (reason)" to skip.` });
   }
 
   let learned = 0;

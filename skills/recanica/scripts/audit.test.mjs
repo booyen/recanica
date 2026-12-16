@@ -197,4 +197,11 @@ describe("audit.mjs v3.1", () => {
     const waived = runAudit({ "a.html": page(`<div class="coach-photo">${svg}</div>`, "<!-- recanica-allow: drawn-photo-slot (illustration is the chosen lead) -->") });
     assert.ok(!waived.data.fails.some((f) => f.rule === "drawn-photo-slot"));
   });
+
+  it("warns, never fails, on invented urgency wording", () => {
+    const { exitCode, data } = runAudit({ "u.html": '<!DOCTYPE html><html lang="en"><head><title>T</title></head><body><main><h1>Classes</h1><p>Only 3 spots left. Offer ends today.</p></main></body></html>' });
+    assert.ok(data.warns.some((w) => w.rule === "fake-urgency"));
+    assert.ok(!data.fails.some((f) => f.rule === "fake-urgency"));
+    void exitCode;
+  });
 });

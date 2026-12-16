@@ -2,6 +2,8 @@
 
 Never invent marketing copy or ship generic *"Everything you need"* placeholder sections. Derive structure from **real product reality**, then translate every feature for human clarity.
 
+For facts, headlines, voice, proof, offers and conversion, see `marketing.md`.
+
 ## 1. Outside-In Value Translation (Mandatory)
 Every headline, section title, and card must answer **"What does the buyer get or avoid?"** in plain English within **5 seconds**.
 
