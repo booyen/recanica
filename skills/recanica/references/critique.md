@@ -13,7 +13,7 @@ Inspect real screenshots honestly — **fix all visual, structural, and copy def
 2. **Spec-to-UI Firewall:** Zero URS/SRS IDs, scenario labels, wireframe notes, `.md`/code trivia, dev state-preview buttons, or fake proof metrics (`"10,000+ teams"`, gray fake logos)?
 3. **Originality & Anti-Cloning:** Does a redesign change what was asked to change, with a reason for what stayed?
 4. **Grayscale Wireframe, Placement & Balance Test:** For each section, name what balances its heaviest part, and why each button sits where it does. Strip color and fonts mentally — can you say why this content has this layout? “It is the usual one” and “it is unusual” both fail.
-5. **Surface & Visual Hygiene:** Are the colours, surfaces and effects chosen for this brand, or left over from a framework or an AI habit? Is everything readable?
+5. **Surface & Visual Hygiene:** Are the colours, surfaces and effects chosen for this brand, or left over from a framework or an AI habit (see `slop.md`: a coloured bar on rounded cards, violet gradients, glass, glow, three identical icon cards, stock hero)? Is everything readable?
 6. **Section Rhythm, Breathing Room & Headline Budget:** Is there one clear focus on the first screen? Check **2.5×–4× macro/micro spacing separation** between unrelated groups, **hero `<h1>` `<= 3` lines on desktop (`1280px`)** (no 4–5 line narrow towers).
 7. **Bento & Media Substance:** Does each picture show something real and needed? No uniform `icon + heading + subtitle` filler grids?
 8. **Dashboard & Mobile IA Fit:** Does app chrome match the persona's 80% loop with concise signal discipline and bottom-thumb ergonomics on mobile?

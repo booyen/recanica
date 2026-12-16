@@ -134,7 +134,7 @@ skills/recanica/
 ├── SKILL.md                      # Core Creativity + Guard loop, 4 craft dials, ≤30-line DESIGN.md cap
 ├── scripts/
 │   ├── audit.mjs                 # Zero-dep guard (slop, a11y/unlabeled inputs, focus, punctuation, --json)
-│   ├── habit-check.mjs           # warns on unsupported warm ground / serif headline
+│   ├── habit-check.mjs           # warns on common AI defaults (see references/slop.md)
 │   ├── fact-check.mjs            # warns on prices, phones, dates, counts no fact sheet contains
 │   ├── brand-check.mjs           # with BRAND.md: warns if a supplied logo or fixed font is unused
 │   ├── marketing-check.mjs       # warns on SEO basics and untracked primary actions
