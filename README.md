@@ -136,7 +136,7 @@ skills/recanica/
 │   ├── audit.mjs                 # Zero-dep guard (slop, a11y/unlabeled inputs, focus, punctuation, --json)
 │   ├── habit-check.mjs           # warns on unsupported warm ground / serif headline
 │   ├── fact-check.mjs            # warns on prices, phones, dates, counts no fact sheet contains
-│   ├── brand-check.mjs           # with BRAND.md: warns on missing logo, over-used colour, unlisted font
+│   ├── brand-check.mjs           # with BRAND.md: warns on missing logo or over-used colour
 │   ├── marketing-check.mjs       # warns on SEO basics and untracked primary actions
 │   ├── design-check.mjs          # DESIGN.md validator & --init scaffold (≤30 lines, dials 1–10)
 │   ├── mockup-frame.mjs          # Canonical Next.js-style floating preview frame (Desktop/375px Mobile)

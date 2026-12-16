@@ -4,7 +4,7 @@
  * Reads BRAND.md (see references/brand.md) and compares the page with it.
  *   WARN brand-logo-missing  the supplied logo file is not shown
  *   WARN brand-colour-heavy  a brand colour is written far more often than its share on the source (25+ points over)
- *   WARN brand-font          a font in the page's CSS is not in the brand sheet
+ *   WARN brand-font          a font the sheet marks (required) is not used (other fonts, cards, shadows, radius are free)
  * Skip with <!-- recanica-allow: brand (reason) -->. No BRAND.md: nothing to check.
  * Usage: node scripts/brand-check.mjs <dir|file.html> [--brand BRAND.md] [--json]
  */
@@ -35,7 +35,7 @@ if (brandPath && existsSync(brandPath)) {
   const share = new Map();
   for (const m of lineOf("colou?rs?").matchAll(/(#[0-9a-f]{3,6})\b[^|#]*?~\s*(\d+)\s*%/gi)) share.set(hex(m[1]), +m[2] / 100);
   const logoFiles = [...lineOf("logo").matchAll(/([\w./-]+\.(?:svg|png|jpe?g|webp))/gi)].map((m) => basename(m[1]).toLowerCase());
-  const fonts = [...lineOf("fonts?").matchAll(/([A-Z][\w ]+?)(?:\s*\(|\s*·|\s*\||,|$)/g)].map((m) => m[1].trim().toLowerCase()).filter(Boolean);
+  const fonts = [...sheet.matchAll(/^\s*[-*]?\s*fonts?\s*:(.*)$/gim)].flatMap((m) => [...m[1].matchAll(/([A-Z][\w ]*?)\s*\(required\)/g)].map((x) => x[1].trim().toLowerCase()));
 
   const pages = files.filter((f) => extname(f) === ".html");
   const cssOf = (f) => (extname(f) === ".css" ? readFileSync(f, "utf8") : [...readFileSync(f, "utf8").matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]).join("\n"));
@@ -56,8 +56,8 @@ if (brandPath && existsSync(brandPath)) {
       }
     }
     if (fonts.length) {
-      const used = new Set([...css.matchAll(/font-family\s*:\s*([^;}]+)/gi)].flatMap((m) => m[1].split(",").map((f) => f.replace(/["']/g, "").trim().toLowerCase())).filter((f) => f && !/^(serif|sans-serif|monospace|system-ui|ui-[a-z-]+|inherit|-apple-system|blinkmacsystemfont|var\(.*)$/.test(f)));
-      for (const f of used) if (!fonts.some((b) => f.includes(b) || b.includes(f))) warns.push({ file: rel, rule: "brand-font", msg: `Font “${f}” is not in the brand sheet (${fonts.join(", ")}).` });
+      const used = css.toLowerCase();
+      for (const f of fonts) if (!used.includes(f)) warns.push({ file: rel, rule: "brand-font", msg: `Required font “${f}” (marked in the brand sheet) is not used in this page.` });
     }
   }
 }

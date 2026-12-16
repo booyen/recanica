@@ -1,35 +1,34 @@
-# Brand lock: when a brand or guidelines exist
+# Brand vibe: keep what makes it recognisably theirs, free everything else
 
-If the client has a brand (a logo, a guidelines PDF, an existing site with a clear identity), the brand is fixed before design starts. It is a default you scale to the job: a full sheet for a redesign, a few lines for one page, nothing for a brand-new business (say “no brand: new business”). Nothing here fails a build; `brand-check.mjs` only warns.
+If the client has a brand, lock **three things** and leave the rest to creativity. The brand must never flatten the design into a copy of their old site. Scale it to the job: a few lines for a page, nothing for a new business (say “no brand: new business”). Nothing here fails a build; `brand-check.mjs` only warns.
 
-## 1. Extract a brand sheet (before designing)
-Read the guidelines, the logo files and the live site, and write `BRAND.md` beside `DESIGN.md`, one fact per line, each with where you found it:
+## 1. What is locked
+- **Logo:** the supplied file, unaltered (§3).
+- **Colours, with rough proportions:** the palette and about how much of the page each covers on the client’s own work, so the page feels like theirs (a sparing accent stays sparing).
+- **Tone:** the overall feel and voice in a line or two (warm and plain, sharp and technical, playful), taken from their words and work.
+
+## 2. What is free
+Cards, shadows, radius, buttons, layout, type, imagery and motion are **not** part of the brand unless the client’s guidelines explicitly require them. Do not copy the old card style, shadow or corner radius to look “on brand”. Fonts are free too, unless the guidelines name them as required: then mark that line `(required)`. When references and a brand both exist, references lend layout and structure; the brand lends only the three locked things.
+So with a fixed palette, directions can still differ widely in layout, type, shape, imagery and density.
+
+## 3. Write a short sheet (before designing)
+`BRAND.md` beside `DESIGN.md`, a few lines, each with where you found it:
 ```text
-- brand: DK Chess Academy | source: dkchess.example/brand.pdf
-- logo: assets/logo.svg (mark), assets/logo-white.svg (on dark) | clear space 1x, min 24px
-- colour: ink #1d1d1b ~15% | cream #f5f0e1 ~55% | red #c8102e ~5% accent | gold #d4a017 ~5%
-- font: Fraunces (headings) · Inter (text) | source: site CSS
-- shape: radius 8px, buttons solid and square-cornered, cards with a 1px border
-- photo style: real children at boards, natural light, no staged stock
+- brand: DK Chess Academy | source: dkchess.example
+- logo: assets/logo.svg, assets/logo-white.svg (on dark)
+- colour: cream #f5f0e1 ~55% | ink #1d1d1b ~35% | red #c8102e ~5% accent | gold #d4a017 ~5%
+- tone: friendly, plain, a little proud of the results
+- required: none (guidelines do not fix fonts, cards or radius)
 ```
-**Share (`~%`) says how much of the page each colour covers on the client’s own work**, measured or estimated from their site or guidelines, not from taste. An accent that covers 5% there must not become 40% here.
-Give the brand an ID in `DESIGN.md`: `Brand: dk-chess (BRAND.md)`, or `Brand: none (reason)`.
-
-## 2. Precedence
-1. **The user’s words** beat everything.
-2. **The brand sheet** beats reference sites: logo, colours and their proportions, fonts, shape and photo style stay as written. Where the guidelines are silent, you may decide, and say so.
-3. **Reference sites** (`reference-board.md`) lend **layout, structure, pacing and behaviour only**, never colour, type or imagery, when a brand exists.
-So with a fixed palette the directions differ in layout, type scale, imagery and density, not in a new hue (`existing.md` §4).
-
-## 3. Use the real logo
-Place the supplied logo file at the sizes and clear space the guidelines give. Do not redraw, recolour, stretch or approximate it. No logo file: use a plain typographic `LOGO` placeholder and say it is one (`SKILL.md` §1).
+Optional: `- font: Fraunces (required)` only when guidelines demand it. Give the brand an ID in `DESIGN.md`: `Brand: dk-chess (BRAND.md)`, or `Brand: none (reason)`.
+Place the logo at readable size with clear space; never redraw, recolour or stretch it. No logo file: a plain typographic `LOGO` placeholder, said to be one.
 
 ## 4. Check it
 `node scripts/brand-check.mjs <dir>` (reads `BRAND.md` beside the target, or `--brand file`) warns when:
-- the page does not show the supplied logo file;
-- a brand colour appears far more often than its share on the source (more than 25 points above it);
-- a font in headings or text is not in the sheet.
-It counts how often each colour is written in the page’s CSS, a rough guide to coverage. Look at the screenshots too, and waive a warning with `<!-- recanica-allow: brand (reason) -->` when the page has a good reason.
+- the supplied logo file is not on the page;
+- a brand colour is written far more often than its share on the source (more than 25 points over);
+- a font marked `(required)` is not used.
+It counts how often each colour is written in the page’s CSS, a rough guide only. Judge the screenshots too, and waive a warning with `<!-- recanica-allow: brand (reason) -->` when the page has a good reason.
 
-## 5. Lessons when references and a brand both exist
-Check the mockups against the sheet before showing them, line by line. A palette used correctly but in the wrong proportion (cream as a heavy ground where the client uses it sparingly) still reads as a different brand. Keep the studied references for structure and say which traits each lent.
+## 5. Lesson
+A palette used correctly but in the wrong proportion (cream as a heavy ground where the client uses it sparingly) reads as a different brand. Proportion and tone carry the feeling; component styling does not need to match.

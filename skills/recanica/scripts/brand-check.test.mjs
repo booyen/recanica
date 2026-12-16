@@ -14,7 +14,7 @@ const run = (files) => {
   for (const [n, c] of Object.entries(files)) writeFileSync(join(dir, n), c);
   return JSON.parse(execFileSync(process.execPath, [SCRIPT, dir, "--json"], { encoding: "utf8" })).warns.map((w) => w.rule).sort();
 };
-const BRAND = "- logo: assets/logo.svg (mark)\n- colour: cream #f5f0e1 ~55% | red #c8102e ~5% accent | ink #1d1d1b ~40%\n- font: Fraunces (headings) · Inter (text)\n";
+const BRAND = "- logo: assets/logo.svg (mark)\n- colour: cream #f5f0e1 ~55% | red #c8102e ~5% accent | ink #1d1d1b ~40%\n- tone: warm and plain\n";
 const page = (css, body = '<img src="assets/logo.svg" alt="DK">') => `<html><head><style>${css}</style></head><body>${body}</body></html>`;
 
 describe("brand-check.mjs", () => {
@@ -25,8 +25,13 @@ describe("brand-check.mjs", () => {
     const css = "body{background:#f5f0e1;color:#1d1d1b;font-family:Inter,sans-serif} h1{font-family:Fraunces,serif;color:#1d1d1b} .a{background:#f5f0e1} .b{background:#f5f0e1} .btn{background:#c8102e}";
     assert.deepEqual(run({ "BRAND.md": BRAND, "a.html": page(css) }), []);
   });
-  it("warns on a missing logo, an over-used accent and an unlisted font", () => {
+  it("leaves fonts free unless the sheet marks one required", () => {
+    const css = "body{font-family:Roboto,sans-serif;background:#f5f0e1} .a{background:#f5f0e1}";
+    assert.deepEqual(run({ "BRAND.md": BRAND, "a.html": page(css) }), []);
+    assert.deepEqual(run({ "BRAND.md": BRAND + "- font: Fraunces (required)\n", "a.html": page(css) }), ["brand-font"]);
+  });
+  it("warns on a missing logo, and an over-used accent", () => {
     const css = "body{font-family:Roboto,sans-serif;background:#c8102e} .a{background:#c8102e} .b{color:#c8102e} .c{border-color:#c8102e} .d{color:#1d1d1b} .e{background:#f5f0e1}";
-    assert.deepEqual(run({ "BRAND.md": BRAND, "a.html": page(css, "<p>No logo</p>") }), ["brand-colour-heavy", "brand-font", "brand-logo-missing"]);
+    assert.deepEqual(run({ "BRAND.md": BRAND, "a.html": page(css, "<p>No logo</p>") }), ["brand-colour-heavy", "brand-logo-missing"]);
   });
 });
