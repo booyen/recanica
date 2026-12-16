@@ -6,7 +6,7 @@
  *   node scripts/design-check.mjs --init [path/to/DESIGN.md] [--force]
  */
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
-import { dirname, relative, resolve } from "node:path";
+import { dirname, join, relative, resolve } from "node:path";
 
 const DIALS = ["DESIGN_VARIANCE", "VISUAL_DENSITY", "MOTION_INTENSITY", "WARMTH"];
 const FIDELITIES = ["wireframe", "midfi", "hifi"];
@@ -180,6 +180,10 @@ if (!existsSync(targetPath)) {
     ["Voice", "missing-voice", "No voice line (reader's words, language, reading level)"],
   ]) {
     if (isBlank(field(name))) warns.push({ rule, line: 1, msg, fix: `Add "- ${name}: …" (references/marketing.md), or "- ${name}: none (reason)" to skip.` });
+  }
+
+  if (existsSync(join(dirname(targetPath), "BRAND.md")) && !/^\s*[-*]?\s*Brand\s*:/im.test(raw)) {
+    warns.push({ rule: "missing-brand-id", line: 1, msg: "BRAND.md exists but DESIGN.md has no Brand line", fix: 'Add "- Brand: <id> (BRAND.md)" so the brand sheet is part of the brief (references/brand.md).' });
   }
 
   let learned = 0;

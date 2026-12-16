@@ -143,4 +143,14 @@ describe("design-check.mjs", () => {
     assert.deepEqual(bare.warns.map((w) => w.rule).sort(), ["missing-facts", "missing-goal", "missing-voice"]);
     assert.deepEqual(run("- Goal: none (internal tool)\n- Facts: none (tweak)\n- Voice: none (tweak)\n").summary, { failCount: 0, warnCount: 0 });
   });
+
+  it("warns when a BRAND.md sits beside DESIGN.md without a Brand line", () => {
+    const dir = mkdtempSync(join(scratchRoot, "brand-"));
+    const body = "- Audience: parents\n- Decision: enrol\n- Questions: a?; b?; c?\n- Evidence: x; y\n- Goal: form\n- Facts: FACTS.md\n- Voice: plain\n- Structure ID: a → b → c\n- DESIGN_VARIANCE: 6\n- VISUAL_DENSITY: 5\n- MOTION_INTENSITY: 4\n- WARMTH: 5\n";
+    writeFileSync(join(dir, "DESIGN.md"), body, "utf8");
+    writeFileSync(join(dir, "BRAND.md"), "- logo: logo.svg\n", "utf8");
+    assert.deepEqual(JSON.parse(runCheck([join(dir, "DESIGN.md"), "--json"]).stdout).warns.map((w) => w.rule), ["missing-brand-id"]);
+    writeFileSync(join(dir, "DESIGN.md"), body + "- Brand: dk (BRAND.md)\n", "utf8");
+    assert.deepEqual(JSON.parse(runCheck([join(dir, "DESIGN.md"), "--json"]).stdout).summary, { failCount: 0, warnCount: 0 });
+  });
 });
