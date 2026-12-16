@@ -3,8 +3,7 @@
  * Recanica brand check (zero dependencies, Node 20+). Warnings only, exit 0.
  * Reads BRAND.md (see references/brand.md) and compares the page with it.
  *   WARN brand-logo-missing  the supplied logo file is not shown
- *   WARN brand-colour-heavy  a brand colour is written far more often than its share on the source (25+ points over)
- *   WARN brand-font          a font the sheet marks (required) is not used (other fonts, cards, shadows, radius are free)
+ *   WARN brand-font          a font marked (fixed by the user) is not used. Colours, cards, shadows, tone are never checked.
  * Skip with <!-- recanica-allow: brand (reason) -->. No BRAND.md: nothing to check.
  * Usage: node scripts/brand-check.mjs <dir|file.html> [--brand BRAND.md] [--json]
  */
@@ -31,11 +30,8 @@ const warns = [];
 if (brandPath && existsSync(brandPath)) {
   const sheet = readFileSync(brandPath, "utf8");
   const lineOf = (name) => sheet.match(new RegExp(`^\\s*[-*]?\\s*${name}\\s*:(.*)$`, "im"))?.[1] ?? "";
-  const hex = (h) => (h.length === 4 ? "#" + [...h.slice(1)].map((c) => c + c).join("") : h).toLowerCase();
-  const share = new Map();
-  for (const m of lineOf("colou?rs?").matchAll(/(#[0-9a-f]{3,6})\b[^|#]*?~\s*(\d+)\s*%/gi)) share.set(hex(m[1]), +m[2] / 100);
   const logoFiles = [...lineOf("logo").matchAll(/([\w./-]+\.(?:svg|png|jpe?g|webp))/gi)].map((m) => basename(m[1]).toLowerCase());
-  const fonts = [...sheet.matchAll(/^\s*[-*]?\s*fonts?\s*:(.*)$/gim)].flatMap((m) => [...m[1].matchAll(/([A-Z][\w ]*?)\s*\(required\)/g)].map((x) => x[1].trim().toLowerCase()));
+  const fonts = [...sheet.matchAll(/^\s*[-*]?\s*fonts?\s*:(.*)$/gim)].flatMap((m) => [...m[1].matchAll(/([A-Z][\w ]*?)\s*\((?:required|fixed by the user)\)/g)].map((x) => x[1].trim().toLowerCase()));
 
   const pages = files.filter((f) => extname(f) === ".html");
   const cssOf = (f) => (extname(f) === ".css" ? readFileSync(f, "utf8") : [...readFileSync(f, "utf8").matchAll(/<style[^>]*>([\s\S]*?)<\/style>/gi)].map((m) => m[1]).join("\n"));
@@ -47,17 +43,9 @@ if (brandPath && existsSync(brandPath)) {
       warns.push({ file: rel, rule: "brand-logo-missing", msg: `The supplied logo (${logoFiles.join(", ")}) is not on the page. Place the real file, or mark the element data-brand-logo if it is inlined.` });
     }
     const css = cssOf(file);
-    if (share.size) {
-      const counts = new Map([...share.keys()].map((h) => [h, 0]));
-      for (const m of css.matchAll(/#[0-9a-f]{3,6}\b/gi)) if (counts.has(hex(m[0]))) counts.set(hex(m[0]), counts.get(hex(m[0])) + 1);
-      const total = [...counts.values()].reduce((a, b) => a + b, 0);
-      if (total >= 6) for (const [h, n] of counts) if (n >= 3 && n / total - share.get(h) > 0.25) {
-        warns.push({ file: rel, rule: "brand-colour-heavy", msg: `${h} is ${Math.round((n / total) * 100)}% of the brand colour use here but ~${Math.round(share.get(h) * 100)}% on the client’s own work. Use it more sparingly, or say why.` });
-      }
-    }
     if (fonts.length) {
       const used = css.toLowerCase();
-      for (const f of fonts) if (!used.includes(f)) warns.push({ file: rel, rule: "brand-font", msg: `Required font “${f}” (marked in the brand sheet) is not used in this page.` });
+      for (const f of fonts) if (!used.includes(f)) warns.push({ file: rel, rule: "brand-font", msg: `Fixed font “${f}” (marked in the brand sheet) is not used in this page.` });
     }
   }
 }

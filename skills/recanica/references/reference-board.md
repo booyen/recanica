@@ -2,8 +2,6 @@
 
 Pages made without real references drift toward the agent’s own habits (the same ground, the same type, the same cards). A reference board puts real work in front of you first. It is a **default you scale to the job**, not a gate: no script fails for a small board, and skipping or shrinking it is fine when you say why in one line (`Field:` in `DESIGN.md`).
 
-When the client has a brand, the brand sheet wins and references lend layout, structure and behaviour only (`brand.md` §2).
-
 ## 1. Scale it to the job
 | Job | Board |
 |---|---|
