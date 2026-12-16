@@ -139,6 +139,12 @@ const WARN_RULES = [
     fix: "Name the exact action (e.g. 'Copy install command', 'Inspect source').",
   },
   {
+    id: "fake-urgency",
+    re: /\b(?:only \d+ (?:spots?|seats?|places?|left)|(?:offer|sale|deal) ends (?:today|tonight|soon|in \d+)|hurry|last chance|limited time (?:only|offer)|selling fast|countdown)\b/gi,
+    msg: "Urgency or scarcity wording: is it real, dated and confirmed by the owner?",
+    fix: "Keep only true, dated urgency (\"Term 2 starts 3 March\"). Remove invented scarcity or countdowns (references/marketing.md §7).",
+  },
+  {
     id: "border-stripe-slop",
     re: /\b(?:border-l-4|border-left:\s*[3-9]px\s+solid)\b/g,
     msg: "Decorative thick left-border stripe on card",
