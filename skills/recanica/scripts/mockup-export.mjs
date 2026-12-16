@@ -7,7 +7,7 @@
 import { spawn } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, realpathSync, rmSync, statSync, writeFileSync } from "node:fs";
 import { createServer } from "node:http";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { extname, join, resolve, sep } from "node:path";
 import { pathToFileURL } from "node:url";
 import { crc32 } from "node:zlib";
@@ -31,13 +31,24 @@ const A4 = { width: 794, height: 1123 };
 const PDF_MAX_PX = 19000; // PDF readers cap a page at 200in
 
 export function findBrowser() {
+  if (process.env.RECANICA_NO_BROWSER) return undefined; // lets tests and users prove the no-browser path
   const mac = (n) => `/Applications/${n}.app/Contents/MacOS/${n}`;
   const win = (p) => [process.env.PROGRAMFILES, process.env["PROGRAMFILES(X86)"], process.env.LOCALAPPDATA].filter(Boolean).map((r) => join(r, p));
   const linux = ["google-chrome", "google-chrome-stable", "chromium", "chromium-browser", "microsoft-edge", "brave-browser"].map((n) => `/usr/bin/${n}`);
+  // Playwright's own download (cloud containers often have only this): chromium-*/chrome-linux*/chrome
+  const pw = [];
+  for (const base of [process.env.PLAYWRIGHT_BROWSERS_PATH, "/opt/pw-browsers", join(homedir(), ".cache", "ms-playwright")].filter(Boolean)) {
+    try {
+      for (const d of readdirSync(base).filter((n) => /^chromium-\d+$/.test(n)).sort().reverse()) {
+        for (const sub of readdirSync(join(base, d)).filter((n) => /^chrome-linux/.test(n))) pw.push(join(base, d, sub, "chrome"));
+      }
+    } catch {}
+  }
   return [
     process.env.CHROME_PATH,
     ...["Google Chrome", "Chromium", "Microsoft Edge", "Brave Browser"].map(mac),
     ...linux,
+    ...pw,
     ...win("Google\\Chrome\\Application\\chrome.exe"),
     ...win("Microsoft\\Edge\\Application\\msedge.exe"),
   ].find((p) => p && existsSync(p));

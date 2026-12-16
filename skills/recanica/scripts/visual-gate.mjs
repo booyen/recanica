@@ -1,296 +1,422 @@
 #!/usr/bin/env node
 /**
- * Recanica v3.1 Browser Visual Gate Helper (zero repo dependencies).
- * Dynamically imports playwright / playwright-core from the user's environment when run.
+ * Recanica Visual Gate (zero dependencies, uses the installed Chrome/Edge/Brave/Chromium, or Playwright's download).
+ * REQUIRED before showing work (SKILL.md §4). Renders every page at 375px and 1280px, saves screenshots,
+ * measures what source code cannot show, and writes <dir>/qc/qc-evidence.json (file hashes, screenshots, findings,
+ * a critique to fill). `--verify` then refuses missing, stale or unreviewed evidence.
+ *
+ *   FAIL qc-not-run          no browser found: nothing was checked, and that is never a pass
+ *   FAIL text-contrast       text below 4.5:1 (3:1 large) against what is really behind it, photos included
+ *   FAIL logo-stretched      a logo drawn more than 4% away from its file's proportions
+ *   FAIL header-too-tall     phone header over 30% of the first screen
+ *   FAIL header-pushed-down  header starts more than 120px from the top
+ *   FAIL heading-below-fold  phone h1 starts below 70% of the first screen
+ *   FAIL heading-squeezed    a heading squeezed into under half its row (4+ lines) or one word per line
+ *   FAIL image-unloaded      an image that did not load (blocked host, wrong path)
+ *   FAIL overflow-x          the page scrolls sideways
+ *   FAIL viewport-meta-missing  no viewport meta, so a phone shows the desktop layout shrunk
+ *   FAIL console-error / http-error / tap-target-too-small / drawer-contrast
+ *   FAIL header-rail-mismatch / rail-drift / stacked-headline / sibling-vertical-drift   (layout discipline, craft.md)
+ *   WARN first-screen-empty  a gap over 35% of the first screen with nothing in it
+ *   WARN remote-image        a picture linked from another site (run with --localize)
+ * Waive one rule on one page with <!-- recanica-allow: <rule> (reason) -->.
+ *
  * Usage:
- *   node scripts/visual-gate.mjs <url> [--out <dir>] [--drawer-selector <css>] [--theme-selector <css>] [--json] [--help]
+ *   node scripts/visual-gate.mjs <dir|file.html|http url> [--out <dir>] [--json] [--waive "<reason the user agreed>"]
+ *                                [--drawer-selector <css>] [--theme-selector <css>]
+ *   node scripts/visual-gate.mjs <dir> --verify [--out <dir>]     checks the evidence; exit 1 unless it is fresh, clean and reviewed
+ *   node scripts/visual-gate.mjs <dir> --localize                 downloads pictures linked from other sites into <dir>/assets/img and rewrites the links
+ * Exit: 0 pass · 1 findings, missing browser or bad evidence · 2 usage error
  */
-import { mkdirSync } from "node:fs";
-import { resolve } from "node:path";
+import { createHash, randomUUID } from "node:crypto";
+import { existsSync, mkdirSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
+import { basename, dirname, extname, join, relative, resolve, sep } from "node:path";
+import { pathToFileURL } from "node:url";
+import { inflateSync } from "node:zlib";
+import { findBrowser, open, withBrowser } from "./mockup-export.mjs";
 
-function printHelp() {
-  console.log(`Usage: node visual-gate.mjs <url> [options]
+export const VIEWPORTS = [
+  { width: 375, height: 812, mobile: true },
+  { width: 1280, height: 800, mobile: false },
+];
+const SKIP_DIRS = new Set(["qc", "exports", "node_modules", ".git"]);
 
-Options:
-  --out <dir>               Directory for captured screenshots (default: ./visual-gate-out)
-  --drawer-selector <css>   CSS selector for the mobile navigation drawer trigger
-  --theme-selector <css>    CSS selector for Light/Dark theme toggle button
-  --json                    Emit structured JSON summary
-  --help                    Show this help message
-
-Exit codes:
-  0  Visual gate passed (0 console errors, 0 failed HTTP >=400 requests, 0 overflow, drawer/targets clean)
-  1  Visual defects detected or invalid arguments
-  2  Playwright unavailable in current environment (Honesty Rule: no visual inspection performed)`);
+/** sha256 of every file the page depends on (not qc/ itself). */
+export function hashTree(dir) {
+  const out = {};
+  (function walk(d) {
+    for (const e of readdirSync(d, { withFileTypes: true })) {
+      if (e.name.startsWith(".") || SKIP_DIRS.has(e.name)) continue;
+      const full = join(d, e.name);
+      if (e.isDirectory()) walk(full);
+      else if (statSync(full).size < 30e6) out[relative(dir, full)] = createHash("sha256").update(readFileSync(full)).digest("hex");
+    }
+  })(dir);
+  return out;
 }
 
-const args = process.argv.slice(2);
-if (args.includes("--help") || args.length === 0) {
-  printHelp();
-  process.exit(args.includes("--help") ? 0 : 1);
-}
-
-const jsonMode = args.includes("--json");
-const readFlag = (flag, fallback) => {
-  const idx = args.indexOf(flag);
-  return idx !== -1 && args[idx + 1] && !args[idx + 1].startsWith("-") ? args[idx + 1] : fallback;
-};
-
-const url = args.find((a, idx) => !a.startsWith("-") && args[idx - 1] !== "--out" && args[idx - 1] !== "--drawer-selector" && args[idx - 1] !== "--theme-selector");
-const outDir = resolve(process.cwd(), readFlag("--out", "visual-gate-out"));
-const drawerSelector = readFlag("--drawer-selector", '[aria-label*="menu" i], [data-mobile-menu-trigger]');
-const themeSelector = readFlag("--theme-selector", '[aria-label*="theme" i], [data-theme-toggle]');
-
-if (!url) {
-  console.error("visual-gate: missing target <url>. Pass --help for usage.");
-  process.exit(1);
-}
-
-async function loadPlaywright() {
-  for (const pkg of ["playwright", "playwright-core"]) {
-    try {
-      const mod = await import(pkg);
-      if (mod?.chromium) return mod.chromium;
-    } catch {
-      // try next package
+/** Minimal PNG reader: 8-bit RGB or RGBA, not interlaced (what Chrome writes). */
+export function decodePng(buf) {
+  let pos = 8, w = 0, h = 0, type = 0;
+  const idat = [];
+  while (pos < buf.length) {
+    const len = buf.readUInt32BE(pos), kind = buf.toString("ascii", pos + 4, pos + 8);
+    if (kind === "IHDR") { w = buf.readUInt32BE(pos + 8); h = buf.readUInt32BE(pos + 12); type = buf[pos + 17]; if (buf[pos + 16] !== 8 || buf[pos + 20]) throw new Error("Unsupported PNG"); }
+    if (kind === "IDAT") idat.push(buf.subarray(pos + 8, pos + 8 + len));
+    pos += 12 + len;
+  }
+  const bpp = type === 6 ? 4 : type === 2 ? 3 : 0;
+  if (!bpp) throw new Error("Unsupported PNG colour type " + type);
+  const raw = inflateSync(Buffer.concat(idat)), stride = w * bpp, px = Buffer.alloc(h * stride);
+  for (let y = 0; y < h; y++) {
+    const f = raw[y * (stride + 1)], src = y * (stride + 1) + 1, dst = y * stride;
+    for (let x = 0; x < stride; x++) {
+      const a = x >= bpp ? px[dst + x - bpp] : 0, b = y ? px[dst - stride + x] : 0, c = x >= bpp && y ? px[dst - stride + x - bpp] : 0;
+      const v = raw[src + x];
+      px[dst + x] = (f === 0 ? v : f === 1 ? v + a : f === 2 ? v + b : f === 3 ? v + ((a + b) >> 1) : v + (Math.abs(b - c) < Math.abs(a - c) && Math.abs(b - c) <= Math.abs(a + b - 2 * c) ? a : Math.abs(a - c) <= Math.abs(a + b - 2 * c) ? b : c) ) & 255;
+      if (f === 4) { const p = a + b - c, pa = Math.abs(p - a), pb = Math.abs(p - b), pc = Math.abs(p - c); px[dst + x] = (v + (pa <= pb && pa <= pc ? a : pb <= pc ? b : c)) & 255; }
     }
   }
-  return null;
+  return { w, h, bpp, px };
 }
 
-const chromium = await loadPlaywright();
-if (!chromium) {
-  const msg = "Playwright is not installed in this environment — visual inspection was NOT performed (Honesty Rule). Install playwright in your project to run visual-gate.mjs.";
-  if (jsonMode) {
-    console.log(JSON.stringify({ status: "unavailable", url, message: msg }, null, 2));
-  } else {
-    console.error(`visual-gate · UNAVAILABLE\n  ${msg}`);
+const lin = (v) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+const lum = ([r, g, b]) => 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+export const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05); };
+
+/** Runs inside the page. Returns findings that need no pixels, plus every piece of text to be sampled. */
+async function measure(vp) {
+  const found = [], texts = [];
+  const add = (level, rule, el, msg) => found.push({ level, rule, msg, where: el.tagName.toLowerCase() + (el.id ? "#" + el.id : el.classList[0] ? "." + el.classList[0] : "") });
+  const root = document.scrollingElement;
+  root.style.scrollBehavior = "auto";
+  const tick = () => new Promise((r) => setTimeout(r, 60));
+  for (let y = 0; y < Math.min(root.scrollHeight, 40000); y += innerHeight) { scrollTo(0, y); await tick(); }
+  scrollTo(0, 0);
+  await tick();
+  const vw = innerWidth, vh = innerHeight;
+  const shown = (el) => el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+
+  for (const e of window.__qcErrors ?? []) found.push({ level: "FAIL", rule: "console-error", where: "console", msg: String(e).slice(0, 160) });
+  for (const r of performance.getEntriesByType("resource")) if (r.responseStatus >= 400) found.push({ level: "FAIL", rule: "http-error", where: "network", msg: `${r.responseStatus} ${r.name.slice(0, 120)}` });
+  if (vp.mobile && vw !== vp.width) add("FAIL", "viewport-meta-missing", document.body, `A phone shows this page ${vw}px wide, not ${vp.width}px. Add <meta name="viewport" content="width=device-width, initial-scale=1">.`);
+  if (root.scrollWidth > vw + 1) add("FAIL", "overflow-x", document.body, `The page is ${root.scrollWidth}px wide in a ${vw}px window, so it scrolls sideways.`);
+
+  const header = [...document.querySelectorAll("body > header, header, [role=banner], body > nav")].find(shown);
+  if (header) {
+    const r = header.getBoundingClientRect();
+    if (r.top > 120) add("FAIL", "header-pushed-down", header, `The header starts ${Math.round(r.top)}px from the top of the page.`);
+    if (vp.mobile && r.height > vh * 0.3) add("FAIL", "header-too-tall", header, `The phone header is ${Math.round(r.height)}px, ${Math.round((r.height / vh) * 100)}% of the first screen. Collapse the menu, keep one row.`);
   }
-  process.exit(2);
-}
+  const h1 = [...document.querySelectorAll("h1")].find(shown);
+  if (vp.mobile && h1 && h1.getBoundingClientRect().top > vh * 0.7) add("FAIL", "heading-below-fold", h1, `The main heading starts at ${Math.round(h1.getBoundingClientRect().top)}px of a ${vh}px screen. Bring it up.`);
 
-mkdirSync(outDir, { recursive: true });
-const browser = await chromium.launch({ headless: true });
-
-const issues = [];
-const screenshots = [];
-
-async function checkViewport(name, viewport) {
-  const context = await browser.newContext({ viewport });
-  const page = await context.newPage();
-  const consoleErrors = [];
-  const failedRequests = [];
-
-  page.on("console", (msg) => {
-    if (msg.type() === "error") consoleErrors.push(msg.text());
-  });
-  page.on("pageerror", (err) => {
-    consoleErrors.push(err.message);
-  });
-  page.on("response", (res) => {
-    if (res.status() >= 400) failedRequests.push(`${res.status()} ${res.url()}`);
-  });
-
-  await page.goto(url, { waitUntil: "networkidle" });
-  const shotPath = resolve(outDir, `${name}.png`);
-  await page.screenshot({ path: shotPath, fullPage: true });
-  screenshots.push(shotPath);
-
-  const overflow = await page.evaluate(() => ({
-    scrollWidth: document.documentElement.scrollWidth,
-    innerWidth: window.innerWidth,
-  }));
-  if (overflow.scrollWidth > overflow.innerWidth + 1) {
-    issues.push({ viewport: name, rule: "horizontal-overflow", detail: `scrollWidth (${overflow.scrollWidth}) > innerWidth (${overflow.innerWidth})` });
+  for (const h of document.querySelectorAll("h1,h2")) {
+    if (!shown(h)) continue;
+    const r = h.getBoundingClientRect(), pr = h.parentElement.getBoundingClientRect(), cs = getComputedStyle(h);
+    const lh = parseFloat(cs.lineHeight) || parseFloat(cs.fontSize) * 1.2, lines = Math.round(r.height / lh);
+    const words = h.textContent.trim().split(/\s+/).length;
+    if ((lines >= 4 && r.width < pr.width * 0.5) || (words >= 3 && lines >= words)) add("FAIL", "heading-squeezed", h, `“${h.textContent.trim().slice(0, 30)}” is squeezed into ${Math.round(r.width)}px (${lines} lines). Give it the room.`);
   }
-  for (const e of consoleErrors) issues.push({ viewport: name, rule: "console-error", detail: e });
-  for (const r of failedRequests) issues.push({ viewport: name, rule: "http-error", detail: r });
 
-  const headerMismatch = await page.evaluate(() => {
-    const vw = window.innerWidth;
-    const brandEl = document.querySelector("header a, header .brand-link, header [class*='brand']");
-    const h1 = document.querySelector("main h1, h1");
-    if (!brandEl || !h1) return null;
-    const br = brandEl.getBoundingClientRect();
-    const hr = h1.getBoundingClientRect();
-    if (br.width === 0 || hr.width === 0) return null;
-    const centered = Math.abs(hr.left - (vw - hr.right)) <= 24;
-    const anchoredOffset = Boolean(h1.closest("[data-offset-rail]"));
-    const drift = Math.abs(br.left - hr.left);
-    if (drift > 4 && !centered && !anchoredOffset) {
-      return `Unscrolled header brand left=${Math.round(br.left)}px vs hero <h1> left=${Math.round(hr.left)}px (drift ${Math.round(drift)}px > 4px)`;
+  for (const img of document.images) {
+    if (!shown(img)) continue;
+    const src = img.currentSrc || img.src || "";
+    if (img.complete && img.naturalWidth === 0) add("FAIL", "image-unloaded", img, `Did not load: ${src.slice(0, 80)}. If the host is blocked or the path is wrong the hero renders empty.`);
+    else if (/^https?:/i.test(src) && !/^https?:\/\/(localhost|127\.)/.test(src)) add("WARN", "remote-image", img, `Linked from another site: ${src.slice(0, 80)}. Download it into the project (run visual-gate.mjs <dir> --localize) so it cannot disappear.`);
+    const isLogo = /logo|brand/i.test([img.className, img.id, img.alt, src.slice(0, 200)].join(" ")) || (header && img === header.querySelector("img"));
+    if (isLogo && img.naturalWidth && img.naturalHeight && ["fill", ""].includes(getComputedStyle(img).objectFit)) {
+      const r = img.getBoundingClientRect(), natural = img.naturalWidth / img.naturalHeight, drawn = r.width / r.height;
+      if (r.width > 4 && Math.abs(drawn / natural - 1) > 0.04) add("FAIL", "logo-stretched", img, `The logo is drawn ${r.width.toFixed(0)}×${r.height.toFixed(0)} but its file is ${img.naturalWidth}×${img.naturalHeight}. Set one dimension to auto.`);
     }
-    return null;
-  });
-  if (headerMismatch) issues.push({ viewport: name, rule: "header-rail-mismatch", detail: headerMismatch });
-
-  if (viewport.width >= 1024) {
-    const geometryIssues = await page.evaluate(() => {
-      const found = [];
-      const vw = window.innerWidth;
-      const brandEl = document.querySelector("header a, header .brand-link, header [class*='brand']");
-      const headerInner = document.querySelector("header .header-inner, header > div, header");
-      const refEl = brandEl || headerInner;
-      const refLeft = refEl ? refEl.getBoundingClientRect().left : null;
-
-      if (refLeft !== null) {
-        for (const h of document.querySelectorAll("main h1, main h2")) {
-          const rect = h.getBoundingClientRect();
-          if (rect.width === 0 || rect.height === 0) continue;
-          const centered = Math.abs(rect.left - (vw - rect.right)) <= 24;
-          const anchoredOffset = Boolean(h.closest("[data-offset-rail]"));
-          const inRightSplit = rect.left >= vw * 0.42;
-          if (Math.abs(rect.left - refLeft) > 16 && !centered && !anchoredOffset && !inRightSplit) {
-            found.push({
-              rule: "rail-drift",
-              detail: `${h.tagName.toLowerCase()}("${(h.textContent || "").trim().slice(0, 36)}") left=${Math.round(rect.left)}px vs header rail=${Math.round(refLeft)}px`,
-            });
-          }
-        }
-      }
-
-      const h1 = document.querySelector("main h1, h1");
-      if (h1) {
-        const rect = h1.getBoundingClientRect();
-        const lh = parseFloat(getComputedStyle(h1).lineHeight);
-        if (rect.height > 0 && Number.isFinite(lh) && lh > 0) {
-          const lines = Math.round(rect.height / lh);
-          if (lines >= 4) {
-            found.push({
-              rule: "stacked-headline",
-              detail: `Hero <h1> wraps to ${lines} lines (target <= 3 lines on desktop)`,
-            });
-          }
-        }
-      }
-
-      for (const row of document.querySelectorAll("main section *")) {
-        const cs = getComputedStyle(row);
-        if (cs.display !== "grid" && cs.display !== "flex") continue;
-        const kids = [...row.children].filter((el) => {
-          const r = el.getBoundingClientRect();
-          return r.width > 0 && r.height > 0;
-        });
-        if (kids.length !== 2) continue;
-        const rRow = row.getBoundingClientRect();
-        const rA = kids[0].getBoundingClientRect();
-        const rB = kids[1].getBoundingClientRect();
-        if (rB.left >= rA.right - 4) {
-          const bHasTextCta = Boolean(kids[1].querySelector("p, a, button"));
-          const bHasMedia = Boolean(kids[1].querySelector("svg, img, canvas"));
-          if (rB.top - rRow.top > 90 && rA.top - rRow.top < 24 && bHasTextCta && !bHasMedia) {
-            found.push({
-              rule: "sibling-vertical-drift",
-              detail: `Right text/CTA column drops ${Math.round(rB.top - rRow.top)}px below row top beside sibling`,
-            });
-          }
-        }
-      }
-
-      return found;
-    });
-    for (const g of geometryIssues) issues.push({ viewport: name, rule: g.rule, detail: g.detail });
   }
 
-  if (viewport.width <= 480) {
-    // Tap targets check (>= 44px on header interactive elements)
-    const smallTargets = await page.evaluate(() => {
-      const bad = [];
-      for (const el of document.querySelectorAll("header button, header a, nav button, nav a")) {
-        const rect = el.getBoundingClientRect();
-        if (rect.width === 0 || rect.height === 0) continue;
-        if (rect.height < 44 || rect.width < 44) {
-          bad.push(`${el.tagName.toLowerCase()}("${(el.textContent || el.getAttribute("aria-label") || "").trim()}") ${Math.round(rect.width)}x${Math.round(rect.height)}`);
+  // Layout discipline (references/craft.md): rails, stacked headlines, drifting columns, tap targets.
+  const brandEl = document.querySelector("header a, header .brand-link, header [class*='brand']");
+  const hero = document.querySelector("main h1, h1");
+  if (brandEl && hero) {
+    const br = brandEl.getBoundingClientRect(), hr = hero.getBoundingClientRect();
+    if (br.width && hr.width && Math.abs(br.left - hr.left) > 4 && Math.abs(hr.left - (vw - hr.right)) > 24 && !hero.closest("[data-offset-rail]")) add("FAIL", "header-rail-mismatch", hero, `Header brand left=${Math.round(br.left)}px vs h1 left=${Math.round(hr.left)}px (drift ${Math.round(Math.abs(br.left - hr.left))}px > 4px).`);
+  }
+  if (vw >= 1024) {
+    const refLeft = (brandEl || document.querySelector("header"))?.getBoundingClientRect().left ?? null;
+    if (refLeft !== null) for (const h of document.querySelectorAll("main h1, main h2")) {
+      const r = h.getBoundingClientRect();
+      if (!r.width || !r.height) continue;
+      if (Math.abs(r.left - refLeft) > 16 && Math.abs(r.left - (vw - r.right)) > 24 && !h.closest("[data-offset-rail]") && r.left < vw * 0.42) add("FAIL", "rail-drift", h, `${h.tagName.toLowerCase()}("${h.textContent.trim().slice(0, 36)}") left=${Math.round(r.left)}px vs header rail=${Math.round(refLeft)}px`);
+    }
+    if (hero) {
+      const lh = parseFloat(getComputedStyle(hero).lineHeight), lines = Math.round(hero.getBoundingClientRect().height / lh);
+      if (lh > 0 && lines >= 4) add("FAIL", "stacked-headline", hero, `Hero <h1> wraps to ${lines} lines (target <= 3 lines on desktop).`);
+    }
+    for (const row of document.querySelectorAll("main section *")) {
+      const d = getComputedStyle(row).display;
+      if (d !== "grid" && d !== "flex") continue;
+      const kids = [...row.children].filter((el) => { const r = el.getBoundingClientRect(); return r.width > 0 && r.height > 0; });
+      if (kids.length !== 2) continue;
+      const rr = row.getBoundingClientRect(), a = kids[0].getBoundingClientRect(), b = kids[1].getBoundingClientRect();
+      if (b.left >= a.right - 4 && b.top - rr.top > 90 && a.top - rr.top < 24 && kids[1].querySelector("p, a, button") && !kids[1].querySelector("svg, img, canvas")) add("FAIL", "sibling-vertical-drift", kids[1], `Right text column drops ${Math.round(b.top - rr.top)}px below the row top beside its sibling.`);
+    }
+  }
+  if (vw <= 480) for (const el of document.querySelectorAll("header button, header a, nav button, nav a")) {
+    const r = el.getBoundingClientRect();
+    if (r.width && r.height && (r.height < 44 || r.width < 44)) add("FAIL", "tap-target-too-small", el, `${el.tagName.toLowerCase()}("${(el.textContent || el.getAttribute("aria-label") || "").trim().slice(0, 20)}") is ${Math.round(r.width)}×${Math.round(r.height)}, under 44px.`);
+  }
+
+  // Everything in the first screen, for the empty-gap test, and all text for the contrast pass.
+  const boxes = [];
+  for (const el of document.querySelectorAll("body *")) {
+    if (!shown(el) || el.closest("svg,script,style")) continue;
+    const own = [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim());
+    if (!own && !/^(BUTTON|INPUT|IMG|VIDEO|SELECT|TEXTAREA)$/.test(el.tagName)) continue;
+    const r = el.getBoundingClientRect();
+    if (r.width < 2 || r.height < 2) continue;
+    if (r.top <= vh && !(el.tagName === "IMG" && r.height > vh * 0.5)) boxes.push([Math.max(0, r.top), Math.min(vh, r.bottom)]);
+    if (!own || el.closest("[aria-hidden=true],[disabled]")) continue;
+    const cs = getComputedStyle(el);
+    let opacity = 1;
+    for (let p = el; p; p = p.parentElement) opacity *= parseFloat(getComputedStyle(p).opacity);
+    const range = document.createRange(), rects = [];
+    for (const n of el.childNodes) if (n.nodeType === 3 && n.textContent.trim()) { range.selectNodeContents(n); for (const q of range.getClientRects()) if (q.width > 1 && q.height > 1) rects.push([q.left, q.top + scrollY, q.width, q.height]); }
+    if (rects.length) texts.push({ rects, color: cs.color, opacity, size: parseFloat(cs.fontSize), bold: parseInt(cs.fontWeight) >= 700, text: el.textContent.trim().slice(0, 40), where: el.tagName.toLowerCase() + (el.classList[0] ? "." + el.classList[0] : "") });
+  }
+  boxes.sort((a, b) => a[0] - b[0]);
+  let edge = 0, gap = 0;
+  for (const [t, b] of boxes) { gap = Math.max(gap, t - edge); edge = Math.max(edge, b); }
+  gap = Math.max(gap, vh - edge);
+  if (gap > vh * 0.35) add("WARN", "first-screen-empty", document.body, `A ${Math.round(gap)}px stretch of the first screen (${Math.round((gap / vh) * 100)}%) holds nothing. Is it deliberate?`);
+  return { found, texts: texts.slice(0, 400) };
+}
+
+/** Collects the text of the page (drawer open, theme toggled…) so the contrast pass can run again on that state. */
+async function collectTexts() {
+  const texts = [];
+  const shown = (el) => el.checkVisibility({ opacityProperty: true, visibilityProperty: true });
+  for (const el of document.querySelectorAll("body *")) {
+    if (!shown(el) || el.closest("svg,script,style,[aria-hidden=true],[disabled]")) continue;
+    if (![...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim())) continue;
+    const cs = getComputedStyle(el);
+    let opacity = 1;
+    for (let p = el; p; p = p.parentElement) opacity *= parseFloat(getComputedStyle(p).opacity);
+    const range = document.createRange(), rects = [];
+    for (const n of el.childNodes) if (n.nodeType === 3 && n.textContent.trim()) { range.selectNodeContents(n); for (const q of range.getClientRects()) if (q.width > 1 && q.height > 1) rects.push([q.left, q.top + scrollY, q.width, q.height]); }
+    if (rects.length) texts.push({ rects, color: cs.color, opacity, size: parseFloat(cs.fontSize), bold: parseInt(cs.fontWeight) >= 700, text: el.textContent.trim().slice(0, 40), where: el.tagName.toLowerCase() + (el.classList[0] ? "." + el.classList[0] : "") });
+  }
+  return texts.slice(0, 400);
+}
+
+const TEXTLESS = "*{color:transparent!important;-webkit-text-fill-color:transparent!important;text-shadow:none!important;caret-color:transparent!important}svg text{fill:transparent!important}::placeholder{color:transparent!important}";
+const HOOK = "window.__qcErrors=[];const ce=console.error;console.error=function(){window.__qcErrors.push([...arguments].join(' '));ce.apply(console,arguments)};addEventListener('error',e=>window.__qcErrors.push(e.message||'error'));addEventListener('unhandledrejection',e=>window.__qcErrors.push('unhandled rejection: '+(e.reason&&e.reason.message||e.reason)));";
+
+function contrastFindings(texts, shot, rule = "text-contrast") {
+  const out = [];
+  const parse = (c) => { const m = c.match(/rgba?\(\s*(\d+)[ ,]+(\d+)[ ,]+(\d+)(?:[ ,/]+([\d.]+))?/); return m ? { rgb: [+m[1], +m[2], +m[3]], a: m[4] === undefined ? 1 : +m[4] } : null; };
+  for (const t of texts) {
+    const fg = parse(t.color);
+    if (!fg) continue;
+    const alpha = fg.a * t.opacity, ratios = [];
+    for (const [x, y, w, h] of t.rects) for (let i = 0; i < 5; i++) for (let j = 0; j < 3; j++) {
+      const px = Math.round(x + ((i + 0.5) / 5) * w), py = Math.round(y + ((j + 0.5) / 3) * h);
+      if (px < 0 || px >= shot.w || py < 0 || py >= shot.h) continue;
+      const o = (py * shot.w + px) * shot.bpp, bg = [shot.px[o], shot.px[o + 1], shot.px[o + 2]];
+      ratios.push(ratio(fg.rgb.map((c, k) => Math.round(alpha * c + (1 - alpha) * bg[k])), bg));
+    }
+    if (ratios.length < 3) continue;
+    ratios.sort((a, b) => a - b);
+    const worst = ratios[Math.floor(ratios.length * 0.15)];
+    const need = t.size >= 24 || (t.size >= 18.66 && t.bold) ? 3 : 4.5;
+    if (worst < need - 0.05) out.push({ level: "FAIL", rule, where: t.where, msg: `“${t.text}” is ${worst.toFixed(1)}:1 against what is behind it (needs ${need}:1). Darken the text, lighten the ground, or add a scrim behind it.` });
+  }
+  return out;
+}
+
+/** Texts made invisible, so the pixels under them are what the reader's eye gets. */
+async function pixelsBehindText(browser, width, height) {
+  await browser.evaluate(`(() => { const s = document.createElement("style"); s.id = "qc-textless"; s.textContent = ${JSON.stringify(TEXTLESS)}; document.head.append(s); })()`);
+  const bare = await browser.cdp("Page.captureScreenshot", { format: "png", captureBeyondViewport: true, clip: { x: 0, y: 0, width, height: Math.min(height, 7000), scale: 1 } });
+  await browser.evaluate(`document.getElementById("qc-textless")?.remove()`);
+  return decodePng(Buffer.from(bare.data, "base64"));
+}
+
+export async function run(targets, outDir, { drawerSelector, themeSelector } = {}) {
+  const results = [];
+  await withBrowser(async (browser) => {
+    await browser.cdp("Page.addScriptToEvaluateOnNewDocument", { source: HOOK });
+    for (const [name, url, file] of targets) {
+      const src = file ? readFileSync(file, "utf8") : "";
+      const page = { page: name, shots: {}, findings: [] };
+      const stem = basename(name, extname(name)).replace(/[^\w-]+/g, "_") || "page";
+      const record = (found, width) => {
+        for (const f of found) {
+          if (new RegExp(`recanica-allow:\\s*${f.rule}\\s*\\(`, "i").test(src)) continue;
+          const same = page.findings.find((p) => p.rule === f.rule && p.where === f.where && p.msg === f.msg);
+          if (same) { if (!same.widths.includes(width)) same.widths.push(width); } else page.findings.push({ ...f, widths: [width] });
         }
-      }
-      return bad;
-    });
-    for (const s of smallTargets) issues.push({ viewport: name, rule: "tap-target-too-small", detail: s });
-
-    // Open mobile drawer + check WCAG contrast across default and toggled theme
-    const drawerTrigger = page.locator(drawerSelector).first();
-    if ((await drawerTrigger.count()) > 0 && (await drawerTrigger.isVisible())) {
-      const inspectDrawerContrast = async (label) => {
-        await drawerTrigger.click();
-        await page.waitForTimeout(200);
-        const drawerShot = resolve(outDir, `${name}-drawer-${label}.png`);
-        await page.screenshot({ path: drawerShot });
-        screenshots.push(drawerShot);
-
-        const contrastFailures = await page.evaluate(() => {
-          const parseRgb = (str) => {
-            const m = str.match(/rgba?\((\d+),\s*(\d+),\s*(\d+)(?:,\s*([\d.]+))?\)/);
-            return m ? { r: +m[1], g: +m[2], b: +m[3], a: m[4] === undefined ? 1 : +m[4] } : null;
-          };
-          const luminance = ({ r, g, b }) => {
-            const c = [r, g, b].map((v) => {
-              const s = v / 255;
-              return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-            });
-            return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2];
-          };
-          const resolveBg = (el) => {
-            let cur = el;
-            while (cur) {
-              const bg = parseRgb(getComputedStyle(cur).backgroundColor);
-              if (bg && bg.a > 0.2) return bg;
-              cur = cur.parentElement;
-            }
-            return { r: 255, g: 255, b: 255, a: 1 };
-          };
-
-          const root = document.querySelector('[role="dialog"], nav[aria-label*="mobile" i], .mobile-drawer.is-open');
-          if (!root) return [];
-          const bad = [];
-          for (const el of root.querySelectorAll("a, button")) {
-            const rect = el.getBoundingClientRect();
-            if (rect.width === 0 || rect.height === 0) continue;
-            const fg = parseRgb(getComputedStyle(el).color);
-            const bg = resolveBg(el);
-            if (!fg || !bg) continue;
-            const l1 = luminance(fg);
-            const l2 = luminance(bg);
-            const ratio = (Math.max(l1, l2) + 0.05) / (Math.min(l1, l2) + 0.05);
-            if (ratio < 4.5) {
-              bad.push(`${(el.textContent || "").trim() || "button"} contrast ${ratio.toFixed(2)}:1 (< 4.5:1)`);
-            }
-          }
-          return bad;
-        });
-
-        for (const cf of contrastFailures) {
-          issues.push({ viewport: `${name}-${label}`, rule: "drawer-contrast", detail: cf });
-        }
-        await page.keyboard.press("Escape");
-        await page.waitForTimeout(150);
       };
-
-      await inspectDrawerContrast("default");
-      const themeBtn = page.locator(themeSelector).first();
-      if ((await themeBtn.count()) > 0 && (await themeBtn.isVisible())) {
-        await themeBtn.click();
-        await page.waitForTimeout(150);
-        await inspectDrawerContrast("toggled");
+      for (const vp of VIEWPORTS) {
+        await browser.cdp("Emulation.setDeviceMetricsOverride", { width: vp.width, height: vp.height, deviceScaleFactor: 1, mobile: vp.mobile });
+        await browser.cdp("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] });
+        await open(browser, url);
+        const { found, texts } = await browser.evaluate(`(${measure})(${JSON.stringify(vp)})`);
+        const save = async (suffix, params) => {
+          const data = await browser.cdp("Page.captureScreenshot", { format: "png", ...params });
+          const path = join(outDir, `${stem}-${vp.width}-${suffix}.png`);
+          writeFileSync(path, Buffer.from(data.data, "base64"));
+          return relative(dirname(outDir), path);
+        };
+        const shots = { fold: await save("fold", {}) };
+        const height = await browser.evaluate("Math.min(document.scrollingElement.scrollHeight, 16000)");
+        shots.full = await save("full", { captureBeyondViewport: true, clip: { x: 0, y: 0, width: vp.width, height, scale: vp.width > 600 ? 0.5 : 0.6 } });
+        found.push(...contrastFindings(texts, await pixelsBehindText(browser, vp.width, height)));
+        // Phone only: open the menu, then toggle the theme and open it again; look and measure each state.
+        if (vp.mobile) {
+          const states = [["drawer-default", null], ["drawer-toggled", themeSelector]];
+          for (const [label, toggle] of states) {
+            const opened = await browser.evaluate(`(async () => {
+              const q = (s) => { try { return [...document.querySelectorAll(s)].find((e) => e.checkVisibility()); } catch { return null; } };
+              if (${JSON.stringify(Boolean(toggle))}) { const t = q(${JSON.stringify(toggle ?? "")}); if (!t) return false; t.click(); await new Promise((r) => setTimeout(r, 150)); }
+              const d = q(${JSON.stringify(drawerSelector)}); if (!d) return false; d.click(); await new Promise((r) => setTimeout(r, 250)); return true; })()`);
+            if (!opened) break;
+            shots[label] = await save(label, {});
+            const drawerTexts = await browser.evaluate(`(${collectTexts})()`);
+            found.push(...contrastFindings(drawerTexts, await pixelsBehindText(browser, vp.width, vp.height), "drawer-contrast"));
+            await browser.evaluate(`document.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }))`);
+          }
+        }
+        page.shots[vp.width] = shots;
+        record(found, vp.width);
       }
+      results.push(page);
     }
+  });
+  return results;
+}
+
+function listPages(path) {
+  if (!statSync(path).isDirectory()) return [path];
+  const all = readdirSync(path).filter((n) => /\.html$/i.test(n)).sort();
+  return all.filter((n) => !(n === "index.html" && all.length > 1)).map((n) => join(path, n));
+}
+
+/** --localize: pictures linked from other sites become files in the project, so a blocked host cannot empty a hero. */
+export async function localize(base) {
+  const saved = [], failed = [];
+  const dir = join(base, "assets", "img");
+  const cache = new Map();
+  const files = [];
+  (function walk(d) { for (const e of readdirSync(d, { withFileTypes: true })) { if (e.name.startsWith(".") || SKIP_DIRS.has(e.name) || e.name === "assets") continue; const f = join(d, e.name); e.isDirectory() ? walk(f) : /\.(html|css)$/i.test(e.name) && files.push(f); } })(base);
+  for (const file of files) {
+    let text = readFileSync(file, "utf8"), changed = false;
+    for (const m of [...text.matchAll(/https?:\/\/[^\s"'()<>]+\.(?:jpe?g|png|webp|avif|gif|svg)(?:\?[^\s"'()<>]*)?|https?:\/\/images\.unsplash\.com\/[^\s"'()<>]+/gi)]) {
+      const url = m[0];
+      if (!cache.has(url)) {
+        try {
+          const res = await fetch(url);
+          if (!res.ok) throw new Error(String(res.status));
+          const type = res.headers.get("content-type") ?? "";
+          const ext = ({ "image/jpeg": ".jpg", "image/png": ".png", "image/webp": ".webp", "image/avif": ".avif", "image/gif": ".gif", "image/svg+xml": ".svg" })[type.split(";")[0]] ?? (extname(new URL(url).pathname) || ".jpg");
+          mkdirSync(dir, { recursive: true });
+          const name = createHash("sha1").update(url).digest("hex").slice(0, 10) + ext;
+          writeFileSync(join(dir, name), Buffer.from(await res.arrayBuffer()));
+          cache.set(url, name);
+          saved.push(`${url.slice(0, 70)} → assets/img/${name}`);
+        } catch (err) { cache.set(url, null); failed.push(`${url.slice(0, 80)} (${err.message})`); }
+      }
+      const name = cache.get(url);
+      if (name) { text = text.split(url).join(relative(dirname(file), join(dir, name)).split(sep).join("/")); changed = true; }
+    }
+    if (changed) writeFileSync(file, text);
+  }
+  return { saved, failed };
+}
+
+/** --verify: the evidence must exist, be fresh, be clean and carry a real critique. */
+export function verify(evidencePath, base) {
+  const problems = [], notes = [];
+  if (!existsSync(evidencePath)) return { ok: false, problems: [{ rule: "qc-not-run", msg: `No ${evidencePath}. Run visual-gate.mjs on the target first.` }], notes };
+  const ev = JSON.parse(readFileSync(evidencePath, "utf8"));
+  if (ev.status === "not-run") {
+    if (ev.waiver?.reason) notes.push(`WAIVED by the user: ${ev.waiver.reason}. Say plainly in the reply that nothing was rendered.`);
+    else problems.push({ rule: "qc-not-run", msg: "The gate could not run (no browser). Fix that, or get the user's agreement to waive." });
+    return { ok: !problems.length, problems, notes, ev };
+  }
+  if (base) {
+    const now = hashTree(base);
+    const changed = [...new Set([...Object.keys(now), ...Object.keys(ev.files ?? {})])].filter((f) => now[f] !== ev.files?.[f]);
+    if (changed.length) problems.push({ rule: "qc-stale", msg: `Files changed after the last gate run (${changed.slice(0, 4).join(", ")}${changed.length > 4 ? ", …" : ""}). Re-run visual-gate.mjs and look again.` });
+  }
+  const shots = [];
+  for (const p of ev.pages ?? []) {
+    for (const w of ev.viewports ?? []) {
+      const s = p.shots?.[w];
+      if (!s?.fold || !s?.full) problems.push({ rule: "qc-missing-shots", msg: `${p.page} has no screenshots at ${w}px.` });
+      else for (const f of Object.values(s)) { shots.push(join(dirname(evidencePath), "..", f)); if (!existsSync(join(dirname(evidencePath), "..", f))) problems.push({ rule: "qc-missing-shots", msg: `${f} is missing.` }); }
+    }
+    for (const f of p.findings ?? []) if (f.level === "FAIL") problems.push({ rule: f.rule, msg: `${p.page} · ${f.where} · ${f.msg}` });
+  }
+  const items = ev.critique?.items ?? [];
+  const good = items.filter((i) => i && String(i.weakness ?? "").trim().length >= 10 && ["fixed", "justified"].includes(i.status) && String(i.note ?? "").trim().length >= 5);
+  if (ev.critique?.runId !== ev.runId || good.length < 3) problems.push({ rule: "qc-critique-missing", msg: `The critique needs at least 3 items {weakness, status: fixed|justified, note} for this run (has ${good.length}). Look at every screenshot first.` });
+  return { ok: !problems.length, problems, notes, ev, shots };
+}
+
+async function main() {
+  const args = process.argv.slice(2);
+  const valued = ["--out", "--waive", "--drawer-selector", "--theme-selector"];
+  const target = args.find((a, i) => !a.startsWith("-") && !valued.includes(args[i - 1]));
+  if (args.includes("--help") || !target) {
+    console.log('Usage: node visual-gate.mjs <dir|file.html|http url> [--out <dir>] [--json] [--waive "<reason>"] [--drawer-selector <css>] [--theme-selector <css>]\n       node visual-gate.mjs <dir> --verify [--out <dir>]');
+    process.exit(args.includes("--help") ? 0 : 2);
+  }
+  const flag = (n, d = null) => (args.includes(n) && args[args.indexOf(n) + 1] ? args[args.indexOf(n) + 1] : d);
+  const isUrl = /^https?:/i.test(target);
+  const root = isUrl ? null : resolve(target), base = isUrl ? null : statSync(root).isDirectory() ? root : dirname(root);
+  const outDir = resolve(flag("--out", isUrl ? "visual-gate-out" : join(base, "qc")));
+  const evidencePath = join(outDir, "qc-evidence.json");
+
+  if (args.includes("--localize")) {
+    if (isUrl) { console.error("visual-gate: --localize needs a folder."); process.exit(2); }
+    const { saved, failed } = await localize(base);
+    for (const f of saved) console.log(`SAVED   ${f}`);
+    for (const f of failed) console.log(`FAILED  ${f}`);
+    console.log(`visual-gate localize · ${saved.length} saved · ${failed.length} failed${failed.length ? " (blocked host? download them yourself, or leave a [NEED REAL] slot)" : ""}`);
+    process.exit(failed.length ? 1 : 0);
   }
 
-  await context.close();
+  if (args.includes("--verify")) {
+    const v = verify(evidencePath, base);
+    for (const n of v.notes) console.log(`NOTE  ${n}`);
+    for (const p of v.problems) console.log(`FAIL  [${p.rule}] ${p.msg}`);
+    if (v.ok) console.log(`visual-gate verify · PASS · attach these screenshots to your reply:\n  ${(v.shots ?? []).map((s) => resolve(s)).join("\n  ")}`);
+    else console.log("visual-gate verify · FAIL · do not present the work yet.");
+    process.exit(v.ok ? 0 : 1);
+  }
+
+  mkdirSync(outDir, { recursive: true });
+  const runId = randomUUID();
+  const evidence = { version: 2, runId, createdAt: new Date().toISOString(), target: isUrl ? target : basename(base), files: isUrl ? {} : hashTree(base), viewports: VIEWPORTS.map((v) => v.width), status: "ran", pages: [], critique: { runId, note: "Open every screenshot, then list at least 3 weaknesses: {weakness, status: fixed|justified, note}.", items: [] } };
+  if (flag("--waive")) evidence.waiver = { reason: flag("--waive"), at: evidence.createdAt };
+  let files = [];
+  if (!isUrl) { files = listPages(root); if (!files.length) throw new Error("No .html files found."); }
+  if (!findBrowser()) {
+    evidence.status = "not-run";
+    evidence.pages = [{ page: "(all)", shots: {}, findings: [{ level: "FAIL", rule: "qc-not-run", where: "browser", msg: "No Chrome, Edge, Brave or Chromium found, so nothing was rendered. Set CHROME_PATH, or get the user's agreement to waive (--waive).", widths: [] }] }];
+  } else {
+    const targets = isUrl ? [[target, target, null]] : files.map((f) => [basename(f), pathToFileURL(f).href, f]);
+    evidence.pages = await run(targets, outDir, { drawerSelector: flag("--drawer-selector", '[aria-label*="menu" i], [data-mobile-menu-trigger]'), themeSelector: flag("--theme-selector", '[aria-label*="theme" i], [data-theme-toggle]') });
+  }
+  writeFileSync(evidencePath, JSON.stringify(evidence, null, 2));
+  const all = evidence.pages.flatMap((p) => p.findings.map((f) => ({ ...f, page: p.page })));
+  const fails = all.filter((f) => f.level === "FAIL").length;
+  if (args.includes("--json")) console.log(JSON.stringify(evidence, null, 2));
+  else {
+    for (const f of all) console.log(`${f.level}  ${f.rule}  ${f.page}  ${f.where}  at ${f.widths.join(", ")}px\n      ${f.msg}`);
+    console.log(`recanica visual-gate · ${evidence.pages.length} page(s) × ${VIEWPORTS.length} widths · ${fails} FAIL · ${all.length - fails} WARN`);
+    console.log(`evidence: ${relative(process.cwd(), evidencePath)}\nNext: open every screenshot, fix what is wrong and re-run; then fill at least 3 critique items in the evidence file and run with --verify.`);
+  }
+  process.exitCode = fails && !(evidence.waiver && evidence.status === "not-run") ? 1 : 0;
 }
 
-try {
-  await checkViewport("desktop-1280", { width: 1280, height: 800 });
-  await checkViewport("mobile-375", { width: 375, height: 812 });
-} finally {
-  await browser.close();
+if (process.argv[1] && import.meta.url === pathToFileURL(resolve(process.argv[1])).href) {
+  main().catch((err) => { console.error(`visual-gate: ${err.message}`); process.exit(2); });
 }
-
-if (jsonMode) {
-  console.log(JSON.stringify({ status: issues.length ? "fail" : "pass", url, screenshots, issues }, null, 2));
-} else {
-  console.log(`visual-gate · ${url} · ${issues.length} issue(s)`);
-  for (const s of screenshots) console.log(`  SHOT  ${s}`);
-  for (const iss of issues) console.log(`  FAIL  [${iss.viewport}] (${iss.rule}) ${iss.detail}`);
-}
-
-process.exit(issues.length ? 1 : 0);

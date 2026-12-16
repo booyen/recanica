@@ -143,7 +143,7 @@ skills/recanica/
 │   ├── reason-check.mjs          # Things on the page with no reason to be there
 │   ├── flow-check.mjs            # Sections kept from lo-fi to hi-fi, CTA labels and links
 │   ├── update-check.mjs          # Is a newer version published? (asks before updating)
-│   ├── visual-gate.mjs           # Optional zero-dep Playwright helper (1280/375, overflow, geometry, drawer AA)
+│   ├── visual-gate.mjs           # REQUIRED render gate: 375/1280 screenshots, contrast, header, logo, images; qc-evidence.json; --verify, --localize
 │   └── *.test.mjs                # Zero-dep node --test suite for scripts
 └── references/
     ├── apps.md                   # Persona/80%-loop workspaces, signal discipline & mobile UI ergonomics

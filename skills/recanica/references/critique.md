@@ -1,10 +1,10 @@
 # Screenshot-First Critique, Anti-Slop Guard & Redesign
 
 ## 1. Capture
-Use any available browser tool (Playwright, headless Chrome, Chrome MCP, browser subagent, or optional `node <skill>/scripts/visual-gate.mjs <url>` when Playwright is installed):
+Run `node <skill>/scripts/visual-gate.mjs <dir>` (required; it uses the installed Chrome, Chromium or Playwright's download, and saves the screenshots and evidence). Other tools (Chrome MCP, a browser subagent) may add more views:
 - Desktop `1280×800` (above-the-fold + interactive views/modals)
 - Mobile `375×812` (full flow + **open mobile navigation drawer**)
-- **Honesty Rule:** If no browser tool is available, state plainly that visual inspection was not performed. Never fake pixel sign-off from source code.
+- **Honesty Rule:** No browser is a FAIL (`qc-not-run`), not a skip. Only the user can waive it, and then say plainly in the reply that nothing was rendered. Never fake pixel sign-off from source code.
 
 ## 2. Creative Director Roast & Mandatory Anti-Slop Audit
 Inspect real screenshots honestly — **fix all visual, structural, and copy defects before showing the user**:
