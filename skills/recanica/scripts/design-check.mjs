@@ -37,6 +37,7 @@ const TEMPLATE = `# DESIGN.md
 - WARMTH: 5
 
 ## Visual & Spatial Direction
+- Scale: [3–6 type sizes in px and 2–3 weights, e.g. 15 · 20 · 28 · 44; 400 / 700]
 - Structure ID: [KEY → MOVE → END: what the page turns on, what the visitor does with it, where they leave]
 - Placement & IA: [How the content is arranged, and the fact that decided it]
 - Art Direction: [Feel for this reader; axes departed from the field and why. Field: sites studied, or “unstudied”]
@@ -178,6 +179,7 @@ if (!existsSync(targetPath)) {
     ["Goal", "missing-goal", "No conversion goal for the page"],
     ["Facts", "missing-facts", "No fact sheet line, so details may be invented"],
     ["Voice", "missing-voice", "No voice line (reader's words, language, reading level)"],
+    ["Scale", "missing-scale", "No type scale line, so sizes and weights may drift (references/hierarchy.md)"],
   ]) {
     if (isBlank(field(name))) warns.push({ rule, line: 1, msg, fix: `Add "- ${name}: …" (references/marketing.md), or "- ${name}: none (reason)" to skip.` });
   }
