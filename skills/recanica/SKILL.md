@@ -2,7 +2,7 @@
 name: recanica
 description: Taste + Discipline UI skill combining domain-fit creative direction, optical typography, under-the-rack automated guards, and adversarial screenshot critique.
 metadata:
-  version: 3.11.0
+  version: 3.11.1
 ---
 
 # Recanica v3 — Creativity + Guard
@@ -16,7 +16,7 @@ Once per conversation, before other work: `node <path-to-this-skill>/scripts/upd
 
 ## Fixed, Guided, Free
 Every rule here is one of three kinds. Know which before applying it:
-- **Fixed** (scripts `FAIL`): provable defects. Accessibility, contrast, overflow, broken links or images, cut-off art, missing states, invented facts, lost sections. Waived only where the script itself allows it.
+- **Fixed** (scripts `FAIL`): provable defects. Accessibility, contrast, overflow, text flush against a band edge, broken links or images, cut-off art, missing states, invented facts, lost sections. Waived only where the script itself allows it.
 - **Guided** (scripts `WARN`; any number or range in a reference): a good starting point. Break it when the product is better for it, say why, and mark it (`data-allow="rule"` or `recanica-allow`).
 - **Free** (no check, ever): layout, palette, type, illustration subject and style, interaction idea. Examples in references show *how to decide*, never *what to draw*.
 
@@ -59,7 +59,7 @@ Set each from the brief or `DESIGN.md`, with the fact that decided it. They say 
 ```bash
 node <path-to-this-skill>/scripts/audit.mjs <target-dir>
 node <path-to-this-skill>/scripts/design-check.mjs DESIGN.md   # always: FAILs if the audience was not inferred
-node <path-to-this-skill>/scripts/media-check.mjs <target-dir>  # cut-off art, untidy text (375–2560px)
+node <path-to-this-skill>/scripts/media-check.mjs <target-dir>  # cut-off art, untidy text, text flush against a coloured band (375–2560px)
 node <path-to-this-skill>/scripts/flow-check.mjs <target-dir>   # sections kept lo→mid→hi-fi, CTA labels and links
 node <path-to-this-skill>/scripts/fresh-check.mjs <old-look.json> <target-dir>  # Fresh mode, or two or more directions; --fixed fonts,… for what the user set
 node <path-to-this-skill>/scripts/reason-check.mjs <target-dir> --list   # everything on the page: keep it or cut it
